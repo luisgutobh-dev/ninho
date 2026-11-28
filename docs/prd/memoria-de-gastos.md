@@ -25,8 +25,6 @@ No fim do mês, o administrador classifica no Mobills os lançamentos que chegar
 - Responderia "o que foi isso?" na hora? "Acho que sim." É opinião e não conta como evidência.
 - O que faz com o push do banco: sem resposta. Perguntar de novo.
 
-**Leitura honesta:** a dor existe, mas é pequena e já tem contorno. O risco de valor é o maior deste módulo (ver Riscos). O MVP manual é o teste mais barato para saber se a família anota; a captura automática só se justifica se o MVP mostrar que a anotação na hora tem valor e que digitar é a barreira.
-
 ## Objetivos e métricas
 
 **Objetivo:** fechar a classificação do mês no Mobills sem "não lembro o que foi isso", em menos tempo que hoje.
