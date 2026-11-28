@@ -86,7 +86,7 @@ O mapa de DDD põe a invariante "um lançamento casa com uma anotação só" no 
 | Dinheiro | Objeto de valor | centavos (inteiro), BRL | Nunca ponto flutuante. |
 | Mês de referência | Objeto de valor | ano e mês no fuso America/Sao_Paulo | A anotação das 23h30 de 31/12 é de dezembro, mesmo que em UTC seja janeiro. |
 
-"Só fecha com zero pendentes" envolve dois agregados. A regra mora no caso de uso `FecharMes`, que conta as pendentes e fecha na mesma transação, com bloqueio da linha do fechamento (`SELECT … FOR UPDATE`). Do outro lado, `AnotarGasto` e `Conciliar` leem o estado do mês na mesma transação. Para uma família, o bloqueio pessimista é mais simples e correto que uma saga.
+Só o administrador fecha e reabre o mês (decidido em 28/11), porque é ele quem classifica no Mobills; o caso de uso confere o papel antes de qualquer regra. "Só fecha com zero pendentes" envolve dois agregados. A regra mora no caso de uso `FecharMes`, que conta as pendentes e fecha na mesma transação, com bloqueio da linha do fechamento (`SELECT … FOR UPDATE`). Do outro lado, `AnotarGasto` e `Conciliar` leem o estado do mês na mesma transação. Para uma família, o bloqueio pessimista é mais simples e correto que uma saga.
 
 ```mermaid
 stateDiagram-v2
@@ -238,7 +238,7 @@ REST com contrato em OpenAPI no repositório, usado nos testes de contrato entre
 | `DELETE /v1/anotacoes/{id}`, `POST /{id}/restaurar` | Exclusão lógica e desfazer | RF-G-13 |
 | `GET /v1/anotacoes` | Lista com filtros e busca por valor, paginada por cursor | RF-G-02 |
 | `POST /v1/anotacoes/{id}/conciliar`, `/voltar-para-pendente` | Conciliação | RF-G-03 |
-| `GET /v1/meses/{mes}`, `POST /{mes}/fechar`, `POST /{mes}/reabrir` | Fechamento | RF-G-04, 14, 16 |
+| `GET /v1/meses/{mes}`, `POST /{mes}/fechar`, `POST /{mes}/reabrir` | Fechamento (fechar e reabrir só o administrador; o outro responsável recebe 403) | RF-G-04, 14, 16 |
 | `POST /v1/fotos/upload-url`, `GET /v1/anotacoes/{id}/foto-url` | URLs assinadas | RF-G-01 |
 | `POST /v1/aparelhos/pareamento`, `DELETE /v1/aparelhos/{id}` | Pareamento do app de captura | RF-G-05 |
 | `POST /v1/capturas` | Recebe a notificação (token do aparelho) | RF-G-05, 06 |
