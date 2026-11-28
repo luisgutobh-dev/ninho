@@ -112,7 +112,7 @@ Os requisitos RF-G-12 a 17 são novos nesta versão e precisam entrar no PRD ger
 **RF-G-04 Fechamento do mês**
 
 - Mostra quantas anotações ficaram pendentes e quais são.
-- "Fechar o mês" só libera com zero pendentes, como no protótipo aprovado. Uma anotação que não corresponde a nenhum lançamento é excluída (RF-G-13) antes de fechar.
+- "Fechar o mês" só libera com zero anotações pendentes, como no protótipo aprovado (decidido em 28/11). Uma anotação que não corresponde a nenhum lançamento é excluída (RF-G-13) antes de fechar.
 - Ao fechar, registra quem fechou, quando e as respostas do RF-G-16.
 - Critério de aceite: com pendentes, o botão fica desativado e diz "Libera quando todas estiverem conciliadas."
 
@@ -221,12 +221,12 @@ Sem tecnologia: o como fica no design doc.
 | O Android bloqueia a leitura de notificações de app instalado fora da loja | Viabilidade, alto na fase 2 | A captura não funciona | Testar nos dois celulares dos responsáveis antes de construir a fase 2 (spike) |
 | O texto do push dos bancos muda sem aviso | Viabilidade, médio | Compras deixam de ser lidas | Leitor por banco com testes sobre exemplos anonimizados; RF-G-08; alerta quando a taxa de leitura cair |
 | O app de captura é visto como invasivo | Valor e ética, médio | Um dos responsáveis não instala | Lê só os apps cadastrados; mostra o que enviou; dá para pausar; nada além do necessário sai do celular |
-| Fechar só com zero pendentes trava o mês quando falta uma lembrança | Usabilidade, médio | O administrador exclui anotações só para fechar, e a métrica perde sentido | Observar nos primeiros fechamentos; se acontecer, voltar à pergunta em aberto 2 |
+| Fechar só com zero pendentes trava o mês quando uma anotação nunca acha lançamento (compra cancelada, anotação errada) | Usabilidade, médio | O administrador exclui anotações só para fechar | Decidido em 28/11 que a exclusão é o caminho (RF-G-04); observar nos primeiros fechamentos se isso incomoda |
 
 ## Perguntas em aberto
 
 1. O outro responsável pode fechar e reabrir o mês, ou só o administrador?
-2. "Fechar o mês" só com zero pendentes (protótipo aprovado) ou com um estado "sem correspondência" para o que não casou? O PRD geral diz "o que ficou sem conciliar", o que sugere a segunda.
+2. ~~"Fechar o mês" só com zero pendentes ou com um estado "sem correspondência"?~~ Decidido em 28/11: como no protótipo, só com zero anotações pendentes; a anotação que não casa com nenhum lançamento é excluída antes de fechar (RF-G-13).
 3. O que faz a família com o push do banco hoje? Perguntar de novo na próxima conversa; é o gatilho da fase 2.
 4. Compras parceladas: a anotação casa com a primeira parcela ou com todas? Depende de como o Mobills mostra as parcelas.
 5. A foto do cupom é usada? Se em 4 semanas ninguém anexar, sai do MVP e reduz custo e risco de privacidade.

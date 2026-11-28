@@ -408,7 +408,7 @@ Fase 2, só se o critério de parada do PRD não disparar: spike de permissão n
 
 ## 15. Perguntas em aberto
 
-1. As perguntas em aberto do PRD do módulo, em especial a 2 (fechar só com zero pendentes), mudam o agregado Fechamento do mês.
+1. As perguntas em aberto do PRD do módulo. A 2 foi decidida em 28/11: o mês só fecha com zero anotações pendentes, e o agregado Fechamento do mês fica como na seção 4.
 2. `PerguntaCriada` como evento da Conciliação (ADR 0002) ou comando na língua de Notificações (mapa de DDD)? Recomendação na seção 4.
 3. O Mobills traz um id estável por lançamento? Se não, a fase 3 usa hash de data, valor e descrição, e reimportar um mês editado pode duplicar.
 4. Uma notificação atualizada pelo banco (estorno, valor corrigido) deve corrigir a anotação ou criar outra?

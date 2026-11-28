@@ -91,7 +91,7 @@ Os identificadores (RF-G-01 etc.) são os usados nas issues e nas specs.
 - **RF-G-01** Anotação rápida: valor, o que foi, quem gastou (um dos responsáveis), meio de pagamento (cartão de crédito, conta ou dinheiro), data e hora automáticas, foto opcional. Em até 3 toques a partir da tela inicial.
 - **RF-G-02** Lista do mês para conciliar, com filtros por pessoa, meio de pagamento e período, e busca por valor.
 - **RF-G-03** Marcar a anotação como conciliada; uma anotação conciliada não volta a pendente sem ação explícita.
-- **RF-G-04** Fechamento do mês: o que ficou sem conciliar.
+- **RF-G-04** Fechamento do mês: mostra as anotações pendentes; o mês só fecha quando todas estão conciliadas, e a que não casa com nenhum lançamento é excluída antes.
 - A classificação continua no Mobills, feita pelo administrador no fim do mês.
 
 **Fase 2: captura automática**
