@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ninho: ajustes da memória de gastos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2F6B4F}a:hover{color:#22573D}
+button,input{font-family:inherit}
+.semscroll{scrollbar-width:none}.semscroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="position: relative; width: 360px; height: 760px; overflow: hidden; background: #FAF6F0; color: #2B2620; font-family: Inter, system-ui, sans-serif">
+
+  <!-- CABEÇALHO -->
+  <div style="position: absolute; left: 0; right: 0; top: 0; height: 64px; padding: 8px 12px 8px 8px; box-sizing: border-box; background: #FAF6F0; display: flex; align-items: center; gap: 4px; z-index: 1">
+    <button onClick="{{back}}" aria-label="Voltar" style="width: 48px; height: 48px; border: 0; border-radius: 12px; background: transparent; color: #2B2620; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span style="flex: 1; font-family: Figtree, Inter, sans-serif; font-size: 22px; font-weight: 700">{{title}}</span>
+    <span aria-label="{{viewerLabel}}" style="flex: none; width: 36px; height: 36px; border-radius: 999px; background: {{viewerColor}}; color: #FFFFFF; font-family: Figtree, Inter, sans-serif; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{viewer}}</span>
+  </div>
+
+  <!-- MEIOS DE PAGAMENTO (RF-G-12) -->
+  <sc-if value="{{isMeios}}" hint-placeholder-val="{{ true }}">
+    <div class="semscroll" style="position: absolute; left: 0; right: 0; top: 64px; bottom: 0; overflow-y: auto; padding: 4px 20px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+      <div style="padding: 12px 14px; border-radius: 14px; background: #F1EBE2; display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: #3D3630">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2F6B4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        <span>Só o apelido e o tipo. O Ninho nunca guarda número de cartão, conta ou agência.</span>
+      </div>
+      <div style="border-radius: 18px; background: #FFFFFF; border: 1px solid #E6DED3; overflow: hidden">
+        <sc-for list="{{methods}}" as="m" hint-placeholder-count="5">
+          <button onClick="{{m.open}}" aria-label="{{m.aria}}" style="width: 100%; min-height: 68px; padding: 10px 12px 10px 16px; box-sizing: border-box; border: 0; border-top: 1px solid {{m.divider}}; background: transparent; color: #2B2620; display: flex; align-items: center; gap: 12px; text-align: left; cursor: {{m.cursor}}; opacity: {{m.opacity}}">
+            <span style="flex: none; width: 40px; height: 40px; border-radius: 12px; background: #F1EBE2; color: #3D3630; display: flex; align-items: center; justify-content: center">
+              <sc-if value="{{m.isCard}}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/></svg></sc-if>
+              <sc-if value="{{m.isAccount}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6"/><path d="M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/></svg></sc-if>
+              <sc-if value="{{m.isCash}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></sc-if>
+            </span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+              <span style="font-size: 16px; font-weight: 600">{{m.name}}</span>
+              <span style="font-size: 12px; color: #6B6258">{{m.sub}}</span>
+            </span>
+            <sc-if value="{{m.hasWho}}" hint-placeholder-val="{{ false }}">
+              <span aria-hidden="true" style="flex: none; width: 26px; height: 26px; border-radius: 999px; background: {{m.whoColor}}; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{m.who}}</span>
+            </sc-if>
+            <sc-if value="{{m.off}}" hint-placeholder-val="{{ false }}">
+              <span style="flex: none; height: 24px; padding: 0 8px; border-radius: 999px; background: #EFE8DE; color: #5C5248; font-size: 12px; font-weight: 600; display: flex; align-items: center">Desativado</span>
+            </sc-if>
+          </button>
+        </sc-for>
+      </div>
+      <sc-if value="{{isAdmin}}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{newMethod}}" style="height: 52px; border: 0; border-radius: 16px; background: #2F6B4F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; font-weight: 600; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Novo meio de pagamento</button>
+      </sc-if>
+      <sc-if value="{{notAdmin}}" hint-placeholder-val="{{ false }}">
+        <span style="font-size: 13px; color: #6B6258">Só o administrador cadastra e desativa meios de pagamento.</span>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- LISTA DO DIA -->
+  <sc-if value="{{isLista}}" hint-placeholder-val="{{ false }}">
+    <div class="semscroll" style="position: absolute; left: 0; right: 0; top: 64px; bottom: 0; overflow-y: auto; padding: 4px 20px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 13px; font-weight: 600; color: #5C5248">Hoje, 28/11</span>
+      <div style="border-radius: 18px; background: #FFFFFF; border: 1px solid #E6DED3; overflow: hidden">
+        <sc-for list="{{notes}}" as="n" hint-placeholder-count="4">
+          <button onClick="{{n.open}}" aria-label="Editar {{n.desc}}, {{n.value}}" style="width: 100%; min-height: 64px; padding: 10px 14px 10px 16px; box-sizing: border-box; border: 0; border-top: 1px solid {{n.divider}}; background: transparent; color: #2B2620; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer">
+            <span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 999px; background: {{n.color}}; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{n.by}}</span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 600">{{n.desc}}</span><span style="font-size: 12px; color: #6B6258">{{n.sub}}</span></span>
+            <span style="flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px"><span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">{{n.value}}</span><span style="height: 20px; padding: 0 8px; border-radius: 999px; background: {{n.badgeBg}}; color: {{n.badgeFg}}; font-size: 11px; font-weight: 600; display: flex; align-items: center">{{n.state}}</span></span>
+          </button>
+        </sc-for>
+      </div>
+      <span style="font-size: 13px; color: #6B6258">Toque numa anotação para editar ou excluir.</span>
+    </div>
+  </sc-if>
+
+  <!-- EDITAR ANOTAÇÃO (RF-G-13) -->
+  <sc-if value="{{isEditar}}" hint-placeholder-val="{{ false }}">
+    <div class="semscroll" style="position: absolute; left: 0; right: 0; top: 64px; bottom: 0; overflow-y: auto; padding: 4px 20px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 0 4px">
+        <span style="font-family: Figtree, Inter, sans-serif; font-size: 40px; font-weight: 700; font-variant-numeric: tabular-nums">{{edit.value}}</span>
+        <span style="height: 24px; padding: 0 10px; border-radius: 999px; background: {{edit.badgeBg}}; color: {{edit.badgeFg}}; font-size: 12px; font-weight: 600; display: flex; align-items: center">{{edit.state}}</span>
+      </div>
+      <sc-if value="{{edit.conciliated}}" hint-placeholder-val="{{ false }}">
+        <div role="note" style="padding: 10px 12px; border-radius: 12px; background: #FCEFD6; color: #7A4E00; display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.45">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>
+          <span>Esta anotação já está conciliada. Ao salvar, ela volta para pendente, e o app pede confirmação.</span>
+        </div>
+      </sc-if>
+      <div style="border-radius: 18px; background: #FFFFFF; border: 1px solid #E6DED3; overflow: hidden">
+        <sc-for list="{{edit.fields}}" as="f" hint-placeholder-count="4">
+          <button style="width: 100%; min-height: 60px; padding: 8px 14px 8px 16px; box-sizing: border-box; border: 0; border-top: 1px solid {{f.divider}}; background: transparent; color: #2B2620; display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer">
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #6B6258">{{f.label}}</span><span style="font-size: 16px; font-weight: 500">{{f.value}}</span></span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B6258" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </sc-for>
+      </div>
+      <button onClick="{{saveEdit}}" style="height: 52px; border: 0; border-radius: 16px; background: #2F6B4F; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Salvar alterações</button>
+      <button onClick="{{askDelete}}" style="height: 52px; border-radius: 16px; border: 1.5px solid #9A2B1E; background: #FFFFFF; color: #9A2B1E; font-size: 15px; font-weight: 600; cursor: pointer">Excluir anotação</button>
+    </div>
+  </sc-if>
+
+  <!-- ANOTAR: RESUMO ATRÁS DO AVISO (RF-G-15) -->
+  <sc-if value="{{isAnotar}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 0; right: 0; top: 64px; bottom: 0; padding: 4px 20px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 24px 0 8px">
+        <span style="font-size: 13px; color: #6B6258">Valor</span>
+        <span style="font-family: Figtree, Inter, sans-serif; font-size: 44px; font-weight: 700; font-variant-numeric: tabular-nums">R$ 45,90</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center">
+        <span style="height: 36px; padding: 0 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E6DED3; font-size: 14px; display: flex; align-items: center">Farmácia</span>
+        <span style="height: 36px; padding: 0 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E6DED3; font-size: 14px; display: flex; align-items: center">Cartão do Banco 1</span>
+        <span style="height: 36px; padding: 0 12px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E6DED3; font-size: 14px; display: flex; align-items: center">Hoje, 15:03</span>
+      </div>
+      <div style="flex: 1"></div>
+      <button onClick="{{trySave}}" style="height: 56px; border: 0; border-radius: 16px; background: #2F6B4F; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Salvar</button>
+    </div>
+  </sc-if>
+
+  <!-- FECHAR O MÊS (RF-G-04 e RF-G-16) -->
+  <sc-if value="{{isFechar}}" hint-placeholder-val="{{ false }}">
+    <div class="semscroll" style="position: absolute; left: 0; right: 0; top: 64px; bottom: 0; overflow-y: auto; padding: 4px 20px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+      <div style="padding: 14px 16px; border-radius: 16px; background: #E1F0E7; color: #22573D; display: flex; gap: 12px; align-items: center">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M5 12l5 5 9-10"/></svg>
+        <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">Tudo conciliado</span><span style="font-size: 13px; font-variant-numeric: tabular-nums">38 anotações · 0 pendentes</span></span>
+      </div>
+      <section style="display: flex; flex-direction: column; gap: 10px">
+        <h2 style="margin: 0; font-family: Figtree, Inter, sans-serif; font-size: 17px; font-weight: 600">Como foi este mês</h2>
+        <span style="font-size: 13px; line-height: 1.45; color: #6B6258">Os dois campos são opcionais e mostram se o Ninho está ajudando.</span>
+        <div style="padding: 14px 16px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E6DED3; display: flex; flex-direction: column; gap: 10px">
+          <span id="esq" style="font-size: 15px; font-weight: 500">Lançamentos do Mobills que ninguém lembrou</span>
+          <div role="group" aria-labelledby="esq" style="display: flex; align-items: center; gap: 12px">
+            <button onClick="{{forgotMinus}}" aria-label="Diminuir" style="width: 48px; height: 48px; border: 1px solid #E6DED3; border-radius: 14px; background: #FAF6F0; color: #2B2620; font-size: 22px; cursor: pointer">−</button>
+            <span aria-live="polite" style="min-width: 48px; text-align: center; font-family: Figtree, Inter, sans-serif; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums">{{forgot}}</span>
+            <button onClick="{{forgotPlus}}" aria-label="Aumentar" style="width: 48px; height: 48px; border: 1px solid #E6DED3; border-radius: 14px; background: #FAF6F0; color: #2B2620; font-size: 22px; cursor: pointer">+</button>
+          </div>
+        </div>
+        <div style="padding: 14px 16px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E6DED3; display: flex; flex-direction: column; gap: 10px">
+          <label for="tempo" style="font-size: 15px; font-weight: 500">Quanto tempo levou a conciliação</label>
+          <div style="display: flex; align-items: center; gap: 10px">
+            <input id="tempo" inputmode="numeric" value="{{minutes}}" onChange="{{onMinutes}}" placeholder="Ex.: 25" style="width: 96px; height: 48px; padding: 0 12px; box-sizing: border-box; border: 1px solid #E6DED3; border-radius: 12px; background: #FAF6F0; color: #2B2620; font-size: 18px; font-variant-numeric: tabular-nums">
+            <span style="font-size: 15px; color: #5C5248">minutos</span>
+          </div>
+        </div>
+      </section>
+      <sc-if value="{{isAdmin}}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{closeMonth}}" style="height: 56px; border: 0; border-radius: 16px; background: #2F6B4F; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Fechar novembro</button>
+      </sc-if>
+      <sc-if value="{{notAdmin}}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 12px 14px; border-radius: 14px; background: #F1EBE2; font-size: 14px; line-height: 1.45; color: #3D3630">Só o administrador fecha o mês. Responsável A já pode fechar novembro.</div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- MÊS FECHADO E REABRIR (RF-G-14) -->
+  <sc-if value="{{isFechado}}" hint-placeholder-val="{{ false }}">
+    <div class="semscroll" style="position: absolute; left: 0; right: 0; top: 64px; bottom: 0; overflow-y: auto; padding: 4px 20px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+      <div style="padding: 14px 16px; border-radius: 16px; background: {{monthBg}}; color: {{monthFg}}; display: flex; gap: 12px; align-items: center">
+        <sc-if value="{{closed}}" hint-placeholder-val="{{ true }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></sc-if>
+        <sc-if value="{{reopened}}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg></sc-if>
+        <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{monthTitle}}</span><span style="font-size: 13px">{{monthText}}</span></span>
+      </div>
+      <sc-if value="{{blocked}}" hint-placeholder-val="{{ false }}">
+        <div role="alert" style="padding: 12px 14px; border-radius: 14px; background: #FCEFD6; color: #7A4E00; display: flex; gap: 10px; align-items: flex-start; font-size: 14px; line-height: 1.45">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>
+          <span><strong>Não deu para salvar R$ 32,00 de 27/11.</strong> Novembro já foi fechado. Peça ao administrador para reabrir. A anotação fica guardada no aparelho.</span>
+        </div>
+      </sc-if>
+      <section style="display: flex; flex-direction: column; gap: 8px">
+        <h2 style="margin: 0; font-family: Figtree, Inter, sans-serif; font-size: 17px; font-weight: 600">Histórico do mês</h2>
+        <div style="border-radius: 16px; background: #FFFFFF; border: 1px solid #E6DED3; overflow: hidden">
+          <sc-for list="{{history}}" as="h" hint-placeholder-count="1">
+            <div style="padding: 12px 16px; border-top: 1px solid {{h.divider}}; display: flex; gap: 12px; align-items: flex-start">
+              <span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 999px; background: {{h.color}}; color: #FFFFFF; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{h.by}}</span>
+              <span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">{{h.title}}</span><span style="font-size: 13px; color: #6B6258; font-variant-numeric: tabular-nums">{{h.text}}</span></span>
+            </div>
+          </sc-for>
+        </div>
+      </section>
+      <sc-if value="{{canReopen}}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{openReopen}}" style="height: 52px; border-radius: 16px; border: 1.5px solid #2F6B4F; background: #FFFFFF; color: #2F6B4F; font-size: 15px; font-weight: 600; cursor: pointer">Reabrir novembro</button>
+      </sc-if>
+      <sc-if value="{{notAdminClosed}}" hint-placeholder-val="{{ false }}">
+        <span style="font-size: 13px; color: #6B6258">Só o administrador reabre um mês fechado.</span>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <!-- FOLHA: MEIO DE PAGAMENTO -->
+  <sc-if value="{{sheetMethod}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; justify-content: flex-end">
+      <div onClick="{{closeSheet}}" style="position: absolute; inset: 0; background: rgba(43,38,32,0.45)"></div>
+      <div role="dialog" aria-label="{{sheetTitle}}" style="position: relative; padding: 12px 20px 20px; border-radius: 24px 24px 0 0; background: #FFFFFF; display: flex; flex-direction: column; gap: 14px">
+        <div style="align-self: center; width: 40px; height: 4px; border-radius: 999px; background: #CFC5B8"></div>
+        <span style="font-family: Figtree, Inter, sans-serif; font-size: 20px; font-weight: 700">{{sheetTitle}}</span>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5C5248">Apelido
+          <input value="{{mName}}" onChange="{{onMName}}" placeholder="Ex.: Cartão do Banco 1" style="height: 52px; padding: 0 14px; box-sizing: border-box; border: 1px solid #E6DED3; border-radius: 14px; background: #FAF6F0; color: #2B2620; font-size: 16px; font-weight: 400">
+        </label>
+        <div role="radiogroup" aria-label="Tipo" style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 13px; font-weight: 600; color: #5C5248">Tipo</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{typeChips}}" as="c" hint-placeholder-count="3">
+              <button role="radio" aria-checked="{{c.pressed}}" onClick="{{c.pick}}" style="height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid {{c.border}}; background: {{c.bg}}; color: {{c.fg}}; font-size: 14px; font-weight: 600; cursor: pointer">{{c.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <div role="radiogroup" aria-label="Quem mais usa" style="display: flex; flex-direction: column; gap: 8px">
+          <span style="font-size: 13px; font-weight: 600; color: #5C5248">Quem mais usa (opcional)</span>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <sc-for list="{{whoChips}}" as="c" hint-placeholder-count="3">
+              <button role="radio" aria-checked="{{c.pressed}}" onClick="{{c.pick}}" style="height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid {{c.border}}; background: {{c.bg}}; color: {{c.fg}}; font-size: 14px; font-weight: 600; cursor: pointer">{{c.label}}</button>
+            </sc-for>
+          </div>
+        </div>
+        <span style="font-size: 12px; color: #6B6258">Não precisa do número do cartão nem da conta. O apelido basta.</span>
+        <button onClick="{{saveMethod}}" style="height: 52px; border: 0; border-radius: 16px; background: {{saveMethodBg}}; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Salvar</button>
+        <sc-if value="{{canDeactivate}}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{deactivate}}" style="height: 48px; border: 0; border-radius: 14px; background: transparent; color: #9A2B1E; font-size: 15px; font-weight: 600; cursor: pointer">Desativar</button>
+          <span style="margin-top: -8px; text-align: center; font-size: 12px; color: #6B6258">{{deactivateHint}}</span>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- FOLHA: REABRIR -->
+  <sc-if value="{{sheetReopen}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; justify-content: flex-end">
+      <div onClick="{{closeSheet}}" style="position: absolute; inset: 0; background: rgba(43,38,32,0.45)"></div>
+      <div role="dialog" aria-label="Reabrir novembro" style="position: relative; padding: 12px 20px 20px; border-radius: 24px 24px 0 0; background: #FFFFFF; display: flex; flex-direction: column; gap: 14px">
+        <div style="align-self: center; width: 40px; height: 4px; border-radius: 999px; background: #CFC5B8"></div>
+        <span style="font-family: Figtree, Inter, sans-serif; font-size: 20px; font-weight: 700">Reabrir novembro?</span>
+        <span style="font-size: 14px; line-height: 1.5; color: #5C5248">As anotações de novembro voltam a poder mudar. O fechamento de 30/11 fica no histórico.</span>
+        <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5C5248">Motivo (opcional)
+          <input value="{{reason}}" onChange="{{onReason}}" placeholder="Ex.: faltou a conta de luz" style="height: 52px; padding: 0 14px; box-sizing: border-box; border: 1px solid #E6DED3; border-radius: 14px; background: #FAF6F0; color: #2B2620; font-size: 16px; font-weight: 400">
+        </label>
+        <button onClick="{{reopen}}" style="height: 52px; border: 0; border-radius: 16px; background: #2F6B4F; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">Reabrir novembro</button>
+        <button onClick="{{closeSheet}}" style="height: 48px; border: 0; border-radius: 14px; background: transparent; color: #3D3630; font-size: 15px; font-weight: 600; cursor: pointer">Cancelar</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- DIÁLOGO: EXCLUIR -->
+  <sc-if value="{{confirmDelete}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; padding: 24px">
+      <div style="position: absolute; inset: 0; background: rgba(43,38,32,0.5)"></div>
+      <div role="alertdialog" aria-label="Excluir anotação" style="position: relative; padding: 20px; border-radius: 22px; background: #FFFFFF; display: flex; flex-direction: column; gap: 12px">
+        <span style="font-family: Figtree, Inter, sans-serif; font-size: 20px; font-weight: 700; line-height: 1.25">Excluir esta anotação?</span>
+        <span style="font-size: 14px; line-height: 1.5; color: #5C5248">{{edit.desc}}, {{edit.value}}. Ela sai da lista do mês, e dá para desfazer por 30 dias.</span>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px">
+          <button onClick="{{cancelDelete}}" style="height: 48px; border: 0; border-radius: 14px; background: #F1EBE2; color: #2B2620; font-size: 15px; font-weight: 600; cursor: pointer">Cancelar</button>
+          <button onClick="{{doDelete}}" style="height: 48px; border: 0; border-radius: 14px; background: #9A2B1E; color: #FFFFFF; font-size: 15px; font-weight: 600; cursor: pointer">Excluir</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- DIÁLOGO: ANOTAÇÃO PARECIDA -->
+  <sc-if value="{{similar}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; justify-content: flex-end">
+      <div style="position: absolute; inset: 0; background: rgba(43,38,32,0.45)"></div>
+      <div role="alertdialog" aria-label="Parece a mesma compra" style="position: relative; padding: 12px 20px 20px; border-radius: 24px 24px 0 0; background: #FFFFFF; display: flex; flex-direction: column; gap: 14px">
+        <div style="align-self: center; width: 40px; height: 4px; border-radius: 999px; background: #CFC5B8"></div>
+        <div style="display: flex; align-items: center; gap: 10px">
+          <span style="flex: none; width: 36px; height: 36px; border-radius: 999px; background: #FCEFD6; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A4E00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span>
+          <span style="font-family: Figtree, Inter, sans-serif; font-size: 20px; font-weight: 700; line-height: 1.25">Parece a mesma compra de Responsável B</span>
+        </div>
+        <span style="font-size: 14px; line-height: 1.45; color: #5C5248">Mesmo valor e mesmo cartão, com 51 minutos de diferença. Salvar mesmo assim?</span>
+        <div style="border-radius: 16px; border: 1px solid #E6DED3; overflow: hidden">
+          <div style="padding: 12px 14px; display: flex; gap: 10px; align-items: center">
+            <span aria-hidden="true" style="flex: none; width: 26px; height: 26px; border-radius: 999px; background: #7A4BB0; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">B</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">Já anotada: remédios</span><span style="font-size: 12px; color: #6B6258">Cartão do Banco 1 · hoje, 14:12</span></span>
+            <span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">R$ 45,90</span>
+          </div>
+          <div style="padding: 12px 14px; border-top: 1px solid #EFE8DE; background: #FAF6F0; display: flex; gap: 10px; align-items: center">
+            <span aria-hidden="true" style="flex: none; width: 26px; height: 26px; border-radius: 999px; background: {{viewerColor}}; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{viewer}}</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 600">A sua: farmácia</span><span style="font-size: 12px; color: #6B6258">Cartão do Banco 1 · hoje, 15:03</span></span>
+            <span style="font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">R$ 45,90</span>
+          </div>
+        </div>
+        <button onClick="{{sameNoSave}}" style="height: 52px; border: 0; border-radius: 16px; background: #2F6B4F; color: #FFFFFF; font-size: 16px; font-weight: 600; cursor: pointer">É a mesma, não salvar</button>
+        <button onClick="{{saveAnyway}}" style="height: 48px; border-radius: 14px; border: 1px solid #E6DED3; background: #FFFFFF; color: #2B2620; font-size: 15px; font-weight: 600; cursor: pointer">Salvar mesmo assim</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- AVISO -->
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: absolute; left: 16px; right: 16px; bottom: 24px; z-index: 5; min-height: 52px; padding: 8px 8px 8px 16px; box-sizing: border-box; border-radius: 14px; background: #2B2620; color: #FFFFFF; display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 1.4; box-shadow: 0 8px 24px rgba(43,38,32,0.28)">
+      <span style="flex: 1">{{toast}}</span>
+      <sc-if value="{{hasUndo}}" hint-placeholder-val="{{ false }}">
+        <button onClick="{{undo}}" style="flex: none; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: #9FD9BC; font-size: 14px; font-weight: 600; cursor: pointer">Desfazer</button>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"preset":{"editor":"enum","options":["meios","novoMeio","lista","editar","excluir","parecida","fechar","fechado","reabrir"],"default":"meios"},"viewer":{"editor":"enum","options":["A","B"],"default":"A"},"$preview":{"width":360,"height":760}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+const p = (props && props.preset) || 'meios';
+const screens = { meios: 'meios', novoMeio: 'meios', lista: 'lista', editar: 'editar', excluir: 'editar', parecida: 'anotar', fechar: 'fechar', fechado: 'fechado', reabrir: 'fechado' };
+this.state = {
+screen: screens[p] || 'meios',
+methods: [
+{ id: 1, name: 'Cartão do Banco 1', type: 'credito', who: 'A', notes: 64, off: false },
+{ id: 2, name: 'Cartão do Banco 2', type: 'credito', who: 'B', notes: 41, off: false },
+{ id: 3, name: 'Conta do Banco 1', type: 'conta', who: '', notes: 12, off: false },
+{ id: 4, name: 'Dinheiro', type: 'dinheiro', who: '', notes: 7, off: false },
+{ id: 5, name: 'Cartão antigo do Banco 2', type: 'credito', who: 'B', notes: 23, off: true }
+],
+sheet: p === 'novoMeio' ? 'method' : (p === 'reabrir' ? 'reopen' : ''),
+editMethod: null, mName: '', mType: 'credito', mWho: '',
+notes: [
+{ id: 1, desc: 'Farmácia', value: 'R$ 45,90', by: 'A', method: 'Cartão do Banco 1', time: '15:03', ok: false },
+{ id: 2, desc: 'Padaria', value: 'R$ 18,50', by: 'B', method: 'Dinheiro', time: '08:10', ok: false },
+{ id: 3, desc: 'Mercado', value: 'R$ 212,37', by: 'A', method: 'Cartão do Banco 2', time: '11:42', ok: true },
+{ id: 4, desc: 'Sem descrição', value: 'R$ 32,00', by: 'B', method: 'Cartão do Banco 1', time: '19:25', ok: false }
+],
+editId: 1,
+confirmDelete: p === 'excluir',
+similar: p === 'parecida',
+forgot: 2, minutes: '35',
+closed: true, reopened: false, reason: '',
+toast: '', undoId: null
+};
+}
+componentWillUnmount() { if (this.timer) clearTimeout(this.timer); }
+showToast(t, undoId) { this.setState({ toast: t, undoId: undoId || null }); if (this.timer) clearTimeout(this.timer); this.timer = setTimeout(() => this.setState({ toast: '', undoId: null }), 5000); }
+chip(on) { return on ? { bg: '#2F6B4F', fg: '#FFFFFF', border: '#2F6B4F', pressed: 'true' } : { bg: '#FFFFFF', fg: '#3D3630', border: '#E6DED3', pressed: 'false' }; }
+renderVals() {
+const s = this.state;
+const v = this.props.viewer || 'A';
+const admin = v === 'A';
+const colors = { A: '#24508F', B: '#7A4BB0', D: '#B4561A' };
+const names = { A: 'Responsável A', B: 'Responsável B', D: 'Dependente' };
+const types = { credito: 'Cartão de crédito', conta: 'Conta', dinheiro: 'Dinheiro' };
+const titles = { meios: 'Meios de pagamento', lista: 'Anotações', editar: 'Editar anotação', anotar: 'Anotar gasto', fechar: 'Fechar novembro', fechado: 'Novembro' };
+const ed = s.notes.find((n) => n.id === s.editId) || s.notes[0];
+const badge = (ok) => ok ? { state: 'Conciliada', badgeBg: '#E1F0E7', badgeFg: '#22573D' } : { state: 'Pendente', badgeBg: '#EFE8DE', badgeFg: '#5C5248' };
+const em = s.methods.find((m) => m.id === s.editMethod);
+const history = [{ by: 'A', title: 'Fechado em 30/11, 21:40', text: s.forgot + ' sem lembrança · conciliação em ' + (s.minutes || '?') + ' min' }];
+if (s.reopened) history.unshift({ by: 'A', title: 'Reaberto hoje, 15:44', text: s.reason ? 'Motivo: ' + s.reason : 'Sem motivo informado' });
+return {
+viewer: v, viewerColor: colors[v], viewerLabel: 'Perfil de ' + names[v],
+isAdmin: admin, notAdmin: !admin,
+title: titles[s.screen],
+back: () => { if (s.screen === 'editar') this.setState({ screen: 'lista' }); },
+isMeios: s.screen === 'meios',
+methods: s.methods.map((m, i) => ({
+name: m.name, divider: i === 0 ? 'transparent' : '#EFE8DE',
+isCard: m.type === 'credito', isAccount: m.type === 'conta', isCash: m.type === 'dinheiro',
+sub: types[m.type] + (m.who ? ' · mais usado por ' + names[m.who] : '') + (m.off ? ' · ' + m.notes + ' anotações guardadas' : ''),
+hasWho: !!m.who && !m.off, who: m.who, whoColor: colors[m.who] || '#6B6258',
+off: m.off, opacity: m.off ? '0.6' : '1', cursor: admin ? 'pointer' : 'default',
+aria: m.name + ', ' + types[m.type] + (m.off ? ', desativado' : ''),
+open: () => { if (admin && !m.off) this.setState({ sheet: 'method', editMethod: m.id, mName: m.name, mType: m.type, mWho: m.who }); }
+})),
+newMethod: () => this.setState({ sheet: 'method', editMethod: null, mName: '', mType: 'credito', mWho: '' }),
+sheetMethod: s.sheet === 'method',
+sheetTitle: em ? 'Editar meio de pagamento' : 'Novo meio de pagamento',
+mName: s.mName, onMName: (e) => this.setState({ mName: e.target.value }),
+typeChips: Object.keys(types).map((k) => ({ label: types[k], ...this.chip(s.mType === k), pick: () => this.setState({ mType: k }) })),
+whoChips: [['A', 'Responsável A'], ['B', 'Responsável B'], ['', 'Ninguém em especial']].map(([k, l]) => ({ label: l, ...this.chip(s.mWho === k), pick: () => this.setState({ mWho: k }) })),
+saveMethodBg: s.mName.trim() ? '#2F6B4F' : '#9DB8AA',
+saveMethod: () => {
+const n = s.mName.trim(); if (!n) return;
+const list = em ? s.methods.map((m) => m.id === em.id ? { ...m, name: n, type: s.mType, who: s.mWho } : m) : s.methods.slice(0, 4).concat([{ id: Date.now(), name: n, type: s.mType, who: s.mWho, notes: 0, off: false }], s.methods.slice(4));
+this.setState({ methods: list, sheet: '' }); this.showToast(em ? 'Meio de pagamento atualizado.' : n + ' pronto para usar nas anotações.');
+},
+canDeactivate: !!em,
+deactivateHint: em ? (em.notes ? 'Tem ' + em.notes + ' anotações, por isso é desativado, não apagado.' : 'Sem anotações, então é apagado.') : '',
+deactivate: () => { this.setState({ methods: s.methods.map((m) => m.id === em.id ? { ...m, off: true } : m), sheet: '' }); this.showToast(em.name + ' desativado. As anotações antigas continuam com ele.'); },
+closeSheet: () => this.setState({ sheet: '' }),
+isLista: s.screen === 'lista',
+notes: s.notes.map((n, i) => ({ ...n, ...badge(n.ok), divider: i === 0 ? 'transparent' : '#EFE8DE', color: colors[n.by], sub: n.method + ' · ' + n.time, open: () => this.setState({ screen: 'editar', editId: n.id }) })),
+isEditar: s.screen === 'editar',
+edit: { value: ed.value, desc: ed.desc, conciliated: ed.ok, ...badge(ed.ok), fields: [['O que foi', ed.desc], ['Quem gastou', names[ed.by]], ['Meio de pagamento', ed.method], ['Data e hora', 'Hoje, ' + ed.time]].map(([l, val], i) => ({ label: l, value: val, divider: i === 0 ? 'transparent' : '#EFE8DE' })) },
+saveEdit: () => { this.setState({ screen: 'lista', notes: s.notes.map((n) => n.id === ed.id ? { ...n, ok: false } : n) }); this.showToast(ed.ok ? 'Salvo. A anotação voltou para pendente.' : 'Alterações salvas.'); },
+askDelete: () => this.setState({ confirmDelete: true }),
+confirmDelete: s.confirmDelete,
+cancelDelete: () => this.setState({ confirmDelete: false }),
+doDelete: () => { this.deleted = ed; this.setState({ confirmDelete: false, screen: 'lista', notes: s.notes.filter((n) => n.id !== ed.id) }); this.showToast('Anotação excluída. Dá para desfazer por 30 dias.', ed.id); },
+isAnotar: s.screen === 'anotar',
+trySave: () => this.setState({ similar: true }),
+similar: s.similar,
+sameNoSave: () => { this.setState({ similar: false }); this.showToast('Não salvei. A anotação de Responsável B continua valendo.'); },
+saveAnyway: () => { this.setState({ similar: false }); this.showToast('Gasto anotado.'); },
+isFechar: s.screen === 'fechar',
+forgot: String(s.forgot),
+forgotMinus: () => this.setState({ forgot: Math.max(0, s.forgot - 1) }),
+forgotPlus: () => this.setState({ forgot: s.forgot + 1 }),
+minutes: s.minutes, onMinutes: (e) => this.setState({ minutes: e.target.value.replace(/\D/g, '') }),
+closeMonth: () => { this.setState({ screen: 'fechado', closed: true, reopened: false }); this.showToast('Novembro fechado.'); },
+isFechado: s.screen === 'fechado',
+closed: !s.reopened, reopened: s.reopened,
+monthBg: s.reopened ? '#FCEFD6' : '#F1EBE2', monthFg: s.reopened ? '#7A4E00' : '#3D3630',
+monthTitle: s.reopened ? 'Reaberto' : 'Fechado',
+monthText: s.reopened ? 'As anotações de novembro podem mudar de novo' : 'Fechado por Responsável A em 30/11',
+blocked: !admin && !s.reopened,
+history: history.map((h, i) => ({ ...h, color: colors[h.by], divider: i === 0 ? 'transparent' : '#EFE8DE' })),
+canReopen: admin && !s.reopened,
+notAdminClosed: !admin && !s.reopened,
+openReopen: () => this.setState({ sheet: 'reopen' }),
+sheetReopen: s.sheet === 'reopen',
+reason: s.reason, onReason: (e) => this.setState({ reason: e.target.value }),
+reopen: () => { this.setState({ sheet: '', reopened: true }); this.showToast('Novembro reaberto.'); },
+hasToast: !!s.toast, toast: s.toast, hasUndo: !!s.undoId,
+undo: () => { if (this.deleted) this.setState({ notes: s.notes.concat([this.deleted]).sort((a, b) => a.id - b.id), toast: '', undoId: null }); }
+};
+}
+}
+</script>
+</body>
+</html>

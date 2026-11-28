@@ -70,6 +70,7 @@ Figtree nos títulos e Inter no corpo. Os valores usam números tabulares.
 | 7. Água e energia | `Consumo` | `ConsumoEstados` |
 | 8. Despensa | `Despensa` | `DespensaEstados` |
 | 9. Família e preferências | `Familia` | `FamiliaEstados` |
+| 10. Ajustes da memória de gastos (RF-G-12 a 16) | `GastoAjustes` | `GastoAjustesEstados` |
 
 As pranchas de base são `Main` (cores, pessoas e tipografia), `Componentes` e `Navegacao` (responsável, dependente e tema escuro).
 
@@ -80,3 +81,7 @@ As pranchas de base são `Main` (cores, pessoas e tipografia), `Componentes` e `
 - Só o administrador convida, troca papéis e remove membros.
 - Cada pessoa tem uma cor única. As cores já usadas aparecem desativadas.
 - O dependente configura só os avisos de lembrete e de item que acabou.
+- Meios de pagamento (RF-G-12): só o administrador cadastra e desativa. O cadastro pede apelido, tipo e quem mais usa, nunca número. Um meio com anotações não é apagado: ele é desativado, continua nas anotações antigas e sai da escolha nas novas.
+- Anotação parecida (RF-G-15): a ação principal é "É a mesma, não salvar", e "Salvar mesmo assim" fica em segundo plano.
+- Fechamento (RF-G-16): os dois campos opcionais ficam na mesma tela do botão de fechar. O tempo é informado em minutos.
+- Mês fechado: o histórico mostra cada fechamento e cada reabertura, com quem fez e o motivo.
