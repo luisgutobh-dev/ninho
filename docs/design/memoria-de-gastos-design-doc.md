@@ -172,6 +172,7 @@ sequenceDiagram
 ```
 
 - O id gerado no aparelho é a chave de idempotência: reenviar o mesmo PUT não duplica (RNF-G-06).
+- Mês fechado: a API recusa a anotação com 409 (`mes_fechado`). Para o administrador, o PWA oferece reabrir o mês; para o outro responsável, mostra "Novembro já foi fechado. Peça ao administrador para reabrir." Uma anotação feita offline que só sincroniza depois do fechamento recebe a mesma recusa e fica no aparelho, marcada, até o mês ser reaberto ou a pessoa mudar a data ou excluir.
 - A foto vai depois, numa segunda etapa da fila local, e a anotação já fica válida sem ela.
 - Edição: `PATCH` com `If-Match: versão`. Se outra pessoa mudou antes, a API responde 409 com a versão atual, e o PWA aplica "última escrita vence por campo" e avisa ("Responsável B mudou a descrição"). Na anotação, o conflito é raro: quase sempre só quem comprou mexe nela.
 - O aviso de anotação parecida (RF-G-15) roda no aparelho sobre as anotações já baixadas e de novo no servidor, que devolve as candidatas na resposta.
