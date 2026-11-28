@@ -205,7 +205,7 @@ Sem tecnologia: o como fica no design doc.
 
 - Classificar gastos em categorias, orçamento e relatórios financeiros: continuam no Mobills e no dashboard financeiro.
 - Saldo, extrato, faturas e Open Finance.
-- Compras parceladas como uma anotação por parcela: a anotação é da compra; o casamento com cada parcela fica para a importação (pergunta em aberto 4).
+- Compras parceladas como uma anotação por parcela: a anotação é da compra e casa com a primeira parcela, que o Mobills mostra separada (decidido em 28/11).
 - Captura de outros bancos, de iPhone ou de e-mail com nota fiscal.
 - Estornos e cancelamentos automáticos: no MVP, a pessoa exclui ou edita a anotação.
 
@@ -225,8 +225,8 @@ Sem tecnologia: o como fica no design doc.
 
 1. ~~O outro responsável pode fechar e reabrir o mês?~~ Decidido em 28/11: só o administrador.
 2. ~~"Fechar o mês" só com zero pendentes ou com um estado "sem correspondência"?~~ Decidido em 28/11: como no protótipo, só com zero anotações pendentes; a anotação que não casa com nenhum lançamento é excluída antes de fechar (RF-G-13).
-3. O que faz a família com o push do banco hoje? Perguntar de novo na próxima conversa; é o gatilho da fase 2.
-4. Compras parceladas: a anotação casa com a primeira parcela ou com todas? Depende de como o Mobills mostra as parcelas.
-5. A foto do cupom é usada? Se em 4 semanas ninguém anexar, sai do MVP e reduz custo e risco de privacidade.
-6. Por quanto tempo guardar as fotos dos cupons?
+3. ~~O que faz a família com o push do banco hoje?~~ Respondido em 28/11: o push do banco é fechado sem ação; se vier outro aviso perguntando o que foi a compra, a pessoa anota. Isso confirma o gatilho da fase 2.
+4. ~~Compras parceladas: a anotação casa com a primeira parcela ou com todas?~~ Decidido em 28/11: com a primeira parcela. O Mobills mostra as parcelas separadas.
+5. ~~A foto do cupom é usada?~~ Decidido em 28/11: a foto fica no MVP como teste. Se em 4 semanas ninguém anexar, ela sai e reduz custo e risco de privacidade.
+6. ~~Por quanto tempo guardar as fotos dos cupons?~~ Decidido em 28/11: 30 dias.
 7. O PWA aguenta o atalho de anotação na tela inicial, ou um widget do app de captura seria o atalho de verdade?
