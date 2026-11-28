@@ -45,10 +45,10 @@ No fim do mês, o administrador classifica no Mobills os lançamentos que chegar
 | Papel | O que pode na Memória de gastos |
 | --- | --- |
 | Responsável administrador | Tudo: anotar, conciliar, fechar o mês, reabrir, cadastrar meios de pagamento, ver as notificações não lidas (RF-G-08) |
-| Responsável | Anotar, ver e conciliar todas as anotações da família, fechar o mês |
+| Responsável | Anotar, ver e conciliar todas as anotações da família. Não fecha nem reabre o mês |
 | Dependente | Nada. Não vê o módulo, nem na navegação nem pela API |
 
-Pergunta em aberto 1: o outro responsável deve poder fechar e reabrir o mês, ou só o administrador, que é quem classifica no Mobills?
+Fechar e reabrir o mês é só do administrador, que é quem classifica no Mobills (decidido em 28/11).
 
 ## Linguagem do módulo
 
@@ -74,7 +74,7 @@ Os mesmos termos do [mapa de DDD](../ddd/mapa-estrategico.md), usados na interfa
 | Fase 3: importação e memória | RF-G-09, RF-G-10 | Quando o formato do relatório do Mobills estiver confirmado |
 | Fase de IA | RF-G-11 | Fora deste PRD |
 
-Os requisitos RF-G-12 a 17 são novos nesta versão e precisam entrar no PRD geral quando este for aprovado.
+Os requisitos RF-G-12 a 17 são novos nesta versão e também estão no PRD geral.
 
 ## Requisitos funcionais
 
@@ -88,7 +88,7 @@ Os requisitos RF-G-12 a 17 são novos nesta versão e precisam entrar no PRD ger
   - Sem valor, não salva, e a mensagem diz o que falta ("Digite o valor antes de salvar").
   - Valor maior que zero e com no máximo duas casas decimais.
   - Sem descrição, a anotação salva como "Sem descrição" e continua pendente; a pessoa pode completar depois.
-  - Data no futuro é recusada. Data de um mês já fechado exige confirmação e reabre o mês (RF-G-14).
+  - Data no futuro é recusada. Data de um mês já fechado: para o administrador, o app oferece reabrir o mês (RF-G-14); para o outro responsável, a anotação é recusada com o aviso "Novembro já foi fechado. Peça ao administrador para reabrir." Uma anotação feita sem internet que só sincroniza depois do fechamento recebe a mesma recusa e fica guardada no aparelho até o mês ser reaberto, a data mudar ou ela ser excluída.
   - Depois de salvar, aparece "Gasto anotado" com a opção de desfazer por alguns segundos.
   - **Sem internet**, salva no aparelho, mostra "Salvo no aparelho. Vai sincronizar." e sincroniza sozinha quando a conexão volta, sem duplicar.
 - Casos de borda: duas pessoas anotam a mesma compra (RF-G-15); a mesma anotação enviada duas vezes por falha de rede; foto grande demais ou formato não suportado.
@@ -223,7 +223,7 @@ Sem tecnologia: o como fica no design doc.
 
 ## Perguntas em aberto
 
-1. O outro responsável pode fechar e reabrir o mês, ou só o administrador?
+1. ~~O outro responsável pode fechar e reabrir o mês?~~ Decidido em 28/11: só o administrador.
 2. ~~"Fechar o mês" só com zero pendentes ou com um estado "sem correspondência"?~~ Decidido em 28/11: como no protótipo, só com zero anotações pendentes; a anotação que não casa com nenhum lançamento é excluída antes de fechar (RF-G-13).
 3. O que faz a família com o push do banco hoje? Perguntar de novo na próxima conversa; é o gatilho da fase 2.
 4. Compras parceladas: a anotação casa com a primeira parcela ou com todas? Depende de como o Mobills mostra as parcelas.
