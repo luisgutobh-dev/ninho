@@ -1,6 +1,6 @@
 # PRD: Ninho
 
-27/11/2026 · Proposta, versão 0.2
+28/11/2026 · Proposta, versão 0.3
 
 Documento de requisitos do Ninho, o app da família usado como case de system design. O contexto, a arquitetura e a ordem de construção estão no [case](case.md); este PRD fecha o que o produto faz e o que a engenharia se obriga a usar.
 
@@ -10,6 +10,7 @@ Documento de requisitos do Ninho, o app da família usado como case de system de
 | --- | --- | --- |
 | 0.1 | 24/11/2026 | Proposta inicial |
 | 0.2 | 27/11/2026 | Identidade e família, Notificações, dados e privacidade, integrações, plataformas, métricas com definição e linha de base, evidências, risco de valor, orçamento de IA; conta própria do dependente decidida |
+| 0.3 | 28/11/2026 | Evidências da conversa com a esposa; linha de base estimada da Memória de gastos; risco de valor da Memória de gastos reforçado; perfil alimentar (antigo RF-D-03) retirado |
 
 ## Resumo
 
@@ -27,13 +28,20 @@ O PRD tem dois tipos de requisito não funcional. Os de produto são o que a fam
 
 Todos na família usam Android. A família usa dois bancos, com cartões de crédito de cada um, e os apps dos bancos mandam push a cada compra.
 
-**Evidências.** As conversas com a família estão em [discovery/conversas-familia.md](discovery/conversas-familia.md). As primeiras, sobre o Consumo:
+**Evidências.** As conversas com a família estão em [discovery/conversas-familia.md](discovery/conversas-familia.md). Sobre o Consumo:
 
 - "Houve um vazamento que não havíamos identificado e só fomos descobrir quando a conta veio."
 - "Hoje eu olho o consumo no relógio periodicamente e anoto em uma planilha que indica se teve uma divergência grande."
 - "Somente eu olho o valor." (o alerta precisa chegar a quem acompanha as contas)
 
-As evidências da Memória de gastos, da Rotina, da Agenda e da Despensa entram depois das conversas com os outros dois membros da família.
+Da conversa com a esposa (transcrição automática, com correções entre colchetes):
+
+- **Memória de gastos:** poucos lançamentos esquecidos por mês (estimativa de cerca de 5), cerca de "uma hora" para conciliar, e um jeito próprio de lembrar: "pelos compromissos [eu consigo] identificar o que [comprei] naquele dia". Sobre responder "o que foi isso?" na hora, só "acho que sim", que é opinião e não conta como evidência.
+- **Rotina:** a lista de compras é de papel e fica para trás: "Esqueço alguma coisa sempre." […] "Esqueci o papel." Compra repetida: "Não é sempre, mas já aconteceu." Nenhum caso concreto de tarefa esquecida.
+- **Agenda:** "Ultimamente mais os do [filho], porque ele não mostra mais [a] agenda." Ela já centraliza os compromissos na agenda do celular.
+- **Despensa:** o que acabou é descoberto "na hora que eu fui fazer uma comida" e anotado no mesmo papel da lista. A decisão do que comer é do dia, a partir do que tem em casa.
+
+As evidências do filho entram depois da conversa 2.
 
 ## Objetivos e métricas
 
@@ -51,7 +59,7 @@ As evidências da Memória de gastos, da Rotina, da Agenda e da Despensa entram 
 
 | Métrica | Meta | Como medir | Linha de base |
 | --- | --- | --- | --- |
-| Lançamentos do mês com anotação (Memória de gastos) | 80% ou mais | Lançamentos do relatório do Mobills com anotação conciliada ÷ total de lançamentos do relatório, no fechamento do mês (RF-G-04) | Medir no fechamento de dezembro, antes do Ninho: quantos lançamentos ficaram sem lembrança |
+| Lançamentos do mês com anotação (Memória de gastos) | 80% ou mais | Lançamentos do relatório do Mobills com anotação conciliada ÷ total de lançamentos do relatório, no fechamento do mês (RF-G-04) | Cerca de 5 lançamentos esquecidos por mês (estimativa da conversa 1); confirmar no fechamento de dezembro, antes do Ninho |
 | Tempo entre a compra e a resposta "o que foi isso?" (fase 2) | Mediana abaixo de 10 minutos | Horário da resposta menos horário do push do banco (eventos `compra_capturada` e `anotacao_respondida`), por pessoa e por semana | Não existe hoje; primeira medição na fase 2 |
 | Pessoas com uso semanal | As 3, por 4 semanas seguidas depois de cada lançamento | Pessoa com pelo menos uma ação principal do módulo na semana (evento `acao_principal` no PostHog, por módulo) | Zero; a comparação é com o jeito atual descrito nas conversas |
 | Leituras semanais de água feitas no prazo | 90% ou mais | Semanas com pelo menos uma leitura de água ÷ semanas do período | Calcular no histórico do painel Consumo da Casa durante a migração (RF-C-04) |
@@ -153,9 +161,8 @@ Os identificadores (RF-G-01 etc.) são os usados nas issues e nas specs.
 
 - **RF-D-01** Itens da casa com estado "tem" ou "acabou", por categoria.
 - **RF-D-02** Item marcado como "acabou" entra sozinho na lista de compras certa da Rotina; comprado, volta para "tem".
-- **RF-D-03** Perfil alimentar da família, cadastrado aos poucos: preferências, restrições e o que cada um não gosta.
 
-**Depois do MVP:** quantidade em estoque; receitas com cadastro manual e importação por link de sites; cardápio da semana para todas as refeições, respeitando o perfil alimentar; lista de compras gerada do cardápio; busca por nome e ingrediente; validade dos itens; assistente de IA que monta o cardápio.
+**Depois do MVP:** quantidade em estoque; receitas com cadastro manual e importação por link de sites; cardápio da semana para todas as refeições; lista de compras gerada do cardápio; busca por nome e ingrediente; validade dos itens; assistente de IA que monta o cardápio.
 
 ### Notificações (serviço usado por todos os módulos)
 
@@ -181,7 +188,7 @@ Os identificadores (RF-G-01 etc.) são os usados nas issues e nas specs.
 | RNF-P-05 | Nada se perde | Nenhuma notificação de compra, anotação ou leitura perdida; falha vai para a DLQ e é reprocessável |
 | RNF-P-06 | Resposta da API com o serviço acordado | p95 abaixo de 300 ms nas leituras e 500 ms nas escritas |
 | RNF-P-07 | Disponibilidade | Backend sempre ligado, em melhor esforço numa única instância; nenhuma mensagem se perde durante uma queda ou um deploy ([ADR 0002](adr/0002-hospedagem-e-infraestrutura.md)) |
-| RNF-P-08 | Privacidade | Dados financeiros, de saúde (perfil alimentar) e do dependente só dentro da família; o app de captura lê apenas os apps dos bancos; repositório público sem dado real |
+| RNF-P-08 | Privacidade | Dados financeiros, de saúde (compromissos da Agenda) e do dependente só dentro da família; o app de captura lê apenas os apps dos bancos; repositório público sem dado real |
 | RNF-P-09 | Segurança | Login com sessão segura, papéis aplicados no backend, segredos fora do código, HTTPS em tudo |
 | RNF-P-10 | Backup | Cópia semanal automática do Postgres e do MongoDB, com restauração testada uma vez por formação |
 | RNF-P-11 | Custo | Planos gratuitos em tudo; a AWS só onde não houver opção gratuita (hoje, só o backend), até US$ 10 por mês com alerta de orçamento ([ADR 0002](adr/0002-hospedagem-e-infraestrutura.md)). IA: orçamento próprio de até R$ 50 por mês, alerta em 80% e corte automático em 100% (RNT-23) |
@@ -200,7 +207,6 @@ Detalha o RNF-P-08. Nenhum dado desta tabela vai para o repositório.
 | Leituras e valores das contas | Doméstico; o valor é financeiro | Postgres e MongoDB (séries) | Responsáveis; o dependente não vê valores | Sem limite (série histórica) |
 | Tarefas, listas, pontos e mural | Baixa | Postgres e MongoDB (mural) | A família | Mural: 12 meses |
 | Agenda | Pessoal (saúde, escola) | Postgres e Google Calendar | A família | Segue o Google Calendar |
-| Perfil alimentar | Saúde | Postgres | A família | Enquanto a pessoa for membro |
 | Dados do dependente | De menor de idade | Os acima | Conforme o papel de Dependente | Apagados por completo a pedido |
 | Logs e traces | Mascarados (RNT-15) | Grafana e Sentry | Só o administrador | 30 dias |
 | Chamadas de IA | Metadados (tokens, custo); o conteúdo pode ter cupom ou voz | Postgres (RNT-23) | Só o administrador | Metadados por 12 meses; o conteúdo não é guardado |
@@ -278,6 +284,7 @@ Estes requisitos não vêm do volume do Ninho: uma família de três cabe num Po
 | Risco ou premissa | Impacto | Mitigação |
 | --- | --- | --- |
 | A família não adota o Ninho ou não responde "o que foi isso?" (risco de valor, o maior) | O app vira mais uma coisa para manter, e as métricas de uso não saem do zero | Conversas com a família antes de cada módulo (`docs/discovery/`); MVP manual antes da captura automática; anotação e uso semanal medidos desde o primeiro mês; módulo sem uso por 4 semanas volta para o passo 1 do processo |
+| A dor da Memória de gastos é pequena: cerca de 5 lançamentos esquecidos por mês, uma hora para conciliar e um jeito próprio de lembrar pela agenda (conversa 1) | O primeiro módulo construído (etapa 3) resolve um problema que a família já contorna, e a meta de 80% não muda nada no fechamento | Confirmar a linha de base no fechamento de dezembro antes da etapa 3; se ela se mantiver, rever a ordem de construção, com as listas de compras da Rotina (a dor mais forte da conversa 1) como candidatas a vir antes |
 | O Android restringe o acesso a notificações para apps instalados fora da loja | A captura automática não funciona sem configuração | Passo a passo de instalação com a liberação manual das configurações restritas; testar nos 3 celulares antes da captura automática |
 | Os bancos mudam o texto do push | Notificações não lidas | Leitor por banco com testes sobre exemplos reais anonimizados; o que falhar vai para a DLQ e aparece para o administrador (RF-G-08) |
 | Supabase gratuito pausa após uma semana sem atividade | Projeto pausado | Tarefa agendada que mantém o banco ativo; app Android guarda e reenvia |
