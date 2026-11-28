@@ -1,8 +1,8 @@
 # Design doc: Memória de gastos
 
-28/11/2026 · Proposta, versão 0.1
+28/11/2026 · Proposta, versão 0.2
 
-Como construir o que o [PRD da Memória de gastos](../prd/memoria-de-gastos.md) pede. Parte do que já foi decidido (o [ADR 0002](../adr/0002-hospedagem-e-infraestrutura.md), o [mapa de DDD](../ddd/mapa-estrategico.md) e os protótipos dos fluxos 1, 2 e 3 em [prototipos/](prototipos/)) e, para cada decisão ainda aberta, mostra as alternativas e uma recomendação. A escolha é do mantenedor e cada uma vira ADR (seção 9).
+Como construir o que o [PRD da Memória de gastos](../prd/memoria-de-gastos.md) pede. Parte do que já foi decidido (o [ADR 0002](../adr/0002-hospedagem-e-infraestrutura.md), o [mapa de DDD](../ddd/mapa-estrategico.md) e os protótipos dos fluxos 1, 2, 3 e 10 em [prototipos/](prototipos/)) e, para cada decisão ainda aberta, mostra as alternativas e uma recomendação. A escolha é do mantenedor e cada uma vira ADR (seção 9).
 
 **Status:** proposta em revisão (issue #24).
 
@@ -48,7 +48,7 @@ flowchart LR
 
 | Contêiner | Papel na Memória de gastos | Fase |
 | --- | --- | --- |
-| PWA (React) | Telas dos fluxos 1, 2 e 3; banco local e fila de envio para o modo offline | MVP |
+| PWA (React) | Telas dos fluxos 1, 2, 3 e 10; banco local e fila de envio para o modo offline; atalho "Anotar gasto" no ícone | MVP |
 | Monólito NestJS, módulo `conciliacao` | Domínio, API, regras de permissão, outbox | MVP |
 | Postgres | Anotações, meios de pagamento, fechamentos, outbox, auditoria | MVP |
 | Armazenamento de objetos | Fotos dos cupons | MVP |
@@ -141,7 +141,7 @@ Todas as tabelas têm `familia_id` e todas as consultas filtram por ele.
 | `captura` (fase 2) | id (chave de idempotência), familia_id, membro_id, pacote, recebida_em, estado, motivo, leitor_versao | chave primária já impede duplicar |
 | `lancamento`, `importacao` (fase 3) | id do Mobills ou hash da linha, valor, data, descrição, meio, anotacao_id | único (familia_id, id_externo); único (anotacao_id) quando não nulo |
 
-A anotação e a foto ficam enquanto a família usar o Ninho. A exclusão lógica vira física depois de 30 dias, por um job diário.
+A anotação fica enquanto a família usar o Ninho. A foto do cupom é apagada 30 dias depois da anotação (pergunta 6 do PRD, decidida em 28/11), e a anotação continua sem ela. A exclusão lógica de uma anotação vira física depois de 30 dias. Os dois prazos rodam no mesmo job diário.
 
 ### MongoDB (fase 2)
 
@@ -174,6 +174,7 @@ sequenceDiagram
 - O id gerado no aparelho é a chave de idempotência: reenviar o mesmo PUT não duplica (RNF-G-06).
 - Mês fechado: a API recusa a anotação com 409 (`mes_fechado`). Para o administrador, o PWA oferece reabrir o mês; para o outro responsável, mostra "Novembro já foi fechado. Peça ao administrador para reabrir." Uma anotação feita offline que só sincroniza depois do fechamento recebe a mesma recusa e fica no aparelho, marcada, até o mês ser reaberto ou a pessoa mudar a data ou excluir.
 - A foto vai depois, numa segunda etapa da fila local, e a anotação já fica válida sem ela.
+- O atalho é o do próprio PWA: o `manifest` declara `shortcuts` com "Anotar gasto", que aparece ao segurar o ícone na tela inicial e abre direto no valor. O widget do app de captura só entra se a meta de até 3 toques não se cumprir no uso (pergunta 7 do PRD, decidida em 28/11).
 - Edição: `PATCH` com `If-Match: versão`. Se outra pessoa mudou antes, a API responde 409 com a versão atual, e o PWA aplica "última escrita vence por campo" e avisa ("Responsável B mudou a descrição"). Na anotação, o conflito é raro: quase sempre só quem comprou mexe nela.
 - O aviso de anotação parecida (RF-G-15) roda no aparelho sobre as anotações já baixadas e de novo no servidor, que devolve as candidatas na resposta.
 
@@ -226,6 +227,7 @@ sequenceDiagram
 2. Um job lê as linhas pela ACL do Mobills, cria os lançamentos (id externo ou hash da linha, para importar de novo sem duplicar) e roda a `SugestaoDeCasamento`.
 3. A tela mostra os pares sugeridos; o administrador confirma em lote ou corrige um a um.
 4. Cada confirmação é `Lançamento.conciliarCom(anotacaoId)`, que publica `LancamentoConciliado`; a Anotação escuta e se marca conciliada.
+5. Compra parcelada: a anotação casa com a primeira parcela, que o Mobills mostra separada; as parcelas seguintes não pedem anotação (pergunta 4 do PRD, decidida em 28/11). A `SugestaoDeCasamento` precisa reconhecer a marca de parcela da linha, como "1/3", e sugerir só a primeira.
 
 ## 7. API
 
@@ -294,7 +296,9 @@ Cada linha marcada com ADR é uma decisão a registrar antes da etapa em que ela
 | Supabase Storage | Junto do Postgres; 1 GB grátis | Cota menor; acopla ao Supabase além do banco, contra "usado só como banco" |
 | Postgres (`bytea`) ou GridFS no MongoDB | Nenhuma peça nova | Infla banco e backup; a API passa a carregar os bytes |
 
-**Recomendação:** R2, bucket próprio, URLs de 5 minutos. Para uma família, são poucos megabytes por mês.
+**Recomendação:** R2, bucket próprio, URLs de 5 minutos e regra de ciclo de vida que apaga o objeto 30 dias depois do envio, como segunda garantia além do job. Para uma família, são poucos megabytes por mês.
+
+A foto entra no MVP como teste: se em 4 semanas ninguém anexar, ela sai (pergunta 5 do PRD). Por isso a story 4 do plano é isolada atrás da própria flag `foto-cupom`.
 
 ### D5. Texto bruto das notificações (RNT-04, ADR do MongoDB, antes da fase 2)
 
@@ -379,7 +383,7 @@ O modelo de ameaças completo entra em `docs/seguranca/modelo-de-ameacas.md`, co
 | --- | --- | --- |
 | Anotações | 10 mil × 150 por mês | 1,5 milhão por mês, cerca de 0,6 por segundo em média e uns 6 por segundo no pico |
 | Linhas no Postgres | 1,5 milhão × 0,5 KB | Cerca de 750 MB por mês; particionar `anotacao` por `mes_ref` passa a valer a pena |
-| Fotos | 20% com foto × 150 KB | Cerca de 45 GB por mês: o armazenamento de objetos é o primeiro custo real |
+| Fotos | 20% com foto × 150 KB | Cerca de 45 GB por mês; com a retenção de 30 dias, o total guardado fica perto disso, e não cresce mês a mês |
 | Texto bruto | 1,5 milhão × 1 KB, guardado por 90 dias | Cerca de 4,5 GB, estável graças ao TTL |
 | Mensagens na fila | 1,5 milhão de capturas + 1,5 milhão de perguntas | Cerca de 3 milhões por mês: passa da cota gratuita da SQS |
 
@@ -400,7 +404,7 @@ Stories na ordem, uma por PR, cada uma atrás da feature flag `memoria-de-gastos
 1. Meios de pagamento da família (RF-G-12).
 2. Anotar online, com os padrões e o desfazer (RF-G-01, sem offline e sem foto).
 3. Anotar offline com fila local e sincronização (RNF-G-01).
-4. Foto do cupom (RF-G-01, D4).
+4. Foto do cupom (RF-G-01, D4), atrás da flag `foto-cupom`, em teste por 4 semanas.
 5. Lista do mês com filtros e busca (RF-G-02).
 6. Conciliar e voltar para pendente (RF-G-03), editar e excluir (RF-G-13).
 7. Fechar e reabrir o mês com o registro do fechamento (RF-G-04, 14, 16).
@@ -411,7 +415,7 @@ Fase 2, só se o critério de parada do PRD não disparar: spike de permissão n
 
 ## 15. Perguntas em aberto
 
-1. As perguntas em aberto do PRD do módulo. A 2 foi decidida em 28/11: o mês só fecha com zero anotações pendentes, e o agregado Fechamento do mês fica como na seção 4.
+1. ~~As perguntas em aberto do PRD do módulo.~~ Todas decididas em 28/11. A 2: o mês só fecha com zero anotações pendentes, e o agregado Fechamento do mês fica como na seção 4. As 4 a 7 entraram nas seções 5, 6.1, 6.4 e D4.
 2. ~~`PerguntaCriada` como evento público ou comando para Notificações?~~ Decidido em 28/11: evento interno que gera o comando `EnviarAviso` ([ADR 0003](../adr/0003-notificacoes-recebe-so-comandos.md)).
 3. O Mobills traz um id estável por lançamento? Se não, a fase 3 usa hash de data, valor e descrição, e reimportar um mês editado pode duplicar.
 4. Uma notificação atualizada pelo banco (estorno, valor corrigido) deve corrigir a anotação ou criar outra?
