@@ -4,7 +4,7 @@ Data: 26/11/2026
 
 ## Status
 
-Aceita
+Aceita. A entrega para Notificações (a fila `notificacoes-entregas` assinando eventos dos outros contextos) foi substituída pelo [ADR 0003](0003-notificacoes-recebe-so-comandos.md).
 
 ## Contexto
 

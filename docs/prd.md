@@ -91,7 +91,7 @@ Os identificadores (RF-G-01 etc.) são os usados nas issues e nas specs.
 - **RF-G-01** Anotação rápida: valor, o que foi, quem gastou (um dos responsáveis), meio de pagamento (cartão de crédito, conta ou dinheiro), data e hora automáticas, foto opcional. Em até 3 toques a partir da tela inicial.
 - **RF-G-02** Lista do mês para conciliar, com filtros por pessoa, meio de pagamento e período, e busca por valor.
 - **RF-G-03** Marcar a anotação como conciliada; uma anotação conciliada não volta a pendente sem ação explícita.
-- **RF-G-04** Fechamento do mês: o que ficou sem conciliar.
+- **RF-G-04** Fechamento do mês: mostra as anotações pendentes; o mês só fecha quando todas estão conciliadas, e a que não casa com nenhum lançamento é excluída antes.
 - A classificação continua no Mobills, feita pelo administrador no fim do mês.
 
 **Fase 2: captura automática**
@@ -243,7 +243,7 @@ Estes requisitos não vêm do volume do Ninho: uma família de três cabe num Po
 
 **Stack de referência:** React como PWA na Vercel; app Android (Kotlin ou React Native) instalado fora da loja; NestJS no AWS Lightsail (única peça paga); PostgreSQL no Supabase usado só como banco (Data API desligada ou RLS ligado); MongoDB Atlas; Redis no Upstash; Amazon SNS e SQS (LocalStack em desenvolvimento); Notificações em Go; e-mail por provedor gratuito; backups no Cloudflare R2; Socket.IO; Web Push e e-mail; OpenTelemetry com Grafana; Sentry; PostHog; GitHub Actions. Localmente, tudo sobe com Docker Compose.
 
-**ADRs previstos:** hospedagem e infraestrutura (feito: [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md)); hexagonal; conflito offline (last-write-wins ou CRDT); extração de Notificações; versão completa × simplificada, com as medições lado a lado; método de detecção de falhas no Consumo; front (PWA mais app Android de captura).
+**ADRs previstos:** hospedagem e infraestrutura (feito: [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md)); Notificações recebe só o próprio comando (feito: [ADR 0003](adr/0003-notificacoes-recebe-so-comandos.md)); hexagonal; conflito offline (last-write-wins ou CRDT); extração de Notificações; versão completa × simplificada, com as medições lado a lado; método de detecção de falhas no Consumo; front (PWA mais app Android de captura).
 
 ## Integrações e dependências
 
