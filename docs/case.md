@@ -72,9 +72,8 @@ O case é o **Ninho**, um app para a família usar no dia a dia, no navegador e 
 
 - Itens da casa com estado "tem" ou "acabou", por categoria.
 - Item marcado como "acabou" entra sozinho na lista de compras certa da Rotina; comprado, volta para "tem".
-- Perfil alimentar da família, cadastrado aos poucos: preferências, restrições e o que cada um não gosta.
 
-**Depois do MVP:** quantidade em estoque; receitas, com cadastro manual e importação por link de sites; cardápio da semana para todas as refeições, respeitando o perfil alimentar; lista de compras gerada do cardápio; busca por nome e ingrediente; validade dos itens; assistente de IA que monta o cardápio (fase de IA).
+**Depois do MVP:** quantidade em estoque; receitas, com cadastro manual e importação por link de sites; cardápio da semana para todas as refeições; lista de compras gerada do cardápio; busca por nome e ingrediente; validade dos itens; assistente de IA que monta o cardápio (fase de IA).
 
 ## Arquitetura da versão completa
 

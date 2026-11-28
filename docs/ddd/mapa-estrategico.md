@@ -20,7 +20,7 @@ O tipo vem só de dois critérios: a complexidade da regra de negócio (não a t
 | Registro de leituras | supporting | Cadastro de leitura e conta, com validação simples. |
 | Rotina (tarefas, pontos, listas) | supporting | Regra trivial. Na rigor seria generic, porque existe app pronto; é construído porque o Ninho é case de estudo (registrar em ADR). |
 | Agenda e lembretes | supporting | O que é seu é pouco: categorias, cor por pessoa e o lembrete que repete até alguém marcar "feito" (RF-A-05). |
-| Despensa | supporting, pode evoluir | No MVP é "tem" ou "acabou". Vira core se o cardápio da semana que respeita o perfil alimentar ganhar regra própria. |
+| Despensa | supporting, pode evoluir | No MVP é "tem" ou "acabou". Vira core se o cardápio da semana ganhar regra própria. |
 | Notificações (push, e-mail) | generic | Problema que todo app tem, com soluções prontas (Firebase, OneSignal, SendGrid). |
 | Identidade, família e papéis | generic | Login, membros e papéis são iguais em qualquer app. |
 | Calendário e classificação financeira | generic, comprados | Resolvidos pelo Google Calendar e pelo Mobills. Não são código do Ninho. |
@@ -34,7 +34,7 @@ Um bounded context é a fronteira dentro da qual cada termo tem um só significa
 | Conciliação de gastos | Conciliação (core) + Captura como ACL | anotação, lançamento, conciliada, quem gastou, meio de pagamento |
 | Consumo | Detecção (core) + Registro de leituras | leitura, ciclo, hidrômetro, conta, atenção, alerta |
 | Rotina | Rotina | tarefa, responsável, pontos, lista, item da lista (quem pediu, comprado) |
-| Despensa | Despensa | item da casa (tem, acabou, categoria), perfil alimentar |
+| Despensa | Despensa | item da casa (tem, acabou, categoria) |
 | Agenda e lembretes | Agenda | evento, recorrência, categoria, lembrete, "feito" |
 | Notificações | Notificações | mensagem, canal, destinatário, tentativa, entregue |
 | Identidade | Identidade, família e papéis | família, membro, papel, sessão |
@@ -176,7 +176,6 @@ Rascunho escrito a partir do PRD, sem rodada de perguntas. Como são Active Reco
 | Rotina | Item da lista | Descrição, quem pediu (MembroId), comprado, ListaId, referência de origem (id de correlação da Despensa), versão | Agregado próprio, e não dentro da Lista, para duas pessoas mexerem em itens diferentes sem conflito. A versão por item atende o RF-R-05 (nada se perde sem aviso). |
 | Rotina | Placar e Mural | Não são agregados | Modelos de leitura (CQRS, RNT-13) alimentados por "Tarefa concluída". |
 | Despensa | Item da casa | Nome, Categoria (VO), Estado (tem, acabou), lista de destino na Rotina | Marcar "acabou" duas vezes não pede o item duas vezes. Só "item comprado" com a referência dele volta o estado para "tem". |
-| Despensa | Perfil alimentar | Preferências, restrições, não gosta (VOs), por MembroId | Dado de saúde, só dentro da família (RNF-P-08). |
 | Agenda | Evento | Período (VO), Recorrência (VO), Categoria (VO), participantes (MembroId), configuração de lembretes (antecedência), id no Google | Em conflito com o Google vale a última edição, com aviso (RF-A-02). |
 | Agenda | Lembrete | EventoId, horário, exige confirmação, estado (pendente, enviado, feito), tentativas | Repete até alguém marcar "feito" (RF-A-05); depois de feito, para. Separado do Evento porque o agendador mexe nele enquanto pessoas editam o evento. |
 | Notificações | Envio | Destinatário (MembroId), canal, conteúdo, chave de idempotência, tentativas, estado | Mesma chave não envia duas vezes (RNT-08). Falha esgotada vai para a DLQ (RNF-P-05). |
