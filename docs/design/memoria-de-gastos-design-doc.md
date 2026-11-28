@@ -118,10 +118,11 @@ Entra como no mapa de DDD: o Lançamento é a raiz que diz não ao segundo casam
 | `AnotacaoCriada`, `AnotacaoConciliada`, `AnotacaoVoltouAPendente`, `MesFechado` | Evento | Interno, só para métricas e auditoria | MVP |
 | `CompraCapturada` | Evento | Tópico `ninho-conciliacao` (ADR 0002), lido pela própria Conciliação | Fase 2 |
 | `NotificacaoNaoLida` | Evento | Interno (tela do administrador, RF-G-08) | Fase 2 |
-| Enviar "o que foi isso?" | Comando para Notificações | Público, na Published Language de Notificações | Fase 2 |
+| `PerguntaCriada` | Evento | Interno; o handler dele manda o comando abaixo | Fase 2 |
+| `EnviarAviso` (tipo `pergunta_gasto`) | Comando para Notificações | Público, no contrato de Notificações (ADR 0003), direto na fila `notificacoes-entregas` | Fase 2 |
 | `LancamentoConciliado` | Evento | Interno | Fase 3 |
 
-Diferença a resolver: o ADR 0002 publica `PerguntaCriada` como evento no tópico da Conciliação, e o mapa de DDD trata o mesmo aviso como comando para Notificações. A recomendação é seguir o mapa (comando com contrato de Notificações), mantendo o transporte do ADR 0002: a mensagem vai pelo tópico e pela fila `notificacoes-entregas`, mas o formato é o de Notificações, não o da Conciliação. Entra no ADR da extração de Notificações.
+Decidido em 28/11 ([ADR 0003](../adr/0003-notificacoes-recebe-so-comandos.md)): "pergunta criada" é um evento interno da Conciliação. Um handler da própria Conciliação reage a ele e grava na outbox o comando `EnviarAviso` (tipo `pergunta_gasto`), que vai direto para a fila `notificacoes-entregas`, no contrato de Notificações. Notificações não assina nenhum evento da Conciliação.
 
 ## 5. Dados
 
@@ -206,7 +207,8 @@ sequenceDiagram
   W->>W: leitor do banco extrai valor, estabelecimento e meio
   alt lida
     W->>DB: junta com anotação manual parecida (RF-G-17) ou cria anotação pendente
-    W->>N: enviar "o que foi isso?" (pela outbox)
+    W->>DB: PerguntaCriada → EnviarAviso na outbox
+    DB->>N: relay envia o comando à fila notificacoes-entregas
   else não lida
     W->>DB: captura "não lida" com o motivo (RF-G-08)
   end
@@ -316,7 +318,7 @@ Cada linha marcada com ADR é uma decisão a registrar antes da etapa em que ela
 
 | Opção | Prós | Contras |
 | --- | --- | --- |
-| **Web Push pelo serviço de Notificações, abrindo o PWA na pergunta** (ADR 0002) | Um canal para todos os módulos; exercita outbox, fila e entrega idempotente | No Chrome do Android a notificação web não aceita texto, só botões: responder exige abrir o PWA |
+| **Web Push pelo serviço de Notificações, abrindo o PWA na pergunta** (ADR 0002 e ADR 0003) | Um canal para todos os módulos; exercita outbox, fila e entrega idempotente | No Chrome do Android a notificação web não aceita texto, só botões: responder exige abrir o PWA |
 | Notificação local do app de captura, com resposta inline | Na hora, sem servidor, funciona sem internet, responde sem abrir nada | A pergunta sai do fluxo de Notificações; preferências e horário de silêncio ficam duplicados no app |
 | Push nativo (FCM) para o app de captura, enviado por Notificações | Resposta inline e ainda passa por Notificações | Mais uma dependência (Firebase) e mais um canal para manter |
 
@@ -409,7 +411,7 @@ Fase 2, só se o critério de parada do PRD não disparar: spike de permissão n
 ## 15. Perguntas em aberto
 
 1. As perguntas em aberto do PRD do módulo. A 2 foi decidida em 28/11: o mês só fecha com zero anotações pendentes, e o agregado Fechamento do mês fica como na seção 4.
-2. `PerguntaCriada` como evento da Conciliação (ADR 0002) ou comando na língua de Notificações (mapa de DDD)? Recomendação na seção 4.
+2. ~~`PerguntaCriada` como evento público ou comando para Notificações?~~ Decidido em 28/11: evento interno que gera o comando `EnviarAviso` ([ADR 0003](../adr/0003-notificacoes-recebe-so-comandos.md)).
 3. O Mobills traz um id estável por lançamento? Se não, a fase 3 usa hash de data, valor e descrição, e reimportar um mês editado pode duplicar.
 4. Uma notificação atualizada pelo banco (estorno, valor corrigido) deve corrigir a anotação ou criar outra?
 5. Background Sync só existe no Chrome; no Firefox do computador, a fila local sincroniza ao abrir o app. Basta?
