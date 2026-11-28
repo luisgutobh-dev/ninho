@@ -86,12 +86,19 @@ Os identificadores (RF-G-01 etc.) são os usados nas issues e nas specs.
 
 ### 1. Memória de gastos
 
+Detalhe, critérios de aceite e casos de borda no [PRD do módulo](prd/memoria-de-gastos.md).
+
 **MVP**
 
 - **RF-G-01** Anotação rápida: valor, o que foi, quem gastou (um dos responsáveis), meio de pagamento (cartão de crédito, conta ou dinheiro), data e hora automáticas, foto opcional. Em até 3 toques a partir da tela inicial.
 - **RF-G-02** Lista do mês para conciliar, com filtros por pessoa, meio de pagamento e período, e busca por valor.
 - **RF-G-03** Marcar a anotação como conciliada; uma anotação conciliada não volta a pendente sem ação explícita.
-- **RF-G-04** Fechamento do mês: o que ficou sem conciliar.
+- **RF-G-04** Fechamento do mês, só pelo administrador: mostra as anotações pendentes; o mês só fecha quando todas estão conciliadas, e a que não casa com nenhum lançamento é excluída antes.
+- **RF-G-12** Meios de pagamento da família, cadastrados pelo administrador com apelido e tipo, sem número de cartão ou conta.
+- **RF-G-13** Editar e excluir anotação, com exclusão desfeita em até 30 dias.
+- **RF-G-14** Reabrir o mês, só pelo administrador, com histórico do fechamento anterior.
+- **RF-G-15** Aviso de anotação parecida (mesmo valor, mesmo meio de pagamento, até 2 horas de diferença) antes de salvar.
+- **RF-G-16** Registro do fechamento: quantos lançamentos ficaram sem lembrança e quanto tempo levou a conciliação.
 - A classificação continua no Mobills, feita pelo administrador no fim do mês.
 
 **Fase 2: captura automática**
@@ -100,6 +107,7 @@ Os identificadores (RF-G-01 etc.) são os usados nas issues e nas specs.
 - **RF-G-06** O Ninho extrai valor, estabelecimento e cartão de cada notificação e cria uma anotação pendente, sem duplicar se a mesma notificação chegar duas vezes.
 - **RF-G-07** Quem comprou recebe "o que foi isso?" e responde na hora, pela notificação ou no app.
 - **RF-G-08** Notificação que não deu para ler fica visível para o administrador, com o texto original.
+- **RF-G-17** A compra capturada se junta à anotação manual da mesma compra, sem perguntar "o que foi isso?" de novo.
 
 **Fase 3 e fase de IA**
 
@@ -243,7 +251,7 @@ Estes requisitos não vêm do volume do Ninho: uma família de três cabe num Po
 
 **Stack de referência:** React como PWA na Vercel; app Android (Kotlin ou React Native) instalado fora da loja; NestJS no AWS Lightsail (única peça paga); PostgreSQL no Supabase usado só como banco (Data API desligada ou RLS ligado); MongoDB Atlas; Redis no Upstash; Amazon SNS e SQS (LocalStack em desenvolvimento); Notificações em Go; e-mail por provedor gratuito; backups no Cloudflare R2; Socket.IO; Web Push e e-mail; OpenTelemetry com Grafana; Sentry; PostHog; GitHub Actions. Localmente, tudo sobe com Docker Compose.
 
-**ADRs previstos:** hospedagem e infraestrutura (feito: [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md)); hexagonal; conflito offline (last-write-wins ou CRDT); extração de Notificações; versão completa × simplificada, com as medições lado a lado; método de detecção de falhas no Consumo; front (PWA mais app Android de captura).
+**ADRs previstos:** hospedagem e infraestrutura (feito: [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md)); Notificações recebe só o próprio comando (feito: [ADR 0003](adr/0003-notificacoes-recebe-so-comandos.md)); hexagonal; conflito offline (last-write-wins ou CRDT); extração de Notificações; versão completa × simplificada, com as medições lado a lado; método de detecção de falhas no Consumo; front (PWA mais app Android de captura).
 
 ## Integrações e dependências
 

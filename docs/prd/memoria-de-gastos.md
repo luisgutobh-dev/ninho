@@ -1,0 +1,232 @@
+# PRD: Memória de gastos
+
+28/11/2026 · Proposta, versão 0.1
+
+PRD do primeiro módulo do Ninho. O [PRD geral](../prd.md) continua valendo para tudo o que é comum (papéis, privacidade, requisitos técnicos de estudo); este documento detalha só a Memória de gastos. As decisões de tecnologia ficam no [design doc](../design/memoria-de-gastos-design-doc.md) e nos ADRs, não aqui.
+
+**Status:** proposta em revisão (issue #24).
+
+| Versão | Data | O que mudou |
+| --- | --- | --- |
+| 0.1 | 28/11/2026 | Proposta inicial, a partir do PRD geral 0.3, do mapa de DDD, da conversa 1 e dos protótipos dos fluxos 1, 2 e 3 |
+
+## Problema
+
+No fim do mês, o administrador classifica no Mobills os lançamentos que chegaram pelo Open Finance. Para alguns, ninguém lembra o que foi a compra, e o extrato só mostra o nome do estabelecimento como o banco registra. Hoje a lembrança é reconstruída à mão, olhando a agenda do celular para descobrir onde a pessoa estava naquele dia.
+
+**Quem sofre:** os dois responsáveis. O administrador, porque classifica; o outro responsável, porque é perguntado sobre as compras dele.
+
+**Evidência** (conversa 1, em [discovery/conversas-familia.md](../discovery/conversas-familia.md)):
+
+- Lançamentos esquecidos no último mês: "2", com estimativa da família de cerca de 5 por mês.
+- Como descobre: "pelos compromissos [eu consigo] identificar o que [comprei] naquele dia". A agenda é a concorrente do Ninho.
+- Na hora da compra, não guarda nada: "Não."
+- Tempo para conciliar o mês: "Tipo uma hora, mais ou menos."
+- Responderia "o que foi isso?" na hora? "Acho que sim." É opinião e não conta como evidência.
+- O que faz com o push do banco: sem resposta. Perguntar de novo.
+
+## Objetivos e métricas
+
+**Objetivo:** fechar a classificação do mês no Mobills sem "não lembro o que foi isso", em menos tempo que hoje.
+
+| Métrica | Meta | Como medir | Linha de base |
+| --- | --- | --- | --- |
+| Lançamentos esquecidos no fechamento | No máximo 1 por mês | Número informado pelo administrador ao fechar o mês (RF-G-16) | Cerca de 5 por mês (estimativa); confirmar no fechamento de dezembro, antes do Ninho |
+| Tempo para conciliar o mês | Até 30 min | Informado ao fechar o mês (RF-G-16); depois, do primeiro ao último "conciliada" do mês | Cerca de 1 hora (conversa 1) |
+| Lançamentos com anotação | 80% ou mais | No MVP: anotações conciliadas ÷ lançamentos do mês informados no fechamento. Com a importação (fase 3): lançamentos do relatório com anotação ÷ total | Zero |
+| Responsáveis que anotam | Os 2, toda semana, por 4 semanas seguidas | Pessoa com pelo menos uma anotação criada na semana | Zero |
+| Tempo até a resposta "o que foi isso?" (fase 2) | Mediana abaixo de 10 min | Horário da resposta menos horário do push do banco | Não existe hoje |
+| Compras capturadas e lidas (fase 2) | 95% ou mais | Notificações transformadas em anotação ÷ notificações de compra recebidas | Não existe hoje |
+
+**Critério de parada:** se, depois de 4 semanas do MVP no ar, um dos responsáveis não anotou nada em 2 semanas e os esquecidos no fechamento não caíram, o módulo volta para o passo 1 do processo antes de começar a captura automática.
+
+## Usuários e permissões
+
+| Papel | O que pode na Memória de gastos |
+| --- | --- |
+| Responsável administrador | Tudo: anotar, conciliar, fechar o mês, reabrir, cadastrar meios de pagamento, ver as notificações não lidas (RF-G-08) |
+| Responsável | Anotar, ver e conciliar todas as anotações da família. Não fecha nem reabre o mês |
+| Dependente | Nada. Não vê o módulo, nem na navegação nem pela API |
+
+Fechar e reabrir o mês é só do administrador, que é quem classifica no Mobills (decidido em 28/11).
+
+## Linguagem do módulo
+
+Os mesmos termos do [mapa de DDD](../ddd/mapa-estrategico.md), usados na interface, no código e nas issues.
+
+| Termo | Significado |
+| --- | --- |
+| Anotação | O que a pessoa registrou no Ninho sobre uma compra: valor, o que foi, quem gastou, meio de pagamento, quando. Nasce pendente. |
+| Lançamento | A linha do Mobills, que veio do banco. Só existe no Ninho a partir da importação (fase 3); antes disso, a conciliação é a pessoa olhando o Mobills. |
+| Conciliar | Confirmar que uma anotação corresponde a um lançamento do Mobills. |
+| Pendente, conciliada | Os dois estados de uma anotação. |
+| Meio de pagamento | Cartão de crédito, conta ou dinheiro, com o banco quando houver. Cadastrado pela família com apelidos, sem número de cartão. |
+| Fechamento do mês | O momento em que o administrador termina a classificação do mês e registra o que ficou de fora. |
+| Compra capturada | A notificação de compra de um banco, lida pelo app de captura (fase 2). |
+| "O que foi isso?" | A pergunta enviada a quem comprou, logo depois de uma compra capturada. |
+
+## Escopo por fase
+
+| Fase | Requisitos | Entra quando |
+| --- | --- | --- |
+| MVP | RF-G-01 a 04 e RF-G-12 a 16 | Etapa 3 |
+| Fase 2: captura automática | RF-G-05 a 08 e RF-G-17 | Depois de 4 semanas do MVP no ar e só se o critério de parada não disparar |
+| Fase 3: importação e memória | RF-G-09, RF-G-10 | Quando o formato do relatório do Mobills estiver confirmado |
+| Fase de IA | RF-G-11 | Fora deste PRD |
+
+Os requisitos RF-G-12 a 17 são novos nesta versão e também estão no PRD geral.
+
+## Requisitos funcionais
+
+### MVP
+
+**RF-G-01 Anotação rápida** (protótipo `GastoFluxo`)
+
+- Campos: valor (obrigatório), o que foi (texto curto, opcional, com sugestões das descrições recentes), quem gastou (um dos responsáveis, com quem está logado já marcado), meio de pagamento (o último usado já marcado), data e hora (automáticas, editáveis) e foto do cupom (opcional).
+- Do botão "Anotar gasto" na tela Hoje até salvar: no máximo 3 toques além do valor digitado, quando os padrões servem.
+- Critérios de aceite:
+  - Sem valor, não salva, e a mensagem diz o que falta ("Digite o valor antes de salvar").
+  - Valor maior que zero e com no máximo duas casas decimais.
+  - Sem descrição, a anotação salva como "Sem descrição" e continua pendente; a pessoa pode completar depois.
+  - Data no futuro é recusada. Data de um mês já fechado: para o administrador, o app oferece reabrir o mês (RF-G-14); para o outro responsável, a anotação é recusada com o aviso "Novembro já foi fechado. Peça ao administrador para reabrir." Uma anotação feita sem internet que só sincroniza depois do fechamento recebe a mesma recusa e fica guardada no aparelho até o mês ser reaberto, a data mudar ou ela ser excluída.
+  - Depois de salvar, aparece "Gasto anotado" com a opção de desfazer por alguns segundos.
+  - **Sem internet**, salva no aparelho, mostra "Salvo no aparelho. Vai sincronizar." e sincroniza sozinha quando a conexão volta, sem duplicar.
+- Casos de borda: duas pessoas anotam a mesma compra (RF-G-15); a mesma anotação enviada duas vezes por falha de rede; foto grande demais ou formato não suportado.
+
+**RF-G-02 Lista do mês para conciliar** (protótipo `Conciliar`)
+
+- Anotações do mês agrupadas por dia, da mais recente para a mais antiga, com valor, descrição, quem gastou, meio de pagamento e estado.
+- Filtros combináveis: pessoa, meio de pagamento, período (padrão: o mês corrente) e estado.
+- Busca por valor: "45,90", "45.90" e "45,9" encontram a mesma anotação.
+- Tocar numa anotação abre o detalhe, com a foto em tela cheia quando houver.
+- Critério de aceite: sem resultado, a lista diz "Nenhuma anotação com esse filtro" e oferece limpar os filtros.
+
+**RF-G-03 Conciliar**
+
+- Um toque marca a anotação como conciliada e registra quem e quando.
+- Voltar uma conciliada para pendente pede confirmação ("Voltar para pendente?").
+- Critérios de aceite: conciliar duas vezes não muda nada; uma anotação conciliada não volta a pendente sem a confirmação; anotação de mês fechado não muda sem reabrir o mês.
+
+**RF-G-04 Fechamento do mês**
+
+- Mostra quantas anotações ficaram pendentes e quais são.
+- "Fechar o mês" só libera com zero anotações pendentes, como no protótipo aprovado (decidido em 28/11). Uma anotação que não corresponde a nenhum lançamento é excluída (RF-G-13) antes de fechar.
+- Ao fechar, registra quem fechou, quando e as respostas do RF-G-16.
+- Critério de aceite: com pendentes, o botão fica desativado e diz "Libera quando todas estiverem conciliadas."
+
+**RF-G-12 Meios de pagamento da família** (novo)
+
+- O administrador cadastra os meios de pagamento com um apelido (por exemplo, "Cartão do Banco 1"), o tipo (cartão de crédito, conta ou dinheiro) e, se quiser, a pessoa que mais usa.
+- Nunca guarda número de cartão, conta ou agência.
+- Um meio de pagamento com anotações não é apagado, só desativado.
+
+**RF-G-13 Editar e excluir anotação** (novo)
+
+- Quem pode anotar pode editar qualquer campo de uma anotação pendente e excluí-la, com confirmação.
+- Editar uma conciliada volta a pedir a confirmação do RF-G-03.
+- A exclusão é lógica por 30 dias (dá para desfazer) e depois definitiva.
+
+**RF-G-14 Reabrir o mês** (novo)
+
+- O administrador reabre um mês fechado, com motivo opcional. As anotações do mês voltam a poder mudar; o fechamento anterior fica no histórico.
+
+**RF-G-15 Aviso de anotação parecida** (novo)
+
+- Ao salvar, se já existe na família uma anotação com o mesmo valor, o mesmo meio de pagamento e horário a até 2 horas, o app pergunta "Parece a mesma compra de [quem]. Salvar mesmo assim?".
+- Na fase 2, a mesma regra junta a compra capturada com a anotação manual que já existia, em vez de criar outra (ver RF-G-17).
+
+**RF-G-16 Registro do fechamento** (novo)
+
+- Ao fechar o mês, o administrador informa, em dois campos opcionais: quantos lançamentos do Mobills ficaram sem lembrança e quanto tempo levou a conciliação.
+- É a fonte das duas primeiras métricas enquanto a importação do Mobills (fase 3) não existe.
+
+### Fase 2: captura automática (protótipo `Pergunta`)
+
+**RF-G-05 Captura no Android**
+
+- O app de captura lê só as notificações dos apps dos bancos que a família cadastrou e ignora todas as outras, sem guardá-las.
+- Sem internet, guarda as notificações no aparelho e reenvia na ordem, sem duplicar.
+- A pessoa vê no app de captura se a permissão de leitura está ativa e quando foi o último envio.
+
+**RF-G-06 Leitura da notificação**
+
+- Para cada notificação de compra, o Ninho extrai valor, estabelecimento e meio de pagamento e cria uma anotação pendente, com origem "capturada", quem gastou = o dono do celular e data e hora da notificação.
+- A mesma notificação recebida duas vezes cria uma anotação só.
+- Notificação que não é de compra (saldo, Pix recebido, propaganda) é descartada sem virar anotação.
+
+**RF-G-07 "O que foi isso?"**
+
+- Quem comprou recebe a pergunta com o valor e o estabelecimento lidos da notificação, que aparecem só para leitura.
+- Responde em uma linha, pela própria notificação quando o canal permitir, ou no app, com sugestões das respostas recentes e "Da última vez aqui foi: …" quando houver (RF-G-10).
+- "Responder depois" pula sem perder: a compra fica pendente e volta na próxima notificação, junto com as outras ("Mais 2 compras esperando resposta").
+- A pergunta respeita o horário de silêncio da pessoa (RF-N-04).
+
+**RF-G-08 Notificações não lidas**
+
+- O que o leitor não conseguiu interpretar aparece numa lista só para o administrador, com o texto original e o motivo ("O texto não traz o valor").
+- Para cada uma, o administrador cria a anotação à mão a partir dela ou descarta.
+- O texto original some depois de 90 dias (PRD geral, Dados e privacidade).
+
+**RF-G-17 Junção com a anotação manual** (novo)
+
+- Se a pessoa já anotou à mão e a captura chega depois, o Ninho junta as duas pela regra do RF-G-15 e não pergunta "o que foi isso?". Se a junção for duvidosa (mais de uma candidata), pergunta "É a mesma compra?".
+
+### Fase 3
+
+**RF-G-09 Importação do Mobills**
+
+- O administrador envia o relatório exportado do Mobills. O Ninho cria os lançamentos do mês e sugere, para cada um, a anotação que casa (valor igual, mesmo meio de pagamento, data a até 2 dias). O administrador confirma ou corrige.
+- Importar o mesmo relatório duas vezes não duplica lançamentos.
+- Um lançamento casa com uma anotação só, e uma anotação com um lançamento só.
+- Depende da pergunta em aberto 5 do PRD geral (formato do relatório).
+
+**RF-G-10 Memória por estabelecimento**
+
+- O Ninho lembra o que cada estabelecimento costuma ser e sugere ("Da última vez aqui foi: farmácia"). A sugestão nunca é aplicada sem a pessoa tocar.
+
+## Requisitos não funcionais do módulo
+
+Sem tecnologia: o como fica no design doc.
+
+| ID | Requisito | Meta |
+| --- | --- | --- |
+| RNF-G-01 | Anotar sem internet | A anotação salva no aparelho e sincroniza sem perda nem duplicação (RNF-P-04) |
+| RNF-G-02 | Abrir a anotação rápido | A tela de anotação aparece em até 1 s depois do toque, mesmo sem internet |
+| RNF-G-03 | Resposta da API | p95 abaixo de 300 ms nas leituras e de 500 ms nas escritas (RNF-P-06), sem contar o envio da foto |
+| RNF-G-04 | Captura processada (fase 2) | 95% das perguntas "o que foi isso?" criadas em até 10 s depois da chegada da notificação ao Ninho (RNF-P-01) |
+| RNF-G-05 | Nada se perde | Nenhuma anotação ou notificação de compra perdida; o que falhar fica guardado e é reprocessável (RNF-P-05) |
+| RNF-G-06 | Idempotência | Repetir um envio (anotação, notificação, conciliação, importação) nunca duplica nem muda o resultado |
+| RNF-G-07 | Privacidade | Valores, estabelecimentos e textos de notificação nunca aparecem em logs, traces ou mensagens de erro; o dependente não acessa nada do módulo, nem pela API |
+| RNF-G-08 | Fotos | Comprimidas no aparelho antes do envio; só os responsáveis veem; acesso por link temporário |
+| RNF-G-09 | Auditoria | Conciliar, voltar para pendente, excluir, fechar e reabrir o mês ficam registrados com quem e quando |
+| RNF-G-10 | Bateria (fase 2) | O app de captura não aparece entre os que mais gastam bateria no uso normal do celular |
+
+## Fora de escopo
+
+- Classificar gastos em categorias, orçamento e relatórios financeiros: continuam no Mobills e no dashboard financeiro.
+- Saldo, extrato, faturas e Open Finance.
+- Compras parceladas como uma anotação por parcela: a anotação é da compra; o casamento com cada parcela fica para a importação (pergunta em aberto 4).
+- Captura de outros bancos, de iPhone ou de e-mail com nota fiscal.
+- Estornos e cancelamentos automáticos: no MVP, a pessoa exclui ou edita a anotação.
+
+## Riscos
+
+| Risco | Tipo | Impacto | Mitigação |
+| --- | --- | --- | --- |
+| A dor é pequena (cerca de 5 esquecidos por mês) e já tem contorno pela agenda | Valor, alto | O módulo é construído e a família não muda o jeito de fechar o mês | Linha de base em dezembro; critério de parada depois de 4 semanas; captura automática só depois |
+| Ninguém cria o hábito de anotar à mão | Usabilidade, alto | O MVP fica sem dados e não valida nada | Padrões que eliminam toques (quem gastou, meio de pagamento, data); atalho na tela inicial do celular; medir anotações por pessoa por semana desde a primeira |
+| Duas anotações para a mesma compra | Usabilidade, médio | Pendentes que nunca conciliam e fechamento travado | RF-G-15 e RF-G-17; excluir antes de fechar (RF-G-13) |
+| O Android bloqueia a leitura de notificações de app instalado fora da loja | Viabilidade, alto na fase 2 | A captura não funciona | Testar nos dois celulares dos responsáveis antes de construir a fase 2 (spike) |
+| O texto do push dos bancos muda sem aviso | Viabilidade, médio | Compras deixam de ser lidas | Leitor por banco com testes sobre exemplos anonimizados; RF-G-08; alerta quando a taxa de leitura cair |
+| O app de captura é visto como invasivo | Valor e ética, médio | Um dos responsáveis não instala | Lê só os apps cadastrados; mostra o que enviou; dá para pausar; nada além do necessário sai do celular |
+| Fechar só com zero pendentes trava o mês quando uma anotação nunca acha lançamento (compra cancelada, anotação errada) | Usabilidade, médio | O administrador exclui anotações só para fechar | Decidido em 28/11 que a exclusão é o caminho (RF-G-04); observar nos primeiros fechamentos se isso incomoda |
+
+## Perguntas em aberto
+
+1. ~~O outro responsável pode fechar e reabrir o mês?~~ Decidido em 28/11: só o administrador.
+2. ~~"Fechar o mês" só com zero pendentes ou com um estado "sem correspondência"?~~ Decidido em 28/11: como no protótipo, só com zero anotações pendentes; a anotação que não casa com nenhum lançamento é excluída antes de fechar (RF-G-13).
+3. O que faz a família com o push do banco hoje? Perguntar de novo na próxima conversa; é o gatilho da fase 2.
+4. Compras parceladas: a anotação casa com a primeira parcela ou com todas? Depende de como o Mobills mostra as parcelas.
+5. A foto do cupom é usada? Se em 4 semanas ninguém anexar, sai do MVP e reduz custo e risco de privacidade.
+6. Por quanto tempo guardar as fotos dos cupons?
+7. O PWA aguenta o atalho de anotação na tela inicial, ou um widget do app de captura seria o atalho de verdade?
