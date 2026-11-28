@@ -229,4 +229,4 @@ Sem tecnologia: o como fica no design doc.
 4. ~~Compras parceladas: a anotação casa com a primeira parcela ou com todas?~~ Decidido em 28/11: com a primeira parcela. O Mobills mostra as parcelas separadas.
 5. ~~A foto do cupom é usada?~~ Decidido em 28/11: a foto fica no MVP como teste. Se em 4 semanas ninguém anexar, ela sai e reduz custo e risco de privacidade.
 6. ~~Por quanto tempo guardar as fotos dos cupons?~~ Decidido em 28/11: 30 dias.
-7. O PWA aguenta o atalho de anotação na tela inicial, ou um widget do app de captura seria o atalho de verdade?
+7. ~~O PWA aguenta o atalho de anotação na tela inicial, ou um widget do app de captura seria o atalho de verdade?~~ Decidido em 28/11: começa pelo atalho do PWA (segurar o ícone e escolher "Anotar gasto"). O widget do app de captura só entra se a meta de até 3 toques não se cumprir no uso.
