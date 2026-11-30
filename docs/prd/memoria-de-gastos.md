@@ -104,8 +104,8 @@ Os requisitos RF-G-12 a 17 são novos nesta versão e também estão no PRD gera
 **RF-G-03 Conciliar**
 
 - Um toque marca a anotação como conciliada e registra quem e quando.
-- Voltar uma conciliada para pendente pede confirmação ("Voltar para pendente?").
-- Critérios de aceite: conciliar duas vezes não muda nada; uma anotação conciliada não volta a pendente sem a confirmação; anotação de mês fechado não muda sem reabrir o mês.
+- Desconciliar (na tela, "Voltar para pendente") pede confirmação ("Voltar para pendente?"). É o único jeito de uma conciliada voltar a pendente (decidido em 30/11).
+- Critérios de aceite: conciliar duas vezes não muda nada; uma anotação conciliada só volta a pendente pelo desconciliar, com a confirmação; anotação de mês fechado não muda sem reabrir o mês.
 
 **RF-G-04 Fechamento do mês**
 
@@ -123,7 +123,7 @@ Os requisitos RF-G-12 a 17 são novos nesta versão e também estão no PRD gera
 **RF-G-13 Editar e excluir anotação** (novo)
 
 - Quem pode anotar pode editar qualquer campo de uma anotação pendente e excluí-la, com confirmação.
-- Editar uma conciliada volta a pedir a confirmação do RF-G-03.
+- Editar uma conciliada não desfaz a conciliação; para voltar a pendente, usa-se o desconciliar do RF-G-03 (decidido em 30/11, risco aceito: a edição pode deixar a anotação sem bater com o lançamento).
 - A exclusão é lógica por 30 dias (dá para desfazer) e depois definitiva.
 
 **RF-G-14 Reabrir o mês** (novo)

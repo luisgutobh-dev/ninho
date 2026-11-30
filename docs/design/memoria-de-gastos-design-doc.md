@@ -115,7 +115,7 @@ Entra como no mapa de DDD: o Lançamento é a raiz que diz não ao segundo casam
 
 | Mensagem | Tipo | Alcance | Fase |
 | --- | --- | --- | --- |
-| `AnotacaoCriada`, `AnotacaoConciliada`, `AnotacaoVoltouAPendente`, `MesFechado` | Evento | Interno, só para métricas e auditoria | MVP |
+| `AnotacaoCriada`, `AnotacaoConciliada`, `AnotacaoDesconciliada`, `MesFechado` | Evento | Interno, só para métricas e auditoria | MVP |
 | `CompraCapturada` | Evento | Tópico `ninho-conciliacao` (ADR 0002), lido pela própria Conciliação | Fase 2 |
 | `NotificacaoNaoLida` | Evento | Interno (tela do administrador, RF-G-08) | Fase 2 |
 | `PerguntaCriada` | Evento | Interno; o handler dele manda o comando abaixo | Fase 2 |
@@ -181,7 +181,7 @@ sequenceDiagram
 ### 6.2 Conciliar e fechar o mês
 
 - `GET /v1/anotacoes?mes=2026-11&estado=pendente&pessoa=…&meio=…&valor=45,90`: a busca por valor normaliza vírgula e ponto e converte para centavos antes de consultar.
-- `POST /v1/anotacoes/{id}/conciliar` e `/voltar-para-pendente`: idempotentes, com auditoria.
+- `POST /v1/anotacoes/{id}/conciliar` e `/desconciliar`: idempotentes, com auditoria.
 - `POST /v1/meses/2026-11/fechar` com `{ esquecidos, minutos }`: bloqueia a linha do fechamento, conta as pendentes, recusa com 409 e a lista das pendentes se houver alguma.
 - Sem cache no MVP: são poucas linhas por família, e o índice por mês resolve dentro do RNF-G-03.
 
@@ -240,7 +240,7 @@ REST com contrato em OpenAPI no repositório, usado nos testes de contrato entre
 | `PATCH /v1/anotacoes/{id}` | Edita com `If-Match` | RF-G-13 |
 | `DELETE /v1/anotacoes/{id}`, `POST /{id}/restaurar` | Exclusão lógica e desfazer | RF-G-13 |
 | `GET /v1/anotacoes` | Lista com filtros e busca por valor, paginada por cursor | RF-G-02 |
-| `POST /v1/anotacoes/{id}/conciliar`, `/voltar-para-pendente` | Conciliação | RF-G-03 |
+| `POST /v1/anotacoes/{id}/conciliar`, `/desconciliar` | Conciliação | RF-G-03 |
 | `GET /v1/meses/{mes}`, `POST /{mes}/fechar`, `POST /{mes}/reabrir` | Fechamento (fechar e reabrir só o administrador; o outro responsável recebe 403) | RF-G-04, 14, 16 |
 | `POST /v1/fotos/upload-url`, `GET /v1/anotacoes/{id}/foto-url` | URLs assinadas | RF-G-01 |
 | `POST /v1/aparelhos/pareamento`, `DELETE /v1/aparelhos/{id}` | Pareamento do app de captura | RF-G-05 |
