@@ -4,7 +4,7 @@
 
 ## Resumo
 
-O domínio do Ninho é a gestão do dia a dia da família. Ele se divide em 9 subdomínios (2 core), desenhados como 7 bounded contexts que se integram com 3 sistemas externos (os bancos, o Mobills e o Google Calendar).
+O domínio do Ninho é a gestão do dia a dia da família. Ele se divide em 9 subdomínios (2 core), desenhados como 8 bounded contexts que se integram com 3 sistemas externos (os bancos, o Mobills e o Google Calendar).
 
 Os dois cores são a conciliação de gastos e a detecção de falhas de consumo. É neles que vale o melhor esforço de modelagem e de teste. Todo o resto é supporting ou generic.
 
@@ -31,7 +31,8 @@ Um bounded context é a fronteira dentro da qual cada termo tem um só significa
 
 | Contexto | Subdomínios | Linguagem que marca a fronteira |
 | --- | --- | --- |
-| Conciliação de gastos | Conciliação (core) + Captura como ACL | anotação, lançamento, conciliada, quem gastou, meio de pagamento |
+| Conciliação de gastos | Conciliação (core) | anotação, lançamento, conciliada, quem gastou, meio de pagamento |
+| Captura | Captura de notificações dos bancos (supporting) | notificação, app do banco, texto do push, leitor por banco, compra capturada, não lida |
 | Consumo | Detecção (core) + Registro de leituras | leitura, ciclo, hidrômetro, conta, atenção, alerta |
 | Rotina | Rotina | tarefa, responsável, pontos, lista, item da lista (quem pediu, comprado) |
 | Despensa | Despensa | item da casa (tem, acabou, categoria), perfil alimentar |
@@ -47,40 +48,7 @@ Três palavras testaram as fronteiras:
 
 ## Mapa de contextos
 
-A regra que decide cada relação externa: ACL onde protege o core, conformista onde o modelo do outro lado é bom o bastante e o contexto é supporting.
-
-```mermaid
-flowchart LR
-  subgraph Externos
-    BANCOS[Bancos]
-    MOBILLS[Mobills]
-    GCAL[Google Calendar]
-  end
-  BANCOS -- ACL: Captura --> CONC[Conciliação de gastos]
-  MOBILLS -- ACL --> CONC
-  GCAL -- Conformista --> AGENDA[Agenda e lembretes]
-  ROTINA[Rotina] -- Cliente-fornecedor --> DESP[Despensa]
-  NOTIF[Notificações] -- OHS + PL --> AGENDA
-  NOTIF -- OHS + PL --> CONS[Consumo]
-  NOTIF -- OHS + PL --> CONC
-  NOTIF -- OHS + PL --> DESP
-  IDENT[Identidade] -- OHS + PL --> TODOS((todos os contextos))
-```
-
-Identidade e Notificações ficam embaixo porque não conhecem ninguém e servem todos. A Rotina é upstream da Despensa porque não precisa saber que ela existe.
-
-| Upstream | Downstream | Padrão | Por quê |
-| --- | --- | --- | --- |
-| Bancos | Conciliação de gastos | ACL (a Captura) | Dois formatos que mudam sem aviso, alimentando o core. A Captura traduz o push em "compra capturada"; o RF-G-08 é a ACL dizendo que não conseguiu traduzir. |
-| Mobills | Conciliação de gastos | ACL | Alimenta o core (RF-G-09). Se o Mobills for trocado, só a ACL muda. |
-| Google Calendar | Agenda e lembretes | Conformista | Contexto supporting e modelo de evento que é quase um padrão da indústria. Vira ACL se a Agenda ganhar regra que o Google não representa. |
-| Rotina | Despensa | Cliente-fornecedor, Despensa conformista | A Despensa chama "adicionar à lista" e escuta "item comprado", ignorando o que não é dela. |
-| Notificações | Agenda, Consumo, Conciliação, Despensa | OHS + Published Language | Um contrato estável (destinatário, canal, texto, quando) para quatro consumidores. |
-| Identidade | Todos | OHS + Published Language | Publica membro e papel; os outros guardam só o id. |
-
-Nenhum Shared Kernel: cada contexto modela "pessoa" e "item" do seu jeito.
-
-**Serviço extraído:** Notificações (decidido em 26/11). É o contexto com mais consumidores e o contrato mais estável, não tem regra de negócio do Ninho e concentra o que justifica um processo separado (fila com atraso, retry, DLQ, entrega idempotente, RNF-P-02). A Agenda continua como módulo do monólito.
+O mapa de contextos fica em [docs/dominio/mapa-de-contextos.md](../dominio/mapa-de-contextos.md) desde 30/11/2026.
 
 ## DDD tático
 
