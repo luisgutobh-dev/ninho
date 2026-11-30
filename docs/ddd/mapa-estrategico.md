@@ -159,7 +159,7 @@ As mensagens públicas são contrato e se versionam; as internas mudam livrement
 
 | Origem | Mensagem | Tipo | Quem recebe | Alcance |
 | --- | --- | --- | --- | --- |
-| Captura | Compra capturada | Evento | Conciliação, que cria a anotação pendente (RF-G-06) | Público, entre Captura e Conciliação (cliente-fornecedor) |
+| Captura | Compra capturada | Evento | Conciliação, que cria a anotação pendente (RF-G-06) | Público, entre Captura e Conciliação (Conciliação conformista) |
 | Captura | Notificação não lida | Evento | Tela de pendências do administrador, com o texto original (RF-G-08) | Interno ao contexto |
 | Conciliação | Enviar "o que foi isso?" | Comando | Notificações, para quem comprou (RF-G-07) | Público |
 | Conciliação | Lançamento conciliado | Evento | Anotação | Interno |
