@@ -13,7 +13,7 @@ A família ganha um conhecimento correto de onde o dinheiro foi gasto: cada gast
 | Eixo | Valor | Por quê |
 | --- | --- | --- |
 | Importância | Core | É o que diferencia o Ninho do Mobills e da agenda, que hoje é a concorrente |
-| Modelo de negócio | A definir | |
+| Modelo de negócio | Redução de custo | O custo é o tempo da família: conciliar o mês leva cerca de 1 hora, e a meta é 30 minutos, sem gastos esquecidos (objetivo do PRD) |
 | Evolução | Sob medida | Não existe pronto no mercado do jeito da família |
 
 ## Papel do domínio
@@ -69,5 +69,4 @@ As do PRD: no máximo 1 esquecido por mês, conciliação em até 30 min, 80% do
 
 ## Perguntas em aberto
 
-- Modelo de negócio (ver acima).
 - Conciliada editada continua conciliada: risco aceito em 30/11 (event storming, ponto quente 1).
