@@ -52,18 +52,7 @@ Fechar e reabrir o mês é só do administrador, que é quem classifica no Mobil
 
 ## Linguagem do módulo
 
-Os mesmos termos do [mapa de DDD](../ddd/mapa-estrategico.md), usados na interface, no código e nas issues.
-
-| Termo | Significado |
-| --- | --- |
-| Anotação | O que a pessoa registrou no Ninho sobre uma compra: valor, o que foi, quem gastou, meio de pagamento, quando. Nasce pendente. |
-| Lançamento | A linha do Mobills, que veio do banco. Só existe no Ninho a partir da importação (fase 3); antes disso, a conciliação é a pessoa olhando o Mobills. |
-| Conciliar | Confirmar que uma anotação corresponde a um lançamento do Mobills. |
-| Pendente, conciliada | Os dois estados de uma anotação. |
-| Meio de pagamento | Cartão de crédito, conta ou dinheiro, com o banco quando houver. Cadastrado pela família com apelidos, sem número de cartão. |
-| Fechamento do mês | O momento em que o administrador termina a classificação do mês e registra o que ficou de fora. |
-| Compra capturada | A notificação de compra de um banco, lida pelo app de captura (fase 2). |
-| "O que foi isso?" | A pergunta enviada a quem comprou, logo depois de uma compra capturada. |
+Os termos usados na interface, no código e nas issues estão no [glossário](../dominio/glossario.md) (Conciliação de gastos e Captura).
 
 ## Escopo por fase
 

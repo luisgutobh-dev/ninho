@@ -14,7 +14,7 @@ flowchart LR
     GCAL[Google Calendar]
   end
   BANCOS -- ACL --> CAP[Captura]
-  CAP -- padrão a definir --> CONC[Conciliação de gastos]
+  CAP -- Cliente-fornecedor --> CONC[Conciliação de gastos]
   MOBILLS -- ACL --> CONC
   GCAL -- Conformista --> AGENDA[Agenda e lembretes]
   ROTINA[Rotina] -- Cliente-fornecedor --> DESP[Despensa]
@@ -30,7 +30,7 @@ Identidade e Notificações ficam embaixo porque não conhecem ninguém e servem
 | Upstream | Downstream | Padrão | Por quê |
 | --- | --- | --- | --- |
 | Bancos | Captura | ACL | Formatos que mudam sem aviso. A Captura traduz o push em "compra capturada"; o RF-G-08 é a Captura dizendo que não conseguiu traduzir. |
-| Captura | Conciliação de gastos | A definir | A Captura publica `CompraCapturada`, que a Conciliação consome. |
+| Captura | Conciliação de gastos | Cliente-fornecedor | A Conciliação (core) diz o que precisa receber e a Captura entrega `CompraCapturada` nesse formato. Um consumidor só, e os dois lados são do Ninho, então não é OHS; e o downstream é o core, então não é conformista. |
 | Mobills | Conciliação de gastos | ACL | Alimenta o core (RF-G-09). Se o Mobills for trocado, só a ACL muda. |
 | Google Calendar | Agenda e lembretes | Conformista | Contexto supporting e modelo de evento que é quase um padrão da indústria. Vira ACL se a Agenda ganhar regra que o Google não representa. |
 | Rotina | Despensa | Cliente-fornecedor, Despensa conformista | A Despensa chama "adicionar à lista" e escuta "item comprado", ignorando o que não é dela. |

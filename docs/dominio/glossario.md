@@ -1,0 +1,35 @@
+# Ninho: glossário
+
+30/11/2026 · Linguagem ubíqua dos bounded contexts, a mesma na interface, no código e nas issues. Por enquanto cobre a Memória de gastos (Conciliação de gastos e Captura). Migrado do [PRD do módulo](../prd/memoria-de-gastos.md) em 30/11/2026.
+
+Cada termo vale dentro do seu contexto. O mesmo nome em outro contexto pode ter outro sentido (ver "Três palavras testaram as fronteiras" no [mapa estratégico](../ddd/mapa-estrategico.md)).
+
+## Conciliação de gastos
+
+| Termo | Significado | No código |
+| --- | --- | --- |
+| Anotação | O que a pessoa registrou no Ninho sobre uma compra: valor, o que foi, quem gastou, meio de pagamento, quando. Nasce pendente. | `Anotacao` |
+| Anotar | Registrar uma anotação. É o verbo da família. | `Anotar` → `AnotacaoCriada` |
+| Pendente, conciliada | Os dois estados de uma anotação. | |
+| Conciliar | Confirmar que uma anotação corresponde a um lançamento do Mobills. | `Conciliar` → `AnotacaoConciliada` |
+| Desconciliar | Voltar uma conciliada para pendente, com confirmação. É o único jeito: editar não desconcilia. Na tela, "Voltar para pendente". | `Desconciliar` → `AnotacaoDesconciliada` |
+| Lançamento | A linha do Mobills, que veio do banco. Só existe no Ninho a partir da importação (fase 3); antes disso, a conciliação é a pessoa olhando o Mobills. | `Lancamento`, `ImportarLancamentos` → `LancamentoRecebido` |
+| Meio de pagamento | Cartão de crédito, conta ou dinheiro, com o banco quando houver. Cadastrado pela família com apelidos, sem número de cartão. | `MeioDePagamento` |
+| Quem gastou | O responsável que fez a compra. É a mesma pessoa que na Identidade é membro, ligada só pelo id. | |
+| Fechamento do mês | O momento em que o administrador termina a classificação do mês e registra o que ficou de fora. Só com zero pendentes. | `FecharMes` → `MesFechado` |
+| Reabrir o mês | Voltar a permitir mudanças num mês fechado. Só o administrador. | `ReabrirMes` → `MesReaberto` |
+| "O que foi isso?" | A pergunta enviada a quem comprou, logo depois de uma compra capturada. Responder completa a descrição da anotação. | `PerguntaCriada`, `ResponderPergunta` → `PerguntaRespondida` |
+
+Evitar: "lançar" para anotação (é o Lançamento do Mobills) e "lembrete" (é da Agenda e lembretes).
+
+## Captura
+
+| Termo | Significado | No código |
+| --- | --- | --- |
+| Notificação | O push do app do banco no celular. Detalhe técnico, não fato de negócio. | |
+| Compra capturada | A compra que o app de captura viu numa notificação de banco e traduziu. | `CompraCapturada` |
+| Leitor por banco | A tradução do texto de um banco em compra capturada. Versionado. | `leitor_versao` |
+| Não lida | Notificação que o leitor não conseguiu traduzir. Vai para o administrador com o texto original e o motivo. | `NotificacaoNaoLida` |
+| Aparelho pareado | O celular com o app de captura ligado à família por QR code. | |
+
+Evitar: "notificada" para compra (Notificações é outro contexto) e "registrada" (é o que o banco faz, fora do Ninho).

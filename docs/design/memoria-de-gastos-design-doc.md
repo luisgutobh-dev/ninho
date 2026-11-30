@@ -319,6 +319,8 @@ A foto entra no MVP como teste: se em 4 semanas ninguém anexar, ela sai (pergun
 
 **Recomendação:** adaptador por banco com regex, versionado (`leitor_versao` na captura), com alerta quando a taxa de leitura cair abaixo de 95%.
 
+**Inclinação do mantenedor (30/11, para o ADR):** com a Captura como bounded context próprio, o leitor fica no app de coleta e o backend só valida o formato da `CompraCapturada`. Pesar no ADR: quando um banco muda o texto, a correção exige nova versão do app nos dois celulares (instalado fora da loja), e o RF-G-08 ainda precisa do texto original no backend.
+
 ### D7. Canal de "o que foi isso?" (ADR da extração de Notificações, antes da fase 2)
 
 | Opção | Prós | Contras |

@@ -104,7 +104,7 @@ Comando é intenção, no imperativo, para um destinatário que pode recusar. Ev
 | --- | --- | --- |
 | Despensa → Rotina: adicionar item à lista | Comando | Leva o id do item da Despensa como id de correlação. |
 | Rotina → Despensa: item comprado | Evento público, ECST | Leva o estado e devolve o id de correlação; a Despensa ignora item sem ele. Versionado: só adiciona campos, mudança quebrando vira v2. |
-| Captura → Conciliação: compra capturada | Evento | Sai da ACL e cria uma anotação pendente. |
+| Captura → Conciliação: compra capturada | Evento | Sai da Captura e cria uma anotação pendente. |
 | Consumo → Notificações: enviar alerta | Comando | Usa a Published Language de Notificações. |
 | Lançamento conciliado | Evento interno | Só dentro da Conciliação; muda de formato quando quiser. |
 
@@ -159,8 +159,8 @@ As mensagens públicas são contrato e se versionam; as internas mudam livrement
 
 | Origem | Mensagem | Tipo | Quem recebe | Alcance |
 | --- | --- | --- | --- | --- |
-| Captura (ACL) | Compra capturada | Evento | Conciliação, que cria a anotação pendente (RF-G-06) | Interno ao contexto |
-| Captura (ACL) | Notificação não lida | Evento | Tela de pendências do administrador, com o texto original (RF-G-08) | Interno ao contexto |
+| Captura | Compra capturada | Evento | Conciliação, que cria a anotação pendente (RF-G-06) | Público, entre Captura e Conciliação (cliente-fornecedor) |
+| Captura | Notificação não lida | Evento | Tela de pendências do administrador, com o texto original (RF-G-08) | Interno ao contexto |
 | Conciliação | Enviar "o que foi isso?" | Comando | Notificações, para quem comprou (RF-G-07) | Público |
 | Conciliação | Lançamento conciliado | Evento | Anotação | Interno |
 | Consumo | ver "Mensagens do Consumo", acima | | | |
