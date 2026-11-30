@@ -139,7 +139,7 @@ Todas as tabelas têm `familia_id` e todas as consultas filtram por ele.
 | `outbox` | id, tipo, versao, dados (jsonb), ocorrido_em, enviado_em | índice parcial onde enviado_em é nulo |
 | `mensagem_processada` | consumidor, mensagem_id, em | chave (consumidor, mensagem_id) |
 | `captura` (fase 2) | id (chave de idempotência), familia_id, membro_id, pacote, recebida_em, estado, motivo, leitor_versao | chave primária já impede duplicar |
-| `lancamento`, `importacao` (fase 3) | id do Mobills ou hash da linha, valor, data, descrição, meio, anotacao_id | único (familia_id, id_externo); único (anotacao_id) quando não nulo |
+| `lancamento`, `importacao` (fase 3) | hash da linha (o Mobills não traz id), valor, data, descrição, meio, anotacao_id | único (familia_id, hash); único (anotacao_id) quando não nulo |
 
 A anotação fica enquanto a família usar o Ninho. A foto do cupom é apagada 30 dias depois da anotação (pergunta 6 do PRD, decidida em 28/11), e a anotação continua sem ela. A exclusão lógica de uma anotação vira física depois de 30 dias. Os dois prazos rodam no mesmo job diário.
 
@@ -216,7 +216,7 @@ sequenceDiagram
   end
 ```
 
-- **Chave de idempotência:** hash de `pacote + id e tag da notificação + postTime + texto`. Duas compras iguais no mesmo minuto têm `postTime` diferentes, então não se juntam; a mesma notificação reenviada pelo app do banco tem o mesmo texto e o mesmo `postTime`. Uma notificação atualizada pelo banco (mesmo id, texto novo) vira outra captura, e o RF-G-15 cuida dela.
+- **Chave de idempotência:** hash de `pacote + id e tag da notificação + postTime + texto`. Duas compras iguais no mesmo minuto têm `postTime` diferentes, então não se juntam; a mesma notificação reenviada pelo app do banco tem o mesmo texto e o mesmo `postTime`. Uma notificação atualizada pelo banco (mesmo id, texto novo, como estorno ou valor corrigido) vira outra captura e outra anotação pendente, ligada à original e marcada como atualização do banco. Ela não corrige a anotação original, e o RF-G-15 não junta as duas: a família vê as duas e concilia cada uma (decidido em 30/11, para dar visibilidade).
 - **Orçamento dos 10 s (RNF-G-04):** relay da outbox a cada 1 s, long polling da SQS de 20 s (a mensagem chega na hora, o long polling só segura a conexão vazia), leitura em milissegundos, entrega do Web Push em 1 a 3 s.
 - **Falhas:** erro no leitor ou no banco de dados devolve a mensagem à fila com visibility timeout crescente; depois de 5 recebimentos, vai para a DLQ, que dispara alarme (ADR 0002). Texto que o leitor não entende não é erro: vira "não lida" e não vai para a DLQ.
 - **Token do aparelho:** o app de captura é pareado pelo PWA (QR code com um código de uso único), recebe um token que só pode chamar `POST /v1/capturas` e que o administrador revoga na tela da família.
@@ -224,7 +224,7 @@ sequenceDiagram
 ### 6.4 Importação do Mobills (fase 3)
 
 1. O administrador envia o arquivo; a API guarda o arquivo e cria a `importacao`.
-2. Um job lê as linhas pela ACL do Mobills, cria os lançamentos (id externo ou hash da linha, para importar de novo sem duplicar) e roda a `SugestaoDeCasamento`.
+2. Um job lê as linhas pela ACL do Mobills, cria os lançamentos (hash de data, valor, descrição, meio e a ordem entre linhas iguais do mesmo dia, porque o Mobills não traz id; reimportar o mesmo arquivo não duplica) e roda a `SugestaoDeCasamento`.
 3. A tela mostra os pares sugeridos; o administrador confirma em lote ou corrige um a um.
 4. Cada confirmação é `Lançamento.conciliarCom(anotacaoId)`, que publica `LancamentoConciliado`; a Anotação escuta e se marca conciliada.
 5. Compra parcelada: a anotação casa com a primeira parcela, que o Mobills mostra separada; as parcelas seguintes não pedem anotação (pergunta 4 do PRD, decidida em 28/11). A `SugestaoDeCasamento` precisa reconhecer a marca de parcela da linha, como "1/3", e sugerir só a primeira.
@@ -417,6 +417,6 @@ Fase 2, só se o critério de parada do PRD não disparar: spike de permissão n
 
 1. ~~As perguntas em aberto do PRD do módulo.~~ Todas decididas em 28/11. A 2: o mês só fecha com zero anotações pendentes, e o agregado Fechamento do mês fica como na seção 4. As 4 a 7 entraram nas seções 5, 6.1, 6.4 e D4.
 2. ~~`PerguntaCriada` como evento público ou comando para Notificações?~~ Decidido em 28/11: evento interno que gera o comando `EnviarAviso` ([ADR 0003](../adr/0003-notificacoes-recebe-so-comandos.md)).
-3. O Mobills traz um id estável por lançamento? Se não, a fase 3 usa hash de data, valor e descrição, e reimportar um mês editado pode duplicar.
-4. Uma notificação atualizada pelo banco (estorno, valor corrigido) deve corrigir a anotação ou criar outra?
-5. Background Sync só existe no Chrome; no Firefox do computador, a fila local sincroniza ao abrir o app. Basta?
+3. ~~O Mobills traz um id estável por lançamento?~~ Respondido em 30/11: não traz. A fase 3 usa o hash da linha (seção 6.4). Risco que fica: se um lançamento for editado no Mobills e o mês for reimportado, o hash muda e ele entra de novo. A tela de importação deve mostrar como "parecido com um já importado" o lançamento novo com mesmo valor e data de outro do mesmo mês, para o administrador descartar.
+4. ~~Uma notificação atualizada pelo banco (estorno, valor corrigido) deve corrigir a anotação ou criar outra?~~ Decidido em 30/11: cria outra, ligada à original, para dar visibilidade (seção 6.3).
+5. ~~Background Sync só existe no Chrome; no Firefox do computador, a fila local sincroniza ao abrir o app. Basta?~~ Decidido em 30/11: a família usa só o Chrome, no celular e no computador. O Background Sync é o caminho principal, e sincronizar ao abrir o app e ao voltar a conexão fica como rede de segurança, porque o navegador decide quando roda o Background Sync.
