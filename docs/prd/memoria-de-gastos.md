@@ -52,18 +52,7 @@ Fechar e reabrir o mês é só do administrador, que é quem classifica no Mobil
 
 ## Linguagem do módulo
 
-Os mesmos termos do [mapa de DDD](../ddd/mapa-estrategico.md), usados na interface, no código e nas issues.
-
-| Termo | Significado |
-| --- | --- |
-| Anotação | O que a pessoa registrou no Ninho sobre uma compra: valor, o que foi, quem gastou, meio de pagamento, quando. Nasce pendente. |
-| Lançamento | A linha do Mobills, que veio do banco. Só existe no Ninho a partir da importação (fase 3); antes disso, a conciliação é a pessoa olhando o Mobills. |
-| Conciliar | Confirmar que uma anotação corresponde a um lançamento do Mobills. |
-| Pendente, conciliada | Os dois estados de uma anotação. |
-| Meio de pagamento | Cartão de crédito, conta ou dinheiro, com o banco quando houver. Cadastrado pela família com apelidos, sem número de cartão. |
-| Fechamento do mês | O momento em que o administrador termina a classificação do mês e registra o que ficou de fora. |
-| Compra capturada | A notificação de compra de um banco, lida pelo app de captura (fase 2). |
-| "O que foi isso?" | A pergunta enviada a quem comprou, logo depois de uma compra capturada. |
+Os termos usados na interface, no código e nas issues estão no [glossário](../dominio/glossario.md) (Conciliação de gastos e Captura).
 
 ## Escopo por fase
 
@@ -104,8 +93,8 @@ Os requisitos RF-G-12 a 17 são novos nesta versão e também estão no PRD gera
 **RF-G-03 Conciliar**
 
 - Um toque marca a anotação como conciliada e registra quem e quando.
-- Voltar uma conciliada para pendente pede confirmação ("Voltar para pendente?").
-- Critérios de aceite: conciliar duas vezes não muda nada; uma anotação conciliada não volta a pendente sem a confirmação; anotação de mês fechado não muda sem reabrir o mês.
+- Desconciliar (na tela, "Voltar para pendente") pede confirmação ("Voltar para pendente?"). É o único jeito de uma conciliada voltar a pendente (decidido em 30/11).
+- Critérios de aceite: conciliar duas vezes não muda nada; uma anotação conciliada só volta a pendente pelo desconciliar, com a confirmação; anotação de mês fechado não muda sem reabrir o mês.
 
 **RF-G-04 Fechamento do mês**
 
@@ -123,7 +112,7 @@ Os requisitos RF-G-12 a 17 são novos nesta versão e também estão no PRD gera
 **RF-G-13 Editar e excluir anotação** (novo)
 
 - Quem pode anotar pode editar qualquer campo de uma anotação pendente e excluí-la, com confirmação.
-- Editar uma conciliada volta a pedir a confirmação do RF-G-03.
+- Editar uma conciliada não desfaz a conciliação; para voltar a pendente, usa-se o desconciliar do RF-G-03 (decidido em 30/11, risco aceito: a edição pode deixar a anotação sem bater com o lançamento).
 - A exclusão é lógica por 30 dias (dá para desfazer) e depois definitiva.
 
 **RF-G-14 Reabrir o mês** (novo)

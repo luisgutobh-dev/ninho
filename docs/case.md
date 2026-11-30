@@ -117,7 +117,7 @@ Cada prática tem um lugar concreto no Ninho e uma fonte de referência.
 
 | Prática | Como aparece no Ninho | Fontes |
 | --- | --- | --- |
-| DDD estratégico | 7 bounded contexts (os 5 módulos mais Notificações e Identidade), com mapa de contextos e glossário da linguagem ubíqua | Livro Full Cycle (DDD); *Learning Domain-Driven Design* |
+| DDD estratégico | 8 bounded contexts (os 5 módulos mais Captura, Notificações e Identidade), com mapa de contextos e glossário da linguagem ubíqua | Livro Full Cycle (DDD); *Learning Domain-Driven Design* |
 | DDD tático | Invariantes no domínio: anotação conciliada uma vez só; notificação de compra processada uma vez só; lembrete com confirmação não some sem "feito" | Livro Full Cycle; *Learning DDD* |
 | Arquitetura hexagonal | Domínio sem dependência de framework; portas para fila, cache, banco de documentos e leitores de banco (um adaptador por banco). A versão simplificada é só trocar adaptadores | Livro Full Cycle (Hexagonal e Clean Architecture) |
 | Monólito modular | Um deploy, módulos isolados, comunicação por eventos; extração só de Notificações | *Deconstructing the Monolith* (Shopify); *MonolithFirst* |
