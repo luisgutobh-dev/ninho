@@ -17,7 +17,7 @@ flowchart LR
   CAP -- Conformista --> CONC[Conciliação de gastos]
   MOBILLS -- ACL --> CONC
   GCAL -- Conformista --> AGENDA[Agenda e lembretes]
-  ROTINA[Rotina] -- Cliente-fornecedor --> DESP[Despensa]
+  ROTINA[Rotina] -- Conformista --> DESP[Despensa]
   NOTIF[Notificações] -- OHS + PL --> AGENDA
   NOTIF -- OHS + PL --> CONS[Consumo]
   NOTIF -- OHS + PL --> CONC
@@ -33,7 +33,7 @@ Identidade e Notificações ficam embaixo porque não conhecem ninguém e servem
 | Captura | Conciliação de gastos | Conformista | Com uma equipe só, cliente-fornecedor não se aplica (é padrão de organização de equipes). A Conciliação aceita a `CompraCapturada` como a Captura publica, e isso não ameaça o core porque o formato já nasceu feito para ele. Com um consumidor só, não é OHS. Exceção consciente à regra "ACL onde protege o core". |
 | Mobills | Conciliação de gastos | ACL | Alimenta o core (RF-G-09). Se o Mobills for trocado, só a ACL muda. |
 | Google Calendar | Agenda e lembretes | Conformista | Contexto supporting e modelo de evento que é quase um padrão da indústria. Vira ACL se a Agenda ganhar regra que o Google não representa. |
-| Rotina | Despensa | Cliente-fornecedor, Despensa conformista | A Despensa chama "adicionar à lista" e escuta "item comprado", ignorando o que não é dela. |
+| Rotina | Despensa | Conformista | A Despensa chama "adicionar à lista" e escuta "item comprado" como a Rotina publica, ignorando o que não é dela. Cliente-fornecedor não se aplica pelo mesmo motivo da linha Captura → Conciliação: é padrão de negociação entre times, e o Ninho tem uma equipe só. |
 | Notificações | Agenda, Consumo, Conciliação, Despensa | OHS + Published Language | Um contrato estável (destinatário, canal, texto, quando) para quatro consumidores. |
 | Identidade | Todos | OHS + Published Language | Publica membro e papel; os outros guardam só o id. |
 
