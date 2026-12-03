@@ -75,9 +75,9 @@ O teste é a igualdade: importa *qual* é (entidade, igual por id) ou só os val
 | Conceito | Tipo | Identidade ou motivo |
 | --- | --- | --- |
 | Anotação | Entidade | Muda de estado e continua sendo a mesma. |
-| Lançamento (Mobills) | Entidade | Dois cafés iguais no mesmo dia são duas linhas diferentes. Id vem do Mobills (a confirmar se o CSV traz um id estável). |
+| Lançamento (Mobills) | Entidade | Dois cafés iguais no mesmo dia são duas linhas diferentes. O Mobills não traz id, então o Ninho gera o id na importação. O hash da linha (data, valor, descrição, meio e ordem entre linhas iguais do dia) não é a identidade: só impede duplicar ao reimportar, e muda se a linha for editada no Mobills. |
 | Compra capturada | Entidade (e um fato, ver eventos) | Chave da notificação no Android (RNT-08): a mesma notificação duas vezes não duplica. |
-| Memória do estabelecimento (RF-G-10) | Entidade | Acumula histórico; o nome normalizado é a identidade. |
+| Memória do estabelecimento (RF-G-10) | Entidade | Acumula histórico; o nome normalizado é a identidade. Decisão de 03/12: o nome não muda; se o estabelecimento aparecer com outro nome, nasce outra memória. |
 | Estabelecimento na compra | Objeto de valor | No MVP é só o texto do push. |
 | Dinheiro | Objeto de valor | Centavos em inteiro, moeda BRL, validação no construtor. Evita a obsessão por primitivos. |
 | Meio de pagamento | Objeto de valor | "Cartão de crédito, bandeira X" é definido pelos atributos. |
