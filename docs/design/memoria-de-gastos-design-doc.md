@@ -223,12 +223,12 @@ sequenceDiagram
 
 ### 6.4 Importação do Mobills (fase 3)
 
-1. O administrador envia o relatório "Receitas e Despesas" em XLS; a API guarda o arquivo e cria a `importacao`.
+1. O administrador envia o XLS do Mobills; a API guarda o arquivo e cria a `importacao`. A ACL lê a aba "Despesas": a data vem como texto `dd/mm/aaaa`, o valor como número com sinal, e a última linha é o total, que a ACL descarta. As compras da fatura aberta já aparecem com a data futura da fatura e a Situação "Pendente".
 2. Um job lê as linhas pela ACL do Mobills, descarta receitas (valor positivo) e a categoria Fatura, traduz a Conta do Mobills para o meio de pagamento pelo de-para, cria os lançamentos (o id é gerado pelo Ninho; o hash de data, valor, descrição, conta e ordem entre linhas iguais do mesmo dia só evita duplicar ao reimportar, porque o Mobills não traz id) e roda a `SugestaoDeCasamento`. No relatório de out–nov/2026 houve 15 grupos de linhas idênticas no mesmo dia.
 3. A tela mostra os pares sugeridos; o administrador confirma em lote ou corrige um a um.
 4. Cada confirmação é `Lançamento.conciliarCom(anotacaoId)`, que publica `LancamentoConciliado`; a Anotação escuta e se marca conciliada.
 5. Compra parcelada: a anotação casa com a primeira parcela, que o Mobills mostra separada; as parcelas seguintes não pedem anotação (pergunta 4 do PRD, decidida em 28/11). A `SugestaoDeCasamento` precisa reconhecer a marca de parcela da linha, que vem com dois dígitos, como "01/03", e sugerir só a primeira.
-6. Compra no cartão: o Open Finance lança cada compra no Mobills com a data da fatura e na conta corrente. Se o XLS trouxer a data original, a sugestão usa ela. Se não, a ACL reconhece a linha da conta com a data da fatura de um cartão cadastrado (`dia_fatura`) e a `SugestaoDeCasamento` procura anotação desse cartão, de mesmo valor, no ciclo da fatura em vez de até 2 dias.
+6. Compra no cartão: o Open Finance lança cada compra no Mobills com a data da fatura e na conta corrente. O XLS não traz a data original (conferido em 03/12), então a ACL reconhece a linha da conta com a data da fatura de um cartão cadastrado (`dia_fatura`) e a `SugestaoDeCasamento` procura anotação desse cartão, de mesmo valor, no ciclo da fatura em vez de até 2 dias.
 7. O administrador marca "não precisa de anotação" em lançamentos como aluguel, débito automático e boleto; eles saem do denominador da métrica (decidido em 03/12).
 
 ## 7. API
@@ -424,4 +424,4 @@ Fase 2, só se o critério de parada do PRD não disparar: spike de permissão n
 3. ~~O Mobills traz um id estável por lançamento?~~ Respondido em 30/11: não traz. A fase 3 usa o hash da linha (seção 6.4). Risco que fica: se um lançamento for editado no Mobills e o mês for reimportado, o hash muda e ele entra de novo. A tela de importação deve mostrar como "parecido com um já importado" o lançamento novo com mesmo valor e data de outro do mesmo mês, para o administrador descartar.
 4. ~~Uma notificação atualizada pelo banco (estorno, valor corrigido) deve corrigir a anotação ou criar outra?~~ Decidido em 30/11: cria outra, ligada à original, para dar visibilidade (seção 6.3).
 5. ~~Background Sync só existe no Chrome; no Firefox do computador, a fila local sincroniza ao abrir o app. Basta?~~ Decidido em 30/11: a família usa só o Chrome, no celular e no computador. O Background Sync é o caminho principal, e sincronizar ao abrir o app e ao voltar a conexão fica como rede de segurança, porque o navegador decide quando roda o Background Sync.
-6. O XLS do Mobills traz a data original da compra no cartão? Conferir antes da fase 3; muda o passo 6 da seção 6.4.
+6. ~~O XLS do Mobills traz a data original da compra no cartão?~~ Respondido em 03/12: não traz. Vale o casamento pelo ciclo da fatura (seção 6.4, passo 6).
