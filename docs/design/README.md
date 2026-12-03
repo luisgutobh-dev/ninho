@@ -3,7 +3,7 @@
 Design system v0.1 e protótipos dos nove fluxos do MVP, aprovados em 28/11/2026.
 
 - **Canvas para ver e clicar:** https://claude.ai/artifact/674JfiUxmA6QvYQzopf9iY (privado do mantenedor)
-- **Design docs:** [Memória de gastos](memoria-de-gastos-design-doc.md)
+- **Design docs:** [Memória de gastos](memoria-de-gastos-design-doc.md) · [template para novos módulos](template-design-doc.md)
 - **Fontes do canvas:** [`prototipos/`](prototipos/), um arquivo `.dc.html` por prancha e o índice `canvas.json`
 
 Os arquivos de `prototipos/` dependem do runtime do canvas (`support.js`), que não está no repositório. Eles servem como fonte versionada: toda mudança no canvas entra aqui por pull request. Para ver as telas, use o canvas.
