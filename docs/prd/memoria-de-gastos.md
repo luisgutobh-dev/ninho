@@ -33,7 +33,7 @@ No fim do mês, o administrador classifica no Mobills os lançamentos que chegar
 | --- | --- | --- | --- |
 | Lançamentos esquecidos no fechamento | No máximo 1 por mês | Número informado pelo administrador ao fechar o mês (RF-G-16) | Cerca de 5 por mês (estimativa); confirmar no fechamento de dezembro, antes do Ninho |
 | Tempo para conciliar o mês | Até 30 min | Informado ao fechar o mês (RF-G-16); depois, do primeiro ao último "conciliada" do mês | Cerca de 1 hora (conversa 1) |
-| Lançamentos com anotação | 80% ou mais | No MVP: anotações conciliadas ÷ lançamentos do mês informados no fechamento. Com a importação (fase 3): lançamentos do relatório com anotação ÷ total | Zero |
+| Lançamentos com anotação | 80% ou mais | No MVP: anotações conciliadas ÷ lançamentos do mês informados no fechamento. Com a importação (fase 3): despesas do relatório com anotação ÷ despesas do relatório que precisam de anotação (sem as marcadas "não precisa", RF-G-09) | Zero |
 | Responsáveis que anotam | Os 2, toda semana, por 4 semanas seguidas | Pessoa com pelo menos uma anotação criada na semana | Zero |
 | Tempo até a resposta "o que foi isso?" (fase 2) | Mediana abaixo de 10 min | Horário da resposta menos horário do push do banco | Não existe hoje |
 | Compras capturadas e lidas (fase 2) | 95% ou mais | Notificações transformadas em anotação ÷ notificações de compra recebidas | Não existe hoje |
@@ -60,7 +60,7 @@ Os termos usados na interface, no código e nas issues estão no [glossário](..
 | --- | --- | --- |
 | MVP | RF-G-01 a 04 e RF-G-12 a 16 | Etapa 3 |
 | Fase 2: captura automática | RF-G-05 a 08 e RF-G-17 | Depois de 4 semanas do MVP no ar e só se o critério de parada não disparar |
-| Fase 3: importação e memória | RF-G-09, RF-G-10 | Quando o formato do relatório do Mobills estiver confirmado |
+| Fase 3: importação e memória | RF-G-09, RF-G-10 | Formato confirmado em 03/12 (XLS). Antes de construir, conferir num XLS se a data original da compra no cartão vem (pergunta 8) |
 | Fase de IA | RF-G-11 | Fora deste PRD |
 
 Os requisitos RF-G-12 a 17 são novos nesta versão e também estão no PRD geral.
@@ -105,7 +105,8 @@ Os requisitos RF-G-12 a 17 são novos nesta versão e também estão no PRD gera
 
 **RF-G-12 Meios de pagamento da família** (novo)
 
-- O administrador cadastra os meios de pagamento com um apelido (por exemplo, "Cartão do Banco 1"), o tipo (cartão de crédito, conta ou dinheiro) e, se quiser, a pessoa que mais usa.
+- O administrador cadastra os meios de pagamento com um apelido (por exemplo, "Cartão do Banco 1"), o tipo (cartão de crédito, conta, benefício como vale-refeição, ou dinheiro) e, se quiser, a pessoa que mais usa.
+- Cada meio guarda o nome da conta correspondente no Mobills, porque no Mobills a conta é o meio de pagamento (de-para usado pela importação, RF-G-09). O cartão de crédito guarda também o dia em que a fatura entra no Mobills.
 - Nunca guarda número de cartão, conta ou agência.
 - Um meio de pagamento com anotações não é apagado, só desativado.
 
@@ -164,10 +165,14 @@ Os requisitos RF-G-12 a 17 são novos nesta versão e também estão no PRD gera
 
 **RF-G-09 Importação do Mobills**
 
-- O administrador envia o relatório exportado do Mobills. O Ninho cria os lançamentos do mês e sugere, para cada um, a anotação que casa (valor igual, mesmo meio de pagamento, data a até 2 dias). O administrador confirma ou corrige.
-- Importar o mesmo relatório duas vezes não duplica lançamentos.
+- O administrador envia o relatório "Receitas e Despesas" exportado do Mobills em XLS (colunas Data, Descrição, Valor, Conta, Situação, Categoria, Subcategoria e Tags; formato visto em 03/12).
+- Entram só as despesas (valor negativo). Receitas e a categoria Fatura, que é o pagamento da fatura do cartão, ficam de fora.
+- O Ninho cria os lançamentos e sugere, para cada um, a anotação que casa: valor igual, mesmo meio de pagamento (a Conta do Mobills pelo de-para do RF-G-12) e data a até 2 dias. O administrador confirma ou corrige.
+- Compra no cartão: o Open Finance lança no Mobills cada compra do cartão com a data da fatura e na conta corrente; a data original só aparece ao abrir a linha no Mobills. Se o XLS trouxer a data original, a sugestão usa ela. Se não trouxer, a linha da conta com a data da fatura de um cartão cadastrado casa com anotação desse cartão, de mesmo valor, dentro do ciclo da fatura.
+- Compra parcelada: a marca de parcela vem na descrição, como "01/03"; só a primeira parcela pede anotação.
+- O administrador pode marcar um lançamento como "não precisa de anotação" (aluguel, condomínio, débito automático, boleto). Ele sai do denominador da métrica (decidido em 03/12).
+- Importar o mesmo relatório duas vezes não duplica lançamentos, e linhas idênticas no mesmo dia (três cafés de mesmo valor) continuam sendo lançamentos diferentes.
 - Um lançamento casa com uma anotação só, e uma anotação com um lançamento só.
-- Depende da pergunta em aberto 5 do PRD geral (formato do relatório).
 
 **RF-G-10 Memória por estabelecimento**
 
@@ -219,3 +224,4 @@ Sem tecnologia: o como fica no design doc.
 5. ~~A foto do cupom é usada?~~ Decidido em 28/11: a foto fica no MVP como teste. Se em 4 semanas ninguém anexar, ela sai e reduz custo e risco de privacidade.
 6. ~~Por quanto tempo guardar as fotos dos cupons?~~ Decidido em 28/11: 30 dias.
 7. ~~O PWA aguenta o atalho de anotação na tela inicial, ou um widget do app de captura seria o atalho de verdade?~~ Decidido em 28/11: começa pelo atalho do PWA (segurar o ícone e escolher "Anotar gasto"). O widget do app de captura só entra se a meta de até 3 toques não se cumprir no uso.
+8. Na exportação em XLS, o Mobills traz a data original da compra no cartão, ou só a data da fatura? Conferir com um arquivo de exemplo antes da fase 3 (RF-G-09).

@@ -90,11 +90,11 @@ Detalhe, critérios de aceite e casos de borda no [PRD do módulo](prd/memoria-d
 
 **MVP**
 
-- **RF-G-01** Anotação rápida: valor, o que foi, quem gastou (um dos responsáveis), meio de pagamento (cartão de crédito, conta ou dinheiro), data e hora automáticas, foto opcional. Em até 3 toques a partir da tela inicial.
+- **RF-G-01** Anotação rápida: valor, o que foi, quem gastou (um dos responsáveis), meio de pagamento (cartão de crédito, conta, benefício ou dinheiro), data e hora automáticas, foto opcional. Em até 3 toques a partir da tela inicial.
 - **RF-G-02** Lista do mês para conciliar, com filtros por pessoa, meio de pagamento e período, e busca por valor.
 - **RF-G-03** Marcar a anotação como conciliada; uma anotação conciliada não volta a pendente sem ação explícita.
 - **RF-G-04** Fechamento do mês, só pelo administrador: mostra as anotações pendentes; o mês só fecha quando todas estão conciliadas, e a que não casa com nenhum lançamento é excluída antes.
-- **RF-G-12** Meios de pagamento da família, cadastrados pelo administrador com apelido e tipo, sem número de cartão ou conta.
+- **RF-G-12** Meios de pagamento da família, cadastrados pelo administrador com apelido, tipo e a conta correspondente no Mobills, sem número de cartão ou conta.
 - **RF-G-13** Editar e excluir anotação, com exclusão desfeita em até 30 dias.
 - **RF-G-14** Reabrir o mês, só pelo administrador, com histórico do fechamento anterior.
 - **RF-G-15** Aviso de anotação parecida (mesmo valor, mesmo meio de pagamento, até 2 horas de diferença) antes de salvar.
@@ -260,7 +260,7 @@ Estes requisitos não vêm do volume do Ninho: uma família de três cabe num Po
 | Google Calendar | RF-A-02 | App OAuth em modo de teste: tokens de atualização expiram em 7 dias; cotas por minuto; os canais de webhook expiram e precisam ser renovados | Reautorização avisada no app; sincronização periódica sem webhook |
 | Acesso a notificações do Android | RF-G-05 | Permissão dada à mão; Android 13 ou mais novo restringe essa permissão para apps de fora da loja; economia de bateria pode parar o serviço | Anotação manual (MVP) |
 | Push dos apps dos bancos | RF-G-06 | Sem contrato: o texto muda sem aviso | Leitor por banco com testes; RF-G-08 |
-| Mobills | RF-G-09 | Sem API; só relatório exportado em arquivo | Conciliação manual |
+| Mobills | RF-G-09 | Sem API; só relatório exportado em XLS. Compras do cartão vêm com a data da fatura | Conciliação manual |
 | Web Push | RF-N-01 | Precisa da permissão do navegador; fora do Chrome do Android, a entrega é menos confiável | E-mail (RF-N-05) |
 | Provedor de e-mail (Resend ou Brevo) | RF-N-01 | Plano gratuito com limite diário | Só push |
 | Provedor de IA | RNT-22 | Custo por token e limites de taxa; orçamento do RNF-P-11 | Feature desligada por flag; entrada manual |
@@ -318,7 +318,7 @@ Estes requisitos não vêm do volume do Ninho: uma família de três cabe num Po
 2. ~~Fila: RabbitMQ ou BullMQ?~~ Decidido: Amazon SNS + SQS, na cota gratuita ([ADR 0002](adr/0002-hospedagem-e-infraestrutura.md)).
 3. Conflito offline nas listas: last-write-wins por campo ou CRDT?
 4. Provedor de e-mail com plano gratuito para os lembretes: Resend ou Brevo. Escolha final ao construir a Agenda.
-5. Formato do relatório do Mobills para a importação da fase 3.
+5. ~~Formato do relatório do Mobills para a importação da fase 3.~~ Respondido em 03/12: relatório "Receitas e Despesas" em XLS (detalhes no RF-G-09 do PRD do módulo). Falta conferir se o XLS traz a data original da compra no cartão.
 6. ~~Onde guardar os backups semanais?~~ Decidido: Cloudflare R2 gratuito, com dump criptografado ([ADR 0002](adr/0002-hospedagem-e-infraestrutura.md)).
 7. Login: conta Google ou e-mail com link mágico? Decidir em ADR antes do login.
 8. Versão do Android dos três celulares, para fechar a versão mínima do app de captura.

@@ -132,14 +132,14 @@ Todas as tabelas têm `familia_id` e todas as consultas filtram por ele.
 
 | Tabela | Colunas principais | Índices e restrições |
 | --- | --- | --- |
-| `meio_pagamento` | id, familia_id, apelido, tipo (`credito`, `conta`, `dinheiro`), membro_padrao_id, ativo | único (familia_id, apelido) |
+| `meio_pagamento` | id, familia_id, apelido, tipo (`credito`, `conta`, `beneficio`, `dinheiro`), conta_mobills, dia_fatura (só crédito), membro_padrao_id, ativo | único (familia_id, apelido) |
 | `anotacao` | id (uuid do aparelho), familia_id, valor_centavos, descricao, quem_gastou_id, meio_pagamento_id, ocorrida_em (timestamptz), mes_ref (date, 1º dia do mês local), origem, estado, conciliada_por, conciliada_em, foto_chave, captura_id, versao, criada_por, criada_em, atualizada_em, excluida_em | check valor_centavos > 0; índice (familia_id, mes_ref, estado); índice (familia_id, valor_centavos); único (captura_id) quando não nulo |
 | `fechamento_mes` | familia_id, mes_ref, estado, fechado_por, fechado_em, esquecidos, minutos | chave (familia_id, mes_ref) |
 | `auditoria_conciliacao` | id, familia_id, anotacao_id ou mes_ref, acao, membro_id, em | só inserção |
 | `outbox` | id, tipo, versao, dados (jsonb), ocorrido_em, enviado_em | índice parcial onde enviado_em é nulo |
 | `mensagem_processada` | consumidor, mensagem_id, em | chave (consumidor, mensagem_id) |
 | `captura` (fase 2) | id (chave de idempotência), familia_id, membro_id, pacote, recebida_em, estado, motivo, leitor_versao | chave primária já impede duplicar |
-| `lancamento`, `importacao` (fase 3) | hash da linha (o Mobills não traz id), valor, data, descrição, meio, anotacao_id | único (familia_id, hash); único (anotacao_id) quando não nulo |
+| `lancamento`, `importacao` (fase 3) | id (gerado pelo Ninho), hash da linha (o Mobills não traz id), valor, data, descrição, meio, parcela, precisa_anotacao, anotacao_id | único (familia_id, hash); único (anotacao_id) quando não nulo |
 
 A anotação fica enquanto a família usar o Ninho. A foto do cupom é apagada 30 dias depois da anotação (pergunta 6 do PRD, decidida em 28/11), e a anotação continua sem ela. A exclusão lógica de uma anotação vira física depois de 30 dias. Os dois prazos rodam no mesmo job diário.
 
@@ -223,11 +223,13 @@ sequenceDiagram
 
 ### 6.4 Importação do Mobills (fase 3)
 
-1. O administrador envia o arquivo; a API guarda o arquivo e cria a `importacao`.
-2. Um job lê as linhas pela ACL do Mobills, cria os lançamentos (hash de data, valor, descrição, meio e a ordem entre linhas iguais do mesmo dia, porque o Mobills não traz id; reimportar o mesmo arquivo não duplica) e roda a `SugestaoDeCasamento`.
+1. O administrador envia o relatório "Receitas e Despesas" em XLS; a API guarda o arquivo e cria a `importacao`.
+2. Um job lê as linhas pela ACL do Mobills, descarta receitas (valor positivo) e a categoria Fatura, traduz a Conta do Mobills para o meio de pagamento pelo de-para, cria os lançamentos (o id é gerado pelo Ninho; o hash de data, valor, descrição, conta e ordem entre linhas iguais do mesmo dia só evita duplicar ao reimportar, porque o Mobills não traz id) e roda a `SugestaoDeCasamento`. No relatório de out–nov/2026 houve 15 grupos de linhas idênticas no mesmo dia.
 3. A tela mostra os pares sugeridos; o administrador confirma em lote ou corrige um a um.
 4. Cada confirmação é `Lançamento.conciliarCom(anotacaoId)`, que publica `LancamentoConciliado`; a Anotação escuta e se marca conciliada.
-5. Compra parcelada: a anotação casa com a primeira parcela, que o Mobills mostra separada; as parcelas seguintes não pedem anotação (pergunta 4 do PRD, decidida em 28/11). A `SugestaoDeCasamento` precisa reconhecer a marca de parcela da linha, como "1/3", e sugerir só a primeira.
+5. Compra parcelada: a anotação casa com a primeira parcela, que o Mobills mostra separada; as parcelas seguintes não pedem anotação (pergunta 4 do PRD, decidida em 28/11). A `SugestaoDeCasamento` precisa reconhecer a marca de parcela da linha, que vem com dois dígitos, como "01/03", e sugerir só a primeira.
+6. Compra no cartão: o Open Finance lança cada compra no Mobills com a data da fatura e na conta corrente. Se o XLS trouxer a data original, a sugestão usa ela. Se não, a ACL reconhece a linha da conta com a data da fatura de um cartão cadastrado (`dia_fatura`) e a `SugestaoDeCasamento` procura anotação desse cartão, de mesmo valor, no ciclo da fatura em vez de até 2 dias.
+7. O administrador marca "não precisa de anotação" em lançamentos como aluguel, débito automático e boleto; eles saem do denominador da métrica (decidido em 03/12).
 
 ## 7. API
 
@@ -422,3 +424,4 @@ Fase 2, só se o critério de parada do PRD não disparar: spike de permissão n
 3. ~~O Mobills traz um id estável por lançamento?~~ Respondido em 30/11: não traz. A fase 3 usa o hash da linha (seção 6.4). Risco que fica: se um lançamento for editado no Mobills e o mês for reimportado, o hash muda e ele entra de novo. A tela de importação deve mostrar como "parecido com um já importado" o lançamento novo com mesmo valor e data de outro do mesmo mês, para o administrador descartar.
 4. ~~Uma notificação atualizada pelo banco (estorno, valor corrigido) deve corrigir a anotação ou criar outra?~~ Decidido em 30/11: cria outra, ligada à original, para dar visibilidade (seção 6.3).
 5. ~~Background Sync só existe no Chrome; no Firefox do computador, a fila local sincroniza ao abrir o app. Basta?~~ Decidido em 30/11: a família usa só o Chrome, no celular e no computador. O Background Sync é o caminho principal, e sincronizar ao abrir o app e ao voltar a conexão fica como rede de segurança, porque o navegador decide quando roda o Background Sync.
+6. O XLS do Mobills traz a data original da compra no cartão? Conferir antes da fase 3; muda o passo 6 da seção 6.4.
