@@ -1,14 +1,24 @@
 # PRD: Memória de gastos
 
-28/11/2026 · Proposta, versão 0.1
+03/12/2026 · Proposta, versão 0.3
 
 PRD do primeiro módulo do Ninho. O [PRD geral](../prd.md) continua valendo para tudo o que é comum (papéis, privacidade, requisitos técnicos de estudo); este documento detalha só a Memória de gastos. As decisões de tecnologia ficam no [design doc](../design/memoria-de-gastos-design-doc.md) e nos ADRs, não aqui.
 
 **Status:** proposta em revisão (issue #24).
+**Para quem e que decisão apoia:** o mantenedor, para decidir o escopo do MVP da etapa 3 e se a captura automática (fase 2) começa depois dele.
 
 | Versão | Data | O que mudou |
 | --- | --- | --- |
 | 0.1 | 28/11/2026 | Proposta inicial, a partir do PRD geral 0.3, do mapa de DDD, da conversa 1 e dos protótipos dos fluxos 1, 2 e 3 |
+| 0.2 | 28/11 a 03/12/2026 | Registro feito depois: perguntas 3 a 7 decididas (PR #29); desconciliar como único jeito de voltar a pendente (PR #34); importação do Mobills a partir do relatório real e "não precisa de anotação" (PR #38) |
+| 0.3 | 03/12/2026 | Alinhado ao template de PRD de módulo: resumo, evidência classificada, não objetivos, cenários, dados e privacidade, dependências; perguntas 9 e 10 |
+
+## Resumo
+
+- **Problema:** na hora de classificar os lançamentos do mês, ninguém lembra o que foram algumas compras, e reconstruir isso leva tempo.
+- **Para quem:** os dois responsáveis; o administrador classifica, o outro é perguntado.
+- **Aposta:** anotar cada compra na hora, em poucos toques, e conciliar as anotações com os lançamentos antes de fechar o mês; depois, capturar a compra pelo push do banco e perguntar "o que foi isso?".
+- **Como saberemos:** no máximo 1 lançamento esquecido por mês, com a conciliação em até 30 min.
 
 ## Problema
 
@@ -16,18 +26,36 @@ No fim do mês, o administrador classifica no Mobills os lançamentos que chegar
 
 **Quem sofre:** os dois responsáveis. O administrador, porque classifica; o outro responsável, porque é perguntado sobre as compras dele.
 
-**Evidência** (conversa 1, em [discovery/conversas-familia.md](../discovery/conversas-familia.md)):
+**Como resolvem hoje:** olhando a agenda do celular para lembrar onde a pessoa estava. A agenda é a concorrente do Ninho e a linha de base.
 
-- Lançamentos esquecidos no último mês: "2", com estimativa da família de cerca de 5 por mês.
-- Como descobre: "pelos compromissos [eu consigo] identificar o que [comprei] naquele dia". A agenda é a concorrente do Ninho.
-- Na hora da compra, não guarda nada: "Não."
-- Tempo para conciliar o mês: "Tipo uma hora, mais ou menos."
-- Responderia "o que foi isso?" na hora? "Acho que sim." É opinião e não conta como evidência.
-- O que faz com o push do banco: sem resposta. Perguntar de novo.
+**Custo de não fazer nada:** cerca de 1 hora por mês de conciliação e compras classificadas sem saber o que foram.
 
-## Objetivos e métricas
+### Evidência
+
+Da conversa 1, em [discovery/conversas-familia.md](../discovery/conversas-familia.md).
+
+| Fonte | O que foi dito ou observado | Tipo |
+| --- | --- | --- |
+| Conversa 1 | Lançamentos esquecidos no último mês: "2" | Fato |
+| Conversa 1 | Cerca de 5 esquecidos por mês | Estimativa da família |
+| Conversa 1 | Como descobre: "pelos compromissos [eu consigo] identificar o que [comprei] naquele dia" | Fato |
+| Conversa 1 | Na hora da compra, não guarda nada: "Não." | Fato |
+| Conversa 1 | Tempo para conciliar o mês: "Tipo uma hora, mais ou menos." | Estimativa da família |
+| Conversa 1 | Responderia "o que foi isso?" na hora? "Acho que sim." | Opinião: não conta como evidência |
+| Conversa 1, retomada em 28/11 | O push do banco é fechado sem ação; se viesse outro aviso perguntando o que foi a compra, a pessoa anotaria (pergunta 3) | Fato (fecha sem ação) e opinião (anotaria) |
+
+**Ainda falta saber:** quantos lançamentos ficam sem lembrança de verdade, medido no fechamento de dezembro, antes do Ninho.
+
+## Objetivos e não objetivos
 
 **Objetivo:** fechar a classificação do mês no Mobills sem "não lembro o que foi isso", em menos tempo que hoje.
+
+**Não objetivos**
+
+- Substituir o Mobills na classificação, no orçamento ou nos relatórios: isso continua lá (ver Fora de escopo).
+- Capturar compras automaticamente no MVP: a captura é a fase 2 e só começa se o critério de parada não disparar.
+
+## Métricas
 
 | Métrica | Meta | Como medir | Linha de base |
 | --- | --- | --- | --- |
@@ -50,11 +78,21 @@ No fim do mês, o administrador classifica no Mobills os lançamentos que chegar
 
 Fechar e reabrir o mês é só do administrador, que é quem classifica no Mobills (decidido em 28/11).
 
+### Cenários
+
+Derivados do problema e da evidência acima.
+
+- Quando classifico no Mobills um lançamento de que ninguém lembra, quero saber o que foi a compra, para classificar sem reconstruir o dia pela agenda.
+- Quando acabo de pagar uma compra, quero registrar o que foi em poucos toques, para não precisar lembrar no fim do mês.
+- Quando o banco avisa uma compra (fase 2), quero dizer o que foi ali mesmo, sem anotar à mão.
+
 ## Linguagem do módulo
 
 Os termos usados na interface, no código e nas issues estão no [glossário](../dominio/glossario.md) (Conciliação de gastos e Captura).
 
 ## Escopo por fase
+
+**Apetite:** a definir (pergunta 10).
 
 | Fase | Requisitos | Entra quando |
 | --- | --- | --- |
@@ -195,6 +233,31 @@ Sem tecnologia: o como fica no design doc.
 | RNF-G-09 | Auditoria | Conciliar, voltar para pendente, excluir, fechar e reabrir o mês ficam registrados com quem e quando |
 | RNF-G-10 | Bateria (fase 2) | O app de captura não aparece entre os que mais gastam bateria no uso normal do celular |
 
+## Dados e privacidade
+
+O que vale para todo o Ninho está no [PRD geral](../prd.md#dados-e-privacidade). Aqui, só o que é do módulo.
+
+| Dado | Quem vê | Retenção e exclusão |
+| --- | --- | --- |
+| Anotações e conciliação | Responsáveis | Enquanto a família usar o Ninho; a exclusão é lógica por 30 dias e depois definitiva (RF-G-13) |
+| Fotos dos cupons | Responsáveis, por link temporário (RNF-G-08) | 30 dias (pergunta 6) |
+| Texto das notificações de banco (fase 2) | Só o administrador (RF-G-08) | 90 dias; depois fica só a anotação extraída |
+| Meios de pagamento | Responsáveis | Só apelido, tipo e conta do Mobills, nunca número de cartão, conta ou agência; com anotações, só é desativado (RF-G-12) |
+| Lançamentos importados do Mobills (fase 3) | A definir antes da fase 3 | A definir antes da fase 3 |
+| Registro dos fechamentos | Responsáveis | Fica no histórico, inclusive depois de reabrir o mês (RF-G-14) |
+
+O dependente não vê nenhum desses dados, nem pela API (RNF-G-07).
+
+## Dependências e integrações
+
+| Depende de | Para quê | Se falhar |
+| --- | --- | --- |
+| Identidade e família (RF-I) | Quem pode anotar, conciliar, fechar e reabrir | Sem sessão válida, nada é gravado no servidor; a anotação feita sem internet espera no aparelho (RNF-G-01) |
+| Notificações (RF-N), fase 2 | Entregar "o que foi isso?" a quem comprou | Reenvio e e-mail como reserva (RF-N-05); a compra continua pendente no app (RF-G-07) |
+| Acesso a notificações do Android, fase 2 | Ler o push dos bancos (RF-G-05) | Anotação manual, como no MVP |
+| Push dos apps dos bancos, fase 2 | Saber valor, estabelecimento e meio de pagamento (RF-G-06) | O que não der para ler vai para o administrador (RF-G-08) |
+| Relatório do Mobills em XLS, fase 3 | Importar os lançamentos (RF-G-09) | Conciliação manual, como no MVP |
+
 ## Fora de escopo
 
 - Classificar gastos em categorias, orçamento e relatórios financeiros: continuam no Mobills e no dashboard financeiro.
@@ -225,3 +288,5 @@ Sem tecnologia: o como fica no design doc.
 6. ~~Por quanto tempo guardar as fotos dos cupons?~~ Decidido em 28/11: 30 dias.
 7. ~~O PWA aguenta o atalho de anotação na tela inicial, ou um widget do app de captura seria o atalho de verdade?~~ Decidido em 28/11: começa pelo atalho do PWA (segurar o ícone e escolher "Anotar gasto"). O widget do app de captura só entra se a meta de até 3 toques não se cumprir no uso.
 8. ~~Na exportação em XLS, o Mobills traz a data original da compra no cartão?~~ Respondido em 03/12: não traz, só a data da fatura. O casamento de compras no cartão usa o ciclo da fatura (RF-G-09).
+9. Métrica de proteção: o que não pode piorar com o módulo? Uma candidata é o tempo total do fechamento no Mobills, que não deveria subir por causa da conciliação.
+10. Apetite: quanto tempo o MVP merece, dentro do ritmo semanal do projeto, antes de cortar escopo?

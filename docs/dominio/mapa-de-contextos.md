@@ -1,6 +1,6 @@
 # Ninho: mapa de contextos
 
-30/11/2026 · Formato do [Context Mapping do DDD Crew](https://github.com/ddd-crew/context-mapping)
+30/11/2026 · Formato do [Context Mapping do DDD Crew](https://github.com/ddd-crew/context-mapping) · Rascunho em revisão
 
 Como os 8 bounded contexts do [mapa estratégico](../ddd/mapa-estrategico.md) se relacionam entre si e com os sistemas externos. Migrado do mapa estratégico em 30/11/2026, quando a Captura virou um bounded context próprio.
 

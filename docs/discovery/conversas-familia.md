@@ -1,8 +1,22 @@
 # Roteiro de conversas com a família
 
+27/11/2026 · Formato do *The Mom Test* · Em andamento: conversa 1 feita, conversas 2 e 3 por fazer
+
 Roteiro das conversas do passo 1 do processo (Problema e evidência, ver `docs/processos.md`), no formato do *The Mom Test*: perguntas sobre fatos recentes da rotina, nunca sobre a ideia do app. Serve ao entregável "3 conversas com a família + síntese" e alimenta o PRD (`docs/prd.md`).
 
 > Repositório público: nas anotações, use papéis (esposa, filho, eu), sem nomes nem dados pessoais. Nada de valores, estabelecimentos ou informações de saúde identificáveis.
+
+## Hipóteses
+
+Uma por módulo, tiradas do problema de cada módulo no [PRD](../prd.md). As perguntas abaixo testam estas hipóteses.
+
+| # | Hipótese de problema | O que confirma | O que derruba |
+| --- | --- | --- | --- |
+| H1 | Na hora de classificar o mês no Mobills, ninguém lembra o que foram algumas compras | Lançamentos esquecidos no último fechamento, e tempo gasto para descobrir | Nenhum lançamento esquecido no último mês, ou descobrir é rápido |
+| H2 | Tarefas da casa e listas de compras se perdem entre as pessoas | Um caso recente de tarefa não feita ou de compra esquecida ou repetida | Nenhum caso recente; o combinado atual funciona |
+| H3 | Compromissos da família são esquecidos ou chegam em cima da hora | Um compromisso recente esquecido ou avisado tarde | Todos os compromissos recentes foram lembrados a tempo |
+| H4 | Um vazamento ou aumento de consumo só aparece quando a conta chega | Um caso de conta alta descoberta depois | Os problemas de consumo são percebidos antes da conta |
+| H5 | O que acabou em casa não chega à lista de compras | Um caso recente de algo que faltou na hora de usar | O que acaba sempre entra na lista a tempo |
 
 ## Como conduzir
 
@@ -117,6 +131,8 @@ Depois das duas conversas individuais, uma conversa curta em família sobre o qu
 | Na semana passada, como vocês decidiram o que comer? | "No dia a dia, geralmente eu olho [o] que tem e o que tá faltando e vou pensando o que poderia ser, ou [saio] pra comprar alguma coisa." | Fato | A decisão é no dia, a partir do que tem em casa, sem planejar a semana. | Valor do cardápio da semana (depois do MVP): alto, sem evidência de que ela queira planejar. | Despensa: cardápio e lista gerada do cardápio (depois do MVP). |
 | Tem algo que alguém da família não come ou não pode comer? Como isso entra na hora de comprar e cozinhar hoje? | "[restrição alimentar]." […] "Não faz diferença, porque eu faço [separado, trecho confuso]." | Fato | Existe uma restrição, mas ela já resolve na cozinha, sem precisar de registro. | Valor do perfil alimentar: alto, sem dor. Tirar do MVP também reduz o risco de privacidade (dado de saúde, RNF-P-08). | Despensa: RF-D-03. |
 
+A pergunta sobre a notificação do banco foi respondida depois, em 28/11: o push é fechado sem ação, e ela anotaria se viesse outro aviso perguntando o que foi a compra (pergunta 3 do [PRD da Memória de gastos](../prd/memoria-de-gastos.md)).
+
 O fechamento da conversa 1 ("você topa usar um teste simples por duas semanas?") não foi feito. Fica para a próxima conversa com ela, junto com as perguntas sem resposta.
 
 ### Riscos depois da conversa 1
@@ -133,6 +149,8 @@ Leitura parcial, com uma pessoa só. Só vale como síntese depois das conversas
 | Despensa | O "acabou" descoberto na hora de cozinhar e anotado no mesmo papel da lista. Não há planejamento da semana, e a restrição alimentar já é resolvida sem registro. | "Acabou" que vai para a lista: valor baixo. Perfil alimentar e cardápio: valor alto. | Tratar Despensa e listas como uma dor só. Candidatos a sair do MVP: RF-D-03 (perfil alimentar). |
 
 ### Síntese de 1 página (o entregável)
+
+Ainda não feita: depende das conversas 2 e 3. Quando for feita, cada hipótese (H1 a H5) entra numa tabela com o resultado (confirmada, enfraquecida, sem evidência), a evidência e o que entra no PRD, e a síntese cobre:
 
 - Os 3 problemas que mais apareceram, com as citações que os sustentam.
 - O que confirmou o PRD e o que contradisse (por exemplo, se ninguém responderia "o que foi isso?" na hora, o risco de valor da captura automática sobe).

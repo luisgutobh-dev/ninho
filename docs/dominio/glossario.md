@@ -1,6 +1,8 @@
 # Ninho: glossário
 
-30/11/2026 · Linguagem ubíqua dos bounded contexts, a mesma na interface, no código e nas issues. Por enquanto cobre a Memória de gastos (Conciliação de gastos e Captura). Migrado do [PRD do módulo](../prd/memoria-de-gastos.md) em 30/11/2026.
+30/11/2026 · Linguagem ubíqua dos bounded contexts, a mesma na interface, no código e nas issues · Rascunho em revisão
+
+Por enquanto cobre a Memória de gastos (Conciliação de gastos e Captura). Migrado do [PRD do módulo](../prd/memoria-de-gastos.md) em 30/11/2026.
 
 Cada termo vale dentro do seu contexto. O mesmo nome em outro contexto pode ter outro sentido (ver "Três palavras testaram as fronteiras" no [mapa estratégico](../ddd/mapa-estrategico.md)).
 
@@ -18,6 +20,8 @@ Cada termo vale dentro do seu contexto. O mesmo nome em outro contexto pode ter 
 | Quem gastou | O responsável que fez a compra. É a mesma pessoa que na Identidade é membro, ligada só pelo id. | |
 | Fechamento do mês | O momento em que o administrador termina a classificação do mês e registra o que ficou de fora. Só com zero pendentes. | `FecharMes` → `MesFechado` |
 | Reabrir o mês | Voltar a permitir mudanças num mês fechado. Só o administrador. | `ReabrirMes` → `MesReaberto` |
+| Não precisa de anotação | Marca que o administrador põe num lançamento importado que não pede anotação (aluguel, condomínio, débito automático, boleto). Sai do denominador da métrica de lançamentos com anotação (RF-G-09, 03/12). | |
+| Memória do estabelecimento | O que um estabelecimento costuma ser, aprendido das anotações anteriores e oferecido como sugestão (RF-G-10). O nome normalizado é a identidade, e não muda (03/12). | |
 | "O que foi isso?" | A pergunta enviada a quem comprou, logo depois de uma compra capturada. Responder completa a descrição da anotação. | `PerguntaCriada`, `ResponderPergunta` → `PerguntaRespondida` |
 
 Evitar: "lançar" para anotação (é o Lançamento do Mobills) e "lembrete" (é da Agenda e lembretes).
@@ -27,6 +31,9 @@ Evitar: "lançar" para anotação (é o Lançamento do Mobills) e "lembrete" (é
 | Termo | Significado | No código |
 | --- | --- | --- |
 | Notificação | O push do app do banco no celular. Detalhe técnico, não fato de negócio. | |
+| App do banco | O app de um banco cadastrado pela família, cujas notificações a Captura lê. As notificações dos outros apps são ignoradas (RF-G-05). | |
+| Texto do push | O texto da notificação do banco, como chegou. Guardado por 90 dias e mostrado ao administrador quando não é lido (RF-G-08). | |
+| Chave de idempotência | O que identifica uma notificação no aparelho, para a mesma notificação recebida duas vezes virar uma captura só (RF-G-06). | |
 | Compra capturada | A compra que o app de captura viu numa notificação de banco e traduziu. | `CompraCapturada` |
 | Leitor por banco | A tradução do texto de um banco em compra capturada. Versionado. | `leitor_versao` |
 | Não lida | Notificação que o leitor não conseguiu traduzir. Vai para o administrador com o texto original e o motivo. | `NotificacaoNaoLida` |
