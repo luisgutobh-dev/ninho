@@ -2,9 +2,10 @@
 
 28/11/2026 · Proposta, versão 0.2
 
-Como construir o que o [PRD da Memória de gastos](../prd/memoria-de-gastos.md) pede. Parte do que já foi decidido (o [ADR 0002](../adr/0002-hospedagem-e-infraestrutura.md), o [mapa de DDD](../ddd/mapa-estrategico.md) e os protótipos dos fluxos 1, 2, 3 e 10 em [prototipos/](prototipos/)) e, para cada decisão ainda aberta, mostra as alternativas e uma recomendação. A escolha é do mantenedor e cada uma vira ADR (seção 9).
+Como construir o que o [PRD da Memória de gastos](../prd/memoria-de-gastos.md) pede. Parte do que já foi decidido (o [ADR 0002](../adr/0002-hospedagem-e-infraestrutura.md), o [mapa de DDD](../ddd/mapa-estrategico.md) e os protótipos dos fluxos 1, 2, 3 e 10 em [prototipos/](prototipos/)) e, para cada decisão ainda aberta, mostra as alternativas e uma recomendação. A escolha é do mantenedor e cada uma vira ADR (seção 8).
 
 **Status:** proposta em revisão (issue #24).
+**Para quem e que pergunta responde:** o mantenedor e quem vai escrever as stories; responde "que peças, em que ordem, e o que ainda falta decidir".
 
 ## 1. Resumo
 

@@ -28,7 +28,7 @@ A família ganha um conhecimento correto de onde o dinheiro foi gasto: cada gast
 | Responsável (PWA) | `Anotar`, `Conciliar`, `Desconciliar`, `ExcluirAnotacao` | Comando | MVP |
 | Administrador (PWA) | `FecharMes`, `ReabrirMes` | Comando | MVP |
 | Quem comprou (PWA ou aviso) | `ResponderPergunta` | Comando | 2 |
-| Captura (ACL) | `CompraCapturada` | Evento, tópico `ninho-conciliacao` | 2 |
+| Captura (Conciliação conformista, ver [mapa de contextos](mapa-de-contextos.md)) | `CompraCapturada` | Evento, tópico `ninho-conciliacao` | 2 |
 | Mobills (ACL) | `ImportarLancamentos` → `LancamentoRecebido` | Comando do administrador | 3 |
 | Identidade (OHS) | Quem é o usuário e o papel dele | Consulta | MVP |
 

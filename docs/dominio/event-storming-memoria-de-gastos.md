@@ -45,7 +45,7 @@ flowchart LR
 | # | Evento | Comando ou política | Ator | Contexto | Fase |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `CompraRealizada` | Nenhum: acontece no mundo real, fora do Ninho | Quem comprou, no banco | Fora do Ninho | Sempre |
-| 2 | `CompraCapturada` | O app de captura lê a notificação do banco | App de captura (sistema) | Captura, entra na Conciliação pela ACL | 2 |
+| 2 | `CompraCapturada` | O app de captura lê a notificação do banco | App de captura (sistema) | Captura, entra na Conciliação, que é conformista ([mapa de contextos](mapa-de-contextos.md)) | 2 |
 | 3 | `AnotacaoCriada` | `Anotar`, ou a política "sempre que uma compra é capturada, crie a anotação ou junte com a manual parecida" (RF-G-06, RF-G-17) | Responsável (administrador ou Flávia), ou o sistema na fase 2 | Conciliação | MVP |
 | 4 | `PerguntaCriada` | Política "sempre que uma anotação capturada nasce sem junção, pergunte a quem comprou" | Sistema | Conciliação | 2 |
 | 5 | `EnviarAviso` (comando, não evento) | Política "sempre que uma pergunta é criada, peça o envio" ([ADR 0003](../adr/0003-notificacoes-recebe-so-comandos.md)) | Sistema | Conciliação → Notificações | 2 |
@@ -53,9 +53,9 @@ flowchart LR
 | 7 | `LancamentoRecebido` | `ImportarLancamentos` | Administrador | Conciliação, Mobills pela ACL | 3 |
 | 8 | `AnotacaoConciliada` | `Conciliar` | Responsável (administrador ou Flávia) | Conciliação | MVP |
 | 9 | `AnotacaoDesconciliada` | `Desconciliar` | Responsável | Conciliação | MVP |
-| 9a | `AnotacaoExcluida` | `ExcluirAnotacao`. Antes de fechar, sai a anotação que não corresponde a nenhum lançamento (RF-G-04, RF-G-13) | Responsável | Conciliação | MVP |
-| 10 | `MesFechado` | `FecharMes`, que só passa com zero anotações pendentes | Administrador | Conciliação | MVP |
-| 11 | `MesReaberto` | `ReabrirMes`. Ao anotar num mês fechado, o app oferece reabrir e o administrador confirma. A Flávia recebe uma recusa (RF-G-01) | Administrador | Conciliação | MVP |
+| 10 | `AnotacaoExcluida` | `ExcluirAnotacao`. Antes de fechar, sai a anotação que não corresponde a nenhum lançamento (RF-G-04, RF-G-13) | Responsável | Conciliação | MVP |
+| 11 | `MesFechado` | `FecharMes`, que só passa com zero anotações pendentes | Administrador | Conciliação | MVP |
+| 12 | `MesReaberto` | `ReabrirMes`. Ao anotar num mês fechado, o app oferece reabrir e o administrador confirma. A Flávia recebe uma recusa (RF-G-01) | Administrador | Conciliação | MVP |
 
 Na fase 3, a regra "um lançamento casa com uma anotação" passa para o agregado Lançamento, que publica `LancamentoConciliado` ([mapa estratégico](../ddd/mapa-estrategico.md)).
 

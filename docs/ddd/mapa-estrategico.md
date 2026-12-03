@@ -1,6 +1,8 @@
 # Ninho: mapa estratégico de DDD
 
-24/11/2026
+24/11/2026 · Conceitos de Evans e Khononov · Aprovado, com as revisões de 26/11, 30/11 e 03/12
+
+Fontes: [PRD geral](../prd.md), [PRD da Memória de gastos](../prd/memoria-de-gastos.md) e os ADRs em [adr/](../adr/). O mapa de contextos, os canvas, o event storming e o glossário ficam em [dominio/](../dominio/).
 
 ## Resumo
 
@@ -105,7 +107,7 @@ Comando é intenção, no imperativo, para um destinatário que pode recusar. Ev
 | Despensa → Rotina: adicionar item à lista | Comando | Leva o id do item da Despensa como id de correlação. |
 | Rotina → Despensa: item comprado | Evento público, ECST | Leva o estado e devolve o id de correlação; a Despensa ignora item sem ele. Versionado: só adiciona campos, mudança quebrando vira v2. |
 | Captura → Conciliação: compra capturada | Evento | Sai da Captura e cria uma anotação pendente. |
-| Consumo → Notificações: enviar alerta | Comando | Usa a Published Language de Notificações. |
+| Consumo → Notificações: `EnviarAviso` (tipo `alerta_consumo`) | Comando | Usa a Published Language de Notificações, com o contrato do [ADR 0003](../adr/0003-notificacoes-recebe-so-comandos.md). |
 | Lançamento conciliado | Evento interno | Só dentro da Conciliação; muda de formato quando quiser. |
 
 ### Consumo
@@ -129,7 +131,7 @@ Mensagens do Consumo:
 | Leitura registrada | Evento | Detecção (banda semanal) e histórico de leituras | Interno |
 | Ciclo fechado | Evento | Detecção (escore z e CUSUM) e modelo de leitura do consumo agregado (RNT-13) | Interno |
 | Alerta disparado | Evento | Quem envia o aviso para Notificações | Interno |
-| Enviar alerta de consumo | Comando | Notificações (RF-C-07) | Público |
+| `EnviarAviso` (tipo `alerta_consumo`) | Comando | Notificações (RF-C-07) | Público ([ADR 0003](../adr/0003-notificacoes-recebe-so-comandos.md)) |
 | Alerta descartado | Evento | Base da detecção, que devolve o ciclo aos "12 sem alerta", e a métrica de alarme falso | Interno |
 | Alerta confirmado | Evento | Base da detecção, que mantém o ciclo fora da base | Interno |
 
@@ -155,21 +157,21 @@ Serviços de domínio previstos fora do Consumo: a sugestão de casamento entre 
 
 ### Catálogo de eventos e comandos
 
-As mensagens públicas são contrato e se versionam; as internas mudam livremente. As do Consumo estão na seção acima.
+As mensagens públicas são contrato e se versionam; as internas mudam livremente. As do Consumo estão na seção acima. Todo aviso a uma pessoa é o mesmo comando `EnviarAviso`, com o tipo de aviso no contrato de Notificações ([ADR 0003](../adr/0003-notificacoes-recebe-so-comandos.md)); o fato que o originou (pergunta criada, lembrete vencido, alerta disparado) é evento interno do contexto de origem.
 
 | Origem | Mensagem | Tipo | Quem recebe | Alcance |
 | --- | --- | --- | --- | --- |
 | Captura | Compra capturada | Evento | Conciliação, que cria a anotação pendente (RF-G-06) | Público, entre Captura e Conciliação (Conciliação conformista) |
 | Captura | Notificação não lida | Evento | Tela de pendências do administrador, com o texto original (RF-G-08) | Interno ao contexto |
-| Conciliação | Enviar "o que foi isso?" | Comando | Notificações, para quem comprou (RF-G-07) | Público |
+| Conciliação | `EnviarAviso` (tipo `pergunta_gasto`) | Comando | Notificações, para quem comprou (RF-G-07) | Público |
 | Conciliação | Lançamento conciliado | Evento | Anotação | Interno |
 | Consumo | ver "Mensagens do Consumo", acima | | | |
 | Rotina | Tarefa concluída | Evento | Placar e Mural (modelos de leitura) | Interno |
 | Rotina | Item da lista alterado | Evento | Quem está com a lista aberta, por WebSocket (RNT-09) | Interno |
 | Rotina | Item comprado | Evento, ECST | Despensa | Público, versionado |
 | Despensa | Adicionar item à lista | Comando | Rotina, com o id de correlação (RF-D-02) | Público |
-| Despensa | Enviar "item acabou" | Comando | Notificações (RF-A-06) | Público |
-| Agenda | Enviar lembrete | Comando | Notificações (RF-A-04) | Público |
+| Despensa | `EnviarAviso` (tipo `item_acabou`) | Comando | Notificações (RF-A-06) | Público |
+| Agenda | `EnviarAviso` (tipo `lembrete`) | Comando | Notificações (RF-A-04) | Público |
 | Agenda | Lembrete confirmado | Evento | O próprio Lembrete, que para de repetir (RF-A-05) | Interno |
 | Agenda | Evento alterado | Evento | ACL do Google Calendar, para a sincronia (RF-A-02) | Interno |
 | Notificações | Envio falhou | Evento | DLQ e administrador (RNF-P-05) | Público, opcional |

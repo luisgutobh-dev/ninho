@@ -1,19 +1,26 @@
 # PRD: Ninho
 
-27/11/2026 · Proposta, versão 0.2
+03/12/2026 · Proposta, versão 0.4
 
 Documento de requisitos do Ninho, o app da família usado como case de system design. O contexto, a arquitetura e a ordem de construção estão no [case](case.md); este PRD fecha o que o produto faz e o que a engenharia se obriga a usar.
 
 **Status:** proposta em revisão (issue #1).
+**Para quem e que decisão apoia:** o mantenedor, para decidir que problema cada módulo resolve, em que ordem os módulos entram e o que a engenharia se obriga a usar.
 
 | Versão | Data | O que mudou |
 | --- | --- | --- |
 | 0.1 | 24/11/2026 | Proposta inicial |
 | 0.2 | 27/11/2026 | Identidade e família, Notificações, dados e privacidade, integrações, plataformas, métricas com definição e linha de base, evidências, risco de valor, orçamento de IA; conta própria do dependente decidida |
+| 0.3 | 28/11 a 03/12/2026 | Registro feito depois: fechamento só pelo administrador e RF-G-12 a 17 (PR #27); RNT-01 com 8 contextos (PR #34); formato do relatório do Mobills (PR #38) |
+| 0.4 | 03/12/2026 | Alinhado ao template de PRD: resumo com visão, evidência classificada, critério de parada, índice de módulos, tipo de cada risco; tecnologia fora dos requisitos não funcionais de produto, dos dados e das integrações (fica no case e nos ADRs) |
 
 ## Resumo
 
-O Ninho é um app para uma família de três pessoas (dois responsáveis e um dependente), no navegador e no celular, com cinco módulos: Memória de gastos, Rotina, Agenda e lembretes, Consumo e Despensa. Cada módulo resolve um problema real da casa.
+- **Visão:** a família lembra o que gastou, divide a rotina da casa, não esquece compromissos e descobre um vazamento no mesmo ciclo, tudo num lugar só.
+- **Problema:** a memória da casa está espalhada (na cabeça, em mensagens, na agenda do celular, numa planilha), e o que se esquece custa tempo e dinheiro.
+- **Para quem:** uma família de três pessoas (dois responsáveis e um dependente), no navegador e no celular.
+- **Módulos:** Memória de gastos, Rotina, Agenda e lembretes, Consumo e Despensa, nessa ordem de construção (ver Roadmap), mais Identidade e Notificações, que servem todos.
+- **Como saberemos:** as 3 pessoas usando toda semana, por 4 semanas seguidas depois de cada lançamento, e as metas de cada módulo em Objetivos e métricas.
 
 O PRD tem dois tipos de requisito não funcional. Os de produto são o que a família precisa (o lembrete chega na hora, a lista funciona sem internet). Os técnicos de estudo são tecnologias e padrões que o volume do Ninho não exige, mas que entram de propósito para praticar system design: fila, cache, banco SQL e NoSQL, outbox, tempo real, extração de serviço, observabilidade com SLOs. Cada um tem uma versão simplificada, e a comparação entre as duas vira ADR.
 
@@ -27,13 +34,19 @@ O PRD tem dois tipos de requisito não funcional. Os de produto são o que a fam
 
 Todos na família usam Android. A família usa dois bancos, com cartões de crédito de cada um, e os apps dos bancos mandam push a cada compra.
 
-**Evidências.** As conversas com a família estão em [discovery/conversas-familia.md](discovery/conversas-familia.md). As primeiras, sobre o Consumo:
+### Evidência
 
-- "Houve um vazamento que não havíamos identificado e só fomos descobrir quando a conta veio."
-- "Hoje eu olho o consumo no relógio periodicamente e anoto em uma planilha que indica se teve uma divergência grande."
-- "Somente eu olho o valor." (o alerta precisa chegar a quem acompanha as contas)
+As conversas com a família estão em [discovery/conversas-familia.md](discovery/conversas-familia.md). A evidência de cada módulo fica no PRD dele; aqui fica a do produto e a dos módulos que ainda não têm PRD.
 
-As evidências da Memória de gastos, da Rotina, da Agenda e da Despensa entram depois das conversas com os outros dois membros da família.
+| Fonte | O que foi dito ou observado | Tipo |
+| --- | --- | --- |
+| Conversa sobre o Consumo | "Houve um vazamento que não havíamos identificado e só fomos descobrir quando a conta veio." | Fato |
+| Conversa sobre o Consumo | "Hoje eu olho o consumo no relógio periodicamente e anoto em uma planilha que indica se teve uma divergência grande." (alternativa atual) | Fato |
+| Conversa sobre o Consumo | "Somente eu olho o valor." (o alerta precisa chegar a quem acompanha as contas) | Fato |
+| Painel Consumo da Casa | 101 leituras anotadas e 4 incidentes no histórico | Fato |
+| Conversa 1 | Memória de gastos: ver a evidência no [PRD do módulo](prd/memoria-de-gastos.md) | |
+
+**Ainda falta saber:** as evidências da Rotina, da Agenda e da Despensa, que entram depois das conversas com os outros dois membros da família.
 
 ## Objetivos e métricas
 
@@ -49,15 +62,17 @@ As evidências da Memória de gastos, da Rotina, da Agenda e da Despensa entram 
 2. Cada conceito de system design dos requisitos técnicos de estudo implementado, medido e registrado em ADR.
 3. Um harness de desenvolvimento com agentes (CLAUDE.md, skills, spec, testes antes do código, revisor no CI) que pegou pelo menos um erro real.
 
-| Métrica | Meta | Como medir | Linha de base |
-| --- | --- | --- | --- |
-| Lançamentos do mês com anotação (Memória de gastos) | 80% ou mais | Lançamentos do relatório do Mobills com anotação conciliada ÷ total de lançamentos do relatório, no fechamento do mês (RF-G-04) | Medir no fechamento de dezembro, antes do Ninho: quantos lançamentos ficaram sem lembrança |
-| Tempo entre a compra e a resposta "o que foi isso?" (fase 2) | Mediana abaixo de 10 minutos | Horário da resposta menos horário do push do banco (eventos `compra_capturada` e `anotacao_respondida`), por pessoa e por semana | Não existe hoje; primeira medição na fase 2 |
-| Pessoas com uso semanal | As 3, por 4 semanas seguidas depois de cada lançamento | Pessoa com pelo menos uma ação principal do módulo na semana (evento `acao_principal` no PostHog, por módulo) | Zero; a comparação é com o jeito atual descrito nas conversas |
-| Leituras semanais de água feitas no prazo | 90% ou mais | Semanas com pelo menos uma leitura de água ÷ semanas do período | Calcular no histórico do painel Consumo da Casa durante a migração (RF-C-04) |
-| Alertas de consumo | Nenhum incidente real perdido; no máximo 1 alarme falso por trimestre | Respostas a "era mesmo um problema?" (sim = incidente, não = alarme falso), por trimestre; incidente perdido = falha descoberta na conta sem alerta antes | Hoje, vazamento descoberto só na conta ou na planilha (4 incidentes no histórico) |
-| Lembretes com confirmação marcados como "feito" | 95% ou mais | Lembretes com confirmação marcados "feito" ÷ lembretes com confirmação disparados, no mês | Contar nas conversas os compromissos esquecidos no último mês |
-| Conceitos de estudo com ADR e medição | Todos os da tabela de requisitos técnicos (exceto os de IA) | RNT com ADR em `docs/adr/` e medição registrada ÷ RNT fora os de IA | Zero |
+| Métrica | Módulo | Meta | Como medir | Linha de base |
+| --- | --- | --- | --- | --- |
+| Lançamentos do mês com anotação | Memória de gastos ([métricas do módulo](prd/memoria-de-gastos.md#métricas)) | 80% ou mais | Como no PRD do módulo: no MVP, anotações conciliadas ÷ lançamentos informados no fechamento (RF-G-16); na fase 3, despesas do relatório do Mobills com anotação ÷ as que precisam de anotação (RF-G-09) | Medir no fechamento de dezembro, antes do Ninho: quantos lançamentos ficaram sem lembrança |
+| Tempo entre a compra e a resposta "o que foi isso?" (fase 2) | Memória de gastos | Mediana abaixo de 10 minutos | Horário da resposta menos horário do push do banco (eventos `compra_capturada` e `anotacao_respondida`), por pessoa e por semana | Não existe hoje; primeira medição na fase 2 |
+| Pessoas com uso semanal | Todos | As 3, por 4 semanas seguidas depois de cada lançamento | Pessoa com pelo menos uma ação principal do módulo na semana (evento `acao_principal` na ferramenta de métricas de produto, por módulo) | Zero; a comparação é com o jeito atual descrito nas conversas |
+| Leituras semanais de água feitas no prazo | Consumo | 90% ou mais | Semanas com pelo menos uma leitura de água ÷ semanas do período | Calcular no histórico do painel Consumo da Casa durante a migração (RF-C-04) |
+| Alertas de consumo | Consumo | Nenhum incidente real perdido; no máximo 1 alarme falso por trimestre | Respostas a "era mesmo um problema?" (sim = incidente, não = alarme falso), por trimestre; incidente perdido = falha descoberta na conta sem alerta antes | Hoje, vazamento descoberto só na conta ou na planilha (4 incidentes no histórico) |
+| Lembretes com confirmação marcados como "feito" | Agenda e lembretes | 95% ou mais | Lembretes com confirmação marcados "feito" ÷ lembretes com confirmação disparados, no mês | Contar nas conversas os compromissos esquecidos no último mês |
+| Conceitos de estudo com ADR e medição | Aprendizado | Todos os da tabela de requisitos técnicos (exceto os de IA) | RNT com ADR em `docs/adr/` e medição registrada ÷ RNT fora os de IA | Zero |
+
+**Critério de parada:** um módulo sem uso por 4 semanas volta para o passo 1 do [processo](processos.md) antes de qualquer fase nova. Cada PRD de módulo tem o seu critério, mais específico.
 
 ## Usuários e papéis
 
@@ -69,9 +84,24 @@ As evidências da Memória de gastos, da Rotina, da Agenda e da Despensa entram 
 
 O login é por família: cada pessoa tem sua conta, e todos os dados são compartilhados dentro da família, exceto o que o papel restringe. O dependente tem conta própria desde o início.
 
+## Módulos
+
+Nenhum prefixo de ID é criado fora desta tabela.
+
+| Módulo | Problema em uma linha | Prefixo de ID | PRD do módulo | Status | Etapa |
+| --- | --- | --- | --- | --- | --- |
+| Identidade e família | Cada pessoa entra com o seu papel, e a família nunca fica sem administrador | `RF-I` | Transversal, detalhado aqui | Proposta | 1 |
+| Memória de gastos | Ninguém lembra o que foi a compra na hora de classificar no Mobills | `RF-G` / `RNF-G` | [prd/memoria-de-gastos.md](prd/memoria-de-gastos.md) | Proposta em revisão | 3 (MVP) |
+| Rotina | Tarefas e listas de compras ficam na cabeça ou em mensagens | `RF-R` | Ainda não existe | Seção curta aqui | 4 |
+| Agenda e lembretes | A agenda da família não é uma só, e lembretes importantes falham | `RF-A` | Ainda não existe | Seção curta aqui | 5 |
+| Consumo | Um vazamento só aparece quando a conta chega | `RF-C` | Ainda não existe | Seção curta aqui | 7 |
+| Despensa | O que acabou não chega à lista de compras | `RF-D` | Ainda não existe | Seção curta aqui | 9 |
+| Notificações | Cada módulo precisa avisar alguém, no canal e na hora certos | `RF-N` | Transversal, detalhado aqui | Proposta | 5 (serviço separado) |
+| Requisitos comuns | Qualidades que valem para todos os módulos | `RNF-P` (produto), `RNT` (técnicos de estudo) | Este documento | Proposta | Todas |
+
 ## Requisitos funcionais
 
-Os identificadores (RF-G-01 etc.) são os usados nas issues e nas specs.
+Os identificadores (RF-G-01 etc.) são os usados nas issues e nas specs. Para o módulo com PRD próprio, aqui fica só o ID e uma linha; o texto completo e os critérios de aceite ficam no PRD do módulo. Identidade e Notificações são transversais e ficam detalhados aqui.
 
 ### Identidade e família (base de todos os módulos)
 
@@ -186,13 +216,13 @@ Detalhe, critérios de aceite e casos de borda no [PRD do módulo](prd/memoria-d
 | RNF-P-02 | Lembrete entregue no horário | 99% em até 1 min depois do horário marcado |
 | RNF-P-03 | Sincronização com o Google Calendar | 95% das mudanças refletidas em até 2 min, nos dois sentidos |
 | RNF-P-04 | Uso sem internet | Listas de compras e anotação de gasto funcionam offline e sincronizam sem perda |
-| RNF-P-05 | Nada se perde | Nenhuma notificação de compra, anotação ou leitura perdida; falha vai para a DLQ e é reprocessável |
+| RNF-P-05 | Nada se perde | Nenhuma notificação de compra, anotação ou leitura perdida; o que falhar fica guardado e é reprocessável |
 | RNF-P-06 | Resposta da API com o serviço acordado | p95 abaixo de 300 ms nas leituras e 500 ms nas escritas |
-| RNF-P-07 | Disponibilidade | Backend sempre ligado, em melhor esforço numa única instância; nenhuma mensagem se perde durante uma queda ou um deploy ([ADR 0002](adr/0002-hospedagem-e-infraestrutura.md)) |
+| RNF-P-07 | Disponibilidade | O sistema responde e entrega lembretes a qualquer hora, sem depender de alguém ter aberto o app antes, em melhor esforço; nenhuma mensagem se perde durante uma queda ou um deploy |
 | RNF-P-08 | Privacidade | Dados financeiros, de saúde (perfil alimentar) e do dependente só dentro da família; o app de captura lê apenas os apps dos bancos; repositório público sem dado real |
-| RNF-P-09 | Segurança | Login com sessão segura, papéis aplicados no backend, segredos fora do código, HTTPS em tudo |
-| RNF-P-10 | Backup | Cópia semanal automática do Postgres e do MongoDB, com restauração testada uma vez por formação |
-| RNF-P-11 | Custo | Planos gratuitos em tudo; a AWS só onde não houver opção gratuita (hoje, só o backend), até US$ 10 por mês com alerta de orçamento ([ADR 0002](adr/0002-hospedagem-e-infraestrutura.md)). IA: orçamento próprio de até R$ 50 por mês, alerta em 80% e corte automático em 100% (RNT-23) |
+| RNF-P-09 | Segurança | Login com sessão segura, papéis aplicados no servidor, segredos fora do código, comunicação sempre criptografada |
+| RNF-P-10 | Backup | Cópia semanal automática de todos os dados, criptografada, com restauração testada uma vez por formação |
+| RNF-P-11 | Custo | Gratuito sempre que houver opção que atenda; no total, até US$ 10 por mês de infraestrutura paga, com alerta de orçamento (como se aplica: [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md)). IA: orçamento próprio de até R$ 50 por mês, alerta em 80% e corte automático em 100% (RNT-23) |
 | RNF-P-12 | Idioma, fuso e moeda | Português do Brasil, America/Sao_Paulo, reais |
 | RNF-P-13 | Usabilidade | Ação principal de cada módulo em até 3 toques; funciona bem em tela de celular |
 
@@ -200,19 +230,21 @@ Detalhe, critérios de aceite e casos de borda no [PRD do módulo](prd/memoria-d
 
 Detalha o RNF-P-08. Nenhum dado desta tabela vai para o repositório.
 
-| Dado | Sensibilidade | Onde fica | Quem vê | Por quanto tempo |
-| --- | --- | --- | --- | --- |
-| Conta e perfil (nome, e-mail, cor) | Pessoal | Postgres | A família | Enquanto a pessoa for membro |
-| Anotações de gasto e conciliação | Financeiro | Postgres | Responsáveis | Enquanto a família usar o Ninho |
-| Texto bruto das notificações de banco | Financeiro, o mais sensível | MongoDB | Só o administrador (RF-G-08) | 90 dias; depois fica só a anotação extraída |
-| Leituras e valores das contas | Doméstico; o valor é financeiro | Postgres e MongoDB (séries) | Só os responsáveis; o dependente não acessa o Consumo | Sem limite (série histórica) |
-| Tarefas, listas, pontos e mural | Baixa | Postgres e MongoDB (mural) | A família | Mural: 12 meses |
-| Agenda | Pessoal (saúde, escola) | Postgres e Google Calendar | A família | Segue o Google Calendar |
-| Perfil alimentar | Saúde | Postgres | A família | Enquanto a pessoa for membro |
-| Dados do dependente | De menor de idade | Os acima | Conforme o papel de Dependente | Apagados por completo a pedido |
-| Logs e traces | Mascarados (RNT-15) | Grafana e Sentry | Só o administrador | 30 dias |
-| Chamadas de IA | Metadados (tokens, custo); o conteúdo pode ter cupom ou voz | Postgres (RNT-23) | Só o administrador | Metadados por 12 meses; o conteúdo não é guardado |
-| Backups | Todos os acima, criptografados | Cloudflare R2 (RNF-P-10) | Só o administrador | Até a cópia expirar |
+Onde cada dado fica é decisão de arquitetura, registrada nos design docs e nos ADRs.
+
+| Dado | Sensibilidade | Quem vê | Por quanto tempo |
+| --- | --- | --- | --- |
+| Conta e perfil (nome, e-mail, cor) | Pessoal | A família | Enquanto a pessoa for membro |
+| Anotações de gasto e conciliação | Financeiro | Responsáveis | Enquanto a família usar o Ninho |
+| Texto bruto das notificações de banco | Financeiro, o mais sensível | Só o administrador (RF-G-08) | 90 dias; depois fica só a anotação extraída |
+| Leituras e valores das contas | Doméstico; o valor é financeiro | Só os responsáveis; o dependente não acessa o Consumo | Sem limite (série histórica) |
+| Tarefas, listas, pontos e mural | Baixa | A família | Mural: 12 meses |
+| Agenda | Pessoal (saúde, escola) | A família; também fica no Google Calendar (RF-A-02) | Segue o Google Calendar |
+| Perfil alimentar | Saúde | A família | Enquanto a pessoa for membro |
+| Dados do dependente | De menor de idade | Conforme o papel de Dependente | Apagados por completo a pedido |
+| Logs e traces | Mascarados (RNT-15) | Só o administrador | 30 dias |
+| Chamadas de IA | Metadados (tokens, custo); o conteúdo pode ter cupom ou voz | Só o administrador | Metadados por 12 meses; o conteúdo não é guardado |
+| Backups | Todos os acima, criptografados (RNF-P-10) | Só o administrador | Até a cópia expirar |
 
 - **RNF-P-14** Exportar: o administrador baixa todos os dados da família em JSON e CSV.
 - **RNF-P-15** Apagar: um membro ou a família inteira, de todos os bancos; nos backups, o dado some quando a cópia expira.
@@ -221,6 +253,8 @@ Detalha o RNF-P-08. Nenhum dado desta tabela vai para o repositório.
 ## Requisitos não funcionais técnicos de estudo
 
 Estes requisitos não vêm do volume do Ninho: uma família de três cabe num Postgres com uma aplicação simples. Eles entram de propósito, porque são o que uma entrevista de system design cobra, e porque o Ninho dá um caso real para medir cada um. A regra é a mesma para todos: implementar atrás de uma porta (arquitetura hexagonal), medir com OpenTelemetry, registrar a decisão em ADR e ter uma versão simplificada que só troca o adaptador.
+
+É a única exceção, consciente, à regra de que requisito não nomeia tecnologia: estes requisitos existem para praticar uma tecnologia ou um padrão escolhido. Cada escolha tem ou terá ADR com alternativas, e os requisitos não funcionais de produto (RNF-P) continuam sem tecnologia.
 
 | ID e requisito | Onde aparece no Ninho | O que exercita | Versão simplificada |
 | --- | --- | --- | --- |
@@ -249,7 +283,7 @@ Estes requisitos não vêm do volume do Ninho: uma família de três cabe num Po
 | RNT-23 Observabilidade de uso de IA e tokens | Toda chamada a modelo das features de IA (cupom, voz, medidor, cardápio) gera um span com modelo, tokens de entrada, saída e cache, latência, custo estimado, feature e pessoa; dashboard de tokens e custo por feature e por semana; orçamento mensal com alerta e corte automático | Convenções de GenAI do OpenTelemetry, FinOps de IA, cache de prompt, custo por unidade de valor (por cupom lido, por cardápio gerado) | Tabela de chamadas no Postgres com tokens e custo, e uma consulta mensal |
 | RNT-24 Telemetria dos agentes de desenvolvimento | Uso e custo do Claude Code, do revisor de PR e do agente de operação exportados por OpenTelemetry para o mesmo Grafana do Ninho: tokens e custo por sessão, por PR e por issue, ao lado do DORA do repositório | Medir o custo de construir com agentes; a dimensão custo do DX AI Measurement Framework com dados reais | Anotar o custo da sessão em cada PR |
 
-**Stack de referência:** React como PWA na Vercel; app Android (Kotlin ou React Native) instalado fora da loja; NestJS no AWS Lightsail (única peça paga); PostgreSQL no Supabase usado só como banco (Data API desligada ou RLS ligado); MongoDB Atlas; Redis no Upstash; Amazon SNS e SQS (LocalStack em desenvolvimento); Notificações em Go; e-mail por provedor gratuito; backups no Cloudflare R2; Socket.IO; Web Push e e-mail; OpenTelemetry com Grafana; Sentry; PostHog; GitHub Actions. Localmente, tudo sobe com Docker Compose.
+**Tecnologias:** a arquitetura de referência está no [case](case.md#arquitetura-da-versão-completa), as decididas estão nos ADRs e as ainda abertas, com alternativas, nos design docs de cada módulo.
 
 **ADRs previstos:** hospedagem e infraestrutura (feito: [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md)); Notificações recebe só o próprio comando (feito: [ADR 0003](adr/0003-notificacoes-recebe-so-comandos.md)); hexagonal; conflito offline (last-write-wins ou CRDT); extração de Notificações; versão completa × simplificada, com as medições lado a lado; método de detecção de falhas no Consumo; front (PWA mais app Android de captura).
 
@@ -262,10 +296,9 @@ Estes requisitos não vêm do volume do Ninho: uma família de três cabe num Po
 | Push dos apps dos bancos | RF-G-06 | Sem contrato: o texto muda sem aviso | Leitor por banco com testes; RF-G-08 |
 | Mobills | RF-G-09 | Sem API; só relatório exportado em XLS. Compras do cartão vêm com a data da fatura | Conciliação manual |
 | Web Push | RF-N-01 | Precisa da permissão do navegador; fora do Chrome do Android, a entrega é menos confiável | E-mail (RF-N-05) |
-| Provedor de e-mail (Resend ou Brevo) | RF-N-01 | Plano gratuito com limite diário | Só push |
+| Provedor de e-mail | RF-N-01 | Plano gratuito com limite diário | Só push |
 | Provedor de IA | RNT-22 | Custo por token e limites de taxa; orçamento do RNF-P-11 | Feature desligada por flag; entrada manual |
-| AWS (Lightsail, SNS, SQS) | Backend e fila | Orçamento de US$ 10 por mês; cota gratuita da SQS e do SNS ([ADR 0002](adr/0002-hospedagem-e-infraestrutura.md)) | Versões simplificadas dos RNT (fila no Postgres) |
-| Planos gratuitos (Vercel, Supabase, MongoDB Atlas, Upstash, Cloudflare R2) | Tudo | Pausam e têm cotas (ver Premissas e riscos) | Docker Compose local; troca de adaptador (RNT-02) |
+| Infraestrutura (planos gratuitos e a parte paga) | Tudo | Pausas, cotas e o orçamento do RNF-P-11, detalhados no [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md) | Versões simplificadas dos RNT; troca de adaptador (RNT-02) |
 
 ## Plataformas suportadas
 
@@ -283,18 +316,18 @@ Estes requisitos não vêm do volume do Ninho: uma família de três cabe num Po
 
 ## Premissas e riscos
 
-| Risco ou premissa | Impacto | Mitigação |
-| --- | --- | --- |
-| A família não adota o Ninho ou não responde "o que foi isso?" (risco de valor, o maior) | O app vira mais uma coisa para manter, e as métricas de uso não saem do zero | Conversas com a família antes de cada módulo (`docs/discovery/`); MVP manual antes da captura automática; anotação e uso semanal medidos desde o primeiro mês; módulo sem uso por 4 semanas volta para o passo 1 do processo |
-| O Android restringe o acesso a notificações para apps instalados fora da loja | A captura automática não funciona sem configuração | Passo a passo de instalação com a liberação manual das configurações restritas; testar nos 3 celulares antes da captura automática |
-| Os bancos mudam o texto do push | Notificações não lidas | Leitor por banco com testes sobre exemplos reais anonimizados; o que falhar vai para a DLQ e aparece para o administrador (RF-G-08) |
-| Supabase gratuito pausa após uma semana sem atividade | Projeto pausado | Tarefa agendada que mantém o banco ativo; app Android guarda e reenvia |
-| Limites de planos gratuitos de terceiros mudam ou são atingidos (cota da SQS, Upstash, e-mail) | Fila, cache ou e-mail param | Limites conferidos antes do deploy e monitorados; troca de adaptador pela porta (RNT-02); AWS só se não houver outra opção gratuita |
-| Conta da AWS passa do orçamento | Custo inesperado | Alerta no AWS Budgets em 50%, 80% e 100% de US$ 10 |
-| Sem backup no plano gratuito do Supabase | Perda de dados | Dump semanal criptografado pelo GitHub Actions para o Cloudflare R2 (RNF-P-10) |
-| Limites do app OAuth do Google em modo de teste | Sincronização para depois de alguns dias | Verificar, ao construir a Agenda, o estado de publicação e a validade do token; ADR com a escolha |
-| Excesso de engenharia para 3 a 4 horas por semana | O módulo não fica pronto e a família não usa | A versão simplificada de cada requisito técnico é o plano B; o MVP funcional vem antes da peça extra |
-| Dados reais num repositório público | Vazamento | Seeds e fixtures fictícios; segredos no ambiente; revisão no modelo de ameaças |
+| Risco ou premissa | Tipo | Impacto | Mitigação |
+| --- | --- | --- | --- |
+| A família não adota o Ninho ou não responde "o que foi isso?" (risco de valor, o maior) | Valor | O app vira mais uma coisa para manter, e as métricas de uso não saem do zero | Conversas com a família antes de cada módulo (`docs/discovery/`); MVP manual antes da captura automática; anotação e uso semanal medidos desde o primeiro mês; módulo sem uso por 4 semanas volta para o passo 1 do processo |
+| O Android restringe o acesso a notificações para apps instalados fora da loja | Viabilidade técnica | A captura automática não funciona sem configuração | Passo a passo de instalação com a liberação manual das configurações restritas; testar nos 3 celulares antes da captura automática |
+| Os bancos mudam o texto do push | Viabilidade técnica | Notificações não lidas | Leitor por banco com testes sobre exemplos reais anonimizados; o que falhar vai para a DLQ e aparece para o administrador (RF-G-08) |
+| Supabase gratuito pausa após uma semana sem atividade | Viabilidade técnica | Projeto pausado | Tarefa agendada que mantém o banco ativo; app Android guarda e reenvia |
+| Limites de planos gratuitos de terceiros mudam ou são atingidos (cota da SQS, Upstash, e-mail) | Viabilidade de negócio (custo) | Fila, cache ou e-mail param | Limites conferidos antes do deploy e monitorados; troca de adaptador pela porta (RNT-02); AWS só se não houver outra opção gratuita |
+| Conta da AWS passa do orçamento | Viabilidade de negócio (custo) | Custo inesperado | Alerta no AWS Budgets em 50%, 80% e 100% de US$ 10 |
+| Sem backup no plano gratuito do Supabase | Viabilidade técnica | Perda de dados | Dump semanal criptografado pelo GitHub Actions para o Cloudflare R2 (RNF-P-10) |
+| Limites do app OAuth do Google em modo de teste | Viabilidade técnica | Sincronização para depois de alguns dias | Verificar, ao construir a Agenda, o estado de publicação e a validade do token; ADR com a escolha |
+| Excesso de engenharia para 3 a 4 horas por semana | Viabilidade do projeto | O módulo não fica pronto e a família não usa | A versão simplificada de cada requisito técnico é o plano B; o MVP funcional vem antes da peça extra |
+| Dados reais num repositório público | Viabilidade de negócio (privacidade) | Vazamento | Seeds e fixtures fictícios; segredos no ambiente; revisão no modelo de ameaças |
 
 ## Roadmap
 
@@ -322,3 +355,4 @@ Estes requisitos não vêm do volume do Ninho: uma família de três cabe num Po
 6. ~~Onde guardar os backups semanais?~~ Decidido: Cloudflare R2 gratuito, com dump criptografado ([ADR 0002](adr/0002-hospedagem-e-infraestrutura.md)).
 7. Login: conta Google ou e-mail com link mágico? Decidir em ADR antes do login.
 8. Versão do Android dos três celulares, para fechar a versão mínima do app de captura.
+9. Critérios de aceite dos requisitos transversais (RF-I e RF-N): escrever antes da etapa em que cada um entra (Identidade na etapa 1, Notificações como serviço na etapa 5).
