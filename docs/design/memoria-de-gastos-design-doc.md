@@ -397,7 +397,7 @@ Conclusão: a escala real pressiona fotos e fila antes de CPU ou banco. O teste 
 ## 13. Testes
 
 - **Domínio:** a maior parte. Anotação (estados, valor, mês fechado), Dinheiro, Mês de referência no fuso, regra de anotação parecida, leitores por banco (tabela de exemplos anonimizados, incluindo os do protótipo: texto sem valor, valor com letra O no lugar de zero).
-- **Integração com containers reais:** Postgres (bloqueio no fechamento, idempotência do PUT), MongoDB (TTL), LocalStack (outbox → SNS → SQS → DLQ).
+- **Integração com containers reais:** Postgres (bloqueio no fechamento, idempotência do PUT), MongoDB (TTL), emulador de SNS e SQS do [ADR 0005](../adr/0005-ambiente-local-espelha-a-nuvem.md) (outbox → SNS → SQS → DLQ).
 - **Contrato:** OpenAPI entre PWA e API; esquema dos eventos compartilhado com o serviço de Notificações.
 - **E2E (poucos):** anotar offline e sincronizar; fechar o mês; captura de ponta a ponta com um aparelho simulado.
 - **Falha (RNT-18):** derrubar o SQS e o MongoDB e conferir que nenhuma captura se perde.

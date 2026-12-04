@@ -86,13 +86,13 @@ O case é o **Ninho**, um app para a família usar no dia a dia, no navegador e 
 | Banco transacional | PostgreSQL no Supabase, usado como banco e, para as fotos dos cupons, como armazenamento (Supabase Storage) | Transações e constraints |
 | Banco de documentos | MongoDB (Atlas, plano gratuito) | Notificações brutas, mural, auditoria, séries temporais |
 | Cache e placar | Redis (Upstash, plano gratuito) | Cache-aside, TTL, sorted sets, rate limit |
-| Mensageria | Amazon SNS e SQS (cota gratuita), com LocalStack localmente | At-least-once, DLQ, retry com backoff, consumidor idempotente, mensagens com atraso |
+| Mensageria | Amazon SNS e SQS (cota gratuita), com um emulador localmente ([ADR 0005](adr/0005-ambiente-local-espelha-a-nuvem.md)) | At-least-once, DLQ, retry com backoff, consumidor idempotente, mensagens com atraso |
 | Tempo real | WebSocket (Socket.IO) | Fan-out e reconexão |
 | Notificações | Web Push e e-mail (provedor gratuito), num serviço em Go separado do monólito | Outbox, entrega idempotente, preferências por canal |
 | Integrações | Google Calendar API com webhooks | Sincronização nos dois sentidos, retry, circuit breaker |
 | Deploy e CI | Vercel (front), AWS Lightsail (backend e Notificações), Supabase; GitHub Actions | Ambientes e pipeline |
 
-Localmente, tudo sobe com Docker Compose. A decisão de hospedagem está no [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md).
+Localmente, tudo sobe com a CLI do Supabase e o Docker Compose, com as mesmas peças da nuvem ([ADR 0005](adr/0005-ambiente-local-espelha-a-nuvem.md)). A decisão de hospedagem está no [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md).
 
 ## Ordem de construção
 
