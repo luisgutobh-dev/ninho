@@ -32,7 +32,7 @@ Transformar o push de compra dos bancos, que muda sem aviso, numa compra captura
 | Para quem | Mensagem | Tipo |
 | --- | --- | --- |
 | Conciliação de gastos | `CompraCapturada` (valor, estabelecimento, meio de pagamento, dono do celular, data e hora, chave) | Evento; a Conciliação é conformista: o formato já nasceu feito para ela |
-| Administrador | `NotificacaoNaoLida`, com o texto original e o motivo (RF-G-08) | Evento |
+| Responsáveis | `NotificacaoNaoLida`, com o texto original e o motivo (RF-G-08) | Evento |
 
 ## Linguagem ubíqua
 

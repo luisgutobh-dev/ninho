@@ -1,6 +1,6 @@
 # PRD: Ninho
 
-04/12/2026 · Proposta, versão 0.5
+04/12/2026 · Proposta, versão 0.6
 
 Documento de requisitos do Ninho, o app da família usado como case de system design. O contexto, a arquitetura e a ordem de construção estão no [case](case.md); o jeito de trabalhar (passos, skills, portões, revisão e ciclo de card) está em [processos.md](processos.md). Este PRD fecha só o que o produto faz e o que a engenharia se obriga a usar.
 
@@ -11,9 +11,10 @@ Documento de requisitos do Ninho, o app da família usado como case de system de
 | --- | --- | --- |
 | 0.1 | 24/11/2026 | Proposta inicial |
 | 0.2 | 27/11/2026 | Identidade e família, Notificações, dados e privacidade, integrações, plataformas, métricas com definição e linha de base, evidências, risco de valor, orçamento de IA; conta própria do dependente decidida |
-| 0.3 | 28/11 a 03/12/2026 | Registro feito depois: fechamento só pelo administrador e RF-G-12 a 17 (PR #27); RNT-01 com 8 contextos (PR #34); formato do relatório do Mobills (PR #38) |
+| 0.3 | 28/11 a 03/12/2026 | Registro feito depois: fechamento só pelo administrador e RF-G-12 a 17 (PR #27); RNT-01 com 8 contextos (PR #34); formato do relatório do software de gestão financeira (PR #38) |
 | 0.4 | 03/12/2026 | Alinhado ao template de PRD: resumo com visão, evidência classificada, critério de parada, índice de módulos, tipo de cada risco; tecnologia fora dos requisitos não funcionais de produto, dos dados e das integrações (fica no case e nos ADRs) |
 | 0.5 | 04/12/2026 | Processo fora do PRD: roadmap só com o que entra para a família e a condição para entrar; entregas de processo (CLAUDE.md, skills, spec, revisor, documentação) apontam para [processos.md](processos.md) e para o case; numeração das etapas decidida (pergunta 10) e case alinhado |
+| 0.6 | 04/12/2026 | Notificações não lidas e texto bruto do push vistos pelos dois responsáveis; só o dependente não vê (RF-G-08) |
 
 ## Resumo
 
@@ -27,7 +28,7 @@ O PRD tem dois tipos de requisito não funcional. Os de produto são o que a fam
 
 ## Problema e contexto
 
-- **Gastos sem memória:** o software financeiro já traz os lançamentos da conta e dos cartões por Open Finance, mas na hora de classificar no Mobills, no fim do mês, ninguém lembra o que foi cada compra, e o extrato não ajuda.
+- **Gastos sem memória:** o software de gestão financeira já traz os lançamentos da conta e dos cartões por Open Finance, mas na hora de classificar, no fim do mês, ninguém lembra o que foi cada compra, e o extrato não ajuda.
 - **Rotina espalhada:** tarefas da casa e listas de compras ficam na cabeça ou em mensagens, sem saber quem fez o quê.
 - **Compromissos e lembretes:** a agenda da família não é uma só, e lembretes importantes falham.
 - **Consumo sem alerta:** as leituras de água e energia já são anotadas (101 leituras no painel Consumo da Casa), mas um vazamento só aparece quando a conta chega.
@@ -53,7 +54,7 @@ As conversas com a família estão em [discovery/conversas-familia.md](discovery
 
 **Objetivos de produto**
 
-1. A classificação do mês no Mobills sem "não lembro o que foi isso".
+1. A classificação do mês no software de gestão financeira sem "não lembro o que foi isso".
 2. Tarefas, listas, agenda e lembretes da família num lugar só, usados toda semana.
 3. Falha de água ou energia detectada no ciclo em que acontece, não na conta seguinte.
 
@@ -65,7 +66,7 @@ As conversas com a família estão em [discovery/conversas-familia.md](discovery
 
 | Métrica | Módulo | Meta | Como medir | Linha de base |
 | --- | --- | --- | --- | --- |
-| Lançamentos do mês com anotação | Memória de gastos ([métricas do módulo](prd/memoria-de-gastos.md#métricas)) | 80% ou mais | Como no PRD do módulo: no MVP, anotações conciliadas ÷ lançamentos informados no fechamento (RF-G-16); na fase 3, despesas do relatório do Mobills com anotação ÷ as que precisam de anotação (RF-G-09) | Medir no fechamento de dezembro, antes do Ninho: quantos lançamentos ficaram sem lembrança |
+| Lançamentos do mês com anotação | Memória de gastos ([métricas do módulo](prd/memoria-de-gastos.md#métricas)) | 80% ou mais | Como no PRD do módulo: no MVP, anotações conciliadas ÷ lançamentos informados no fechamento (RF-G-16); na fase 3, despesas do relatório do software de gestão financeira com anotação ÷ as que precisam de anotação (RF-G-09) | Medir no fechamento de dezembro, antes do Ninho: quantos lançamentos ficaram sem lembrança |
 | Tempo entre a compra e a resposta "o que foi isso?" (fase 2) | Memória de gastos | Mediana abaixo de 10 minutos | Horário da resposta menos horário do push do banco (eventos `compra_capturada` e `anotacao_respondida`), por pessoa e por semana | Não existe hoje; primeira medição na fase 2 |
 | Pessoas com uso semanal | Todos | As 3, por 4 semanas seguidas depois de cada lançamento | Pessoa com pelo menos uma ação principal do módulo na semana (evento `acao_principal` na ferramenta de métricas de produto, por módulo) | Zero; a comparação é com o jeito atual descrito nas conversas |
 | Leituras semanais de água feitas no prazo | Consumo | 90% ou mais | Semanas com pelo menos uma leitura de água ÷ semanas do período | Calcular no histórico do painel Consumo da Casa durante a migração (RF-C-04) |
@@ -92,7 +93,7 @@ Nenhum prefixo de ID é criado fora desta tabela.
 | Módulo | Problema em uma linha | Prefixo de ID | PRD do módulo | Status | Etapa |
 | --- | --- | --- | --- | --- | --- |
 | Identidade e família | Cada pessoa entra com o seu papel, e a família nunca fica sem administrador | `RF-I` | Transversal, detalhado aqui | Proposta | 1 |
-| Memória de gastos | Ninguém lembra o que foi a compra na hora de classificar no Mobills | `RF-G` / `RNF-G` | [prd/memoria-de-gastos.md](prd/memoria-de-gastos.md) | Proposta em revisão | 3 (MVP) |
+| Memória de gastos | Ninguém lembra o que foi a compra na hora de classificar no software de gestão financeira | `RF-G` / `RNF-G` | [prd/memoria-de-gastos.md](prd/memoria-de-gastos.md) | Proposta em revisão | 3 (MVP) |
 | Rotina | Tarefas e listas de compras ficam na cabeça ou em mensagens | `RF-R` | Ainda não existe | Seção curta aqui | 4 |
 | Agenda e lembretes | A agenda da família não é uma só, e lembretes importantes falham | `RF-A` | Ainda não existe | Seção curta aqui | 5 |
 | Consumo | Um vazamento só aparece quando a conta chega | `RF-C` | Ainda não existe | Seção curta aqui | 7 |
@@ -125,24 +126,24 @@ Detalhe, critérios de aceite e casos de borda no [PRD do módulo](prd/memoria-d
 - **RF-G-02** Lista do mês para conciliar, com filtros por pessoa, meio de pagamento e período, e busca por valor.
 - **RF-G-03** Marcar a anotação como conciliada; uma anotação conciliada não volta a pendente sem ação explícita.
 - **RF-G-04** Fechamento do mês, só pelo administrador: mostra as anotações pendentes; o mês só fecha quando todas estão conciliadas, e a que não casa com nenhum lançamento é excluída antes.
-- **RF-G-12** Meios de pagamento da família, cadastrados pelo administrador com apelido, tipo e a conta correspondente no Mobills, sem número de cartão ou conta.
+- **RF-G-12** Meios de pagamento da família, cadastrados pelo administrador com apelido, tipo e a conta correspondente no software de gestão financeira, sem número de cartão ou conta.
 - **RF-G-13** Editar e excluir anotação, com exclusão desfeita em até 30 dias.
 - **RF-G-14** Reabrir o mês, só pelo administrador, com histórico do fechamento anterior.
 - **RF-G-15** Aviso de anotação parecida (mesmo valor, mesmo meio de pagamento, até 2 horas de diferença) antes de salvar.
 - **RF-G-16** Registro do fechamento: quantos lançamentos ficaram sem lembrança e quanto tempo levou a conciliação.
-- A classificação continua no Mobills, feita pelo administrador no fim do mês.
+- A classificação continua no software de gestão financeira, feita pelo administrador no fim do mês.
 
 **Fase 2: captura automática**
 
 - **RF-G-05** O app Android lê só as notificações de compra dos apps dos bancos e as envia ao Ninho; sem internet, guarda e reenvia depois.
 - **RF-G-06** O Ninho extrai valor, estabelecimento e cartão de cada notificação e cria uma anotação pendente, sem duplicar se a mesma notificação chegar duas vezes.
 - **RF-G-07** Quem comprou recebe "o que foi isso?" e responde na hora, pela notificação ou no app.
-- **RF-G-08** Notificação que não deu para ler fica visível para o administrador, com o texto original.
+- **RF-G-08** Notificação que não deu para ler fica visível para os responsáveis, com o texto original.
 - **RF-G-17** A compra capturada se junta à anotação manual da mesma compra, sem perguntar "o que foi isso?" de novo.
 
 **Fase 3 e fase de IA**
 
-- **RF-G-09** Importação do relatório do Mobills com casamento automático entre anotação e lançamento.
+- **RF-G-09** Importação do relatório do software de gestão financeira com casamento automático entre anotação e lançamento.
 - **RF-G-10** Memória por estabelecimento ("da última vez, isso foi farmácia").
 - **RF-G-11** Anotação por foto do cupom e por voz, com IA.
 
@@ -237,7 +238,7 @@ Onde cada dado fica é decisão de arquitetura, registrada nos design docs e nos
 | --- | --- | --- | --- |
 | Conta e perfil (nome, e-mail, cor) | Pessoal | A família | Enquanto a pessoa for membro |
 | Anotações de gasto e conciliação | Financeiro | Responsáveis | Enquanto a família usar o Ninho |
-| Texto bruto das notificações de banco | Financeiro, o mais sensível | Só o administrador (RF-G-08) | 90 dias; depois fica só a anotação extraída |
+| Texto bruto das notificações de banco | Financeiro, o mais sensível | Responsáveis; o dependente não vê (RF-G-08) | 90 dias; depois fica só a anotação extraída |
 | Leituras e valores das contas | Doméstico; o valor é financeiro | Só os responsáveis; o dependente não acessa o Consumo | Sem limite (série histórica) |
 | Tarefas, listas, pontos e mural | Baixa | A família | Mural: 12 meses |
 | Agenda | Pessoal (saúde, escola) | A família; também fica no Google Calendar (RF-A-02) | Segue o Google Calendar |
@@ -259,7 +260,7 @@ Estes requisitos não vêm do volume do Ninho: uma família de três cabe num Po
 
 | ID e requisito | Onde aparece no Ninho | O que exercita | Versão simplificada |
 | --- | --- | --- | --- |
-| RNT-01 Monólito modular com 8 bounded contexts | Conciliação de gastos, Captura, Consumo, Rotina, Despensa, Agenda e lembretes, Notificações e Identidade como módulos NestJS isolados, falando por eventos. A Captura (app Android de coleta e módulo no backend) é upstream da Conciliação (conformista) e traduz os bancos; os bancos, o Mobills e o Google Calendar são contextos externos. Mapa em [dominio/mapa-de-contextos.md](dominio/mapa-de-contextos.md) | DDD estratégico, fronteiras, mapa de contextos | A mesma, é a base das duas versões |
+| RNT-01 Monólito modular com 8 bounded contexts | Conciliação de gastos, Captura, Consumo, Rotina, Despensa, Agenda e lembretes, Notificações e Identidade como módulos NestJS isolados, falando por eventos. A Captura (app Android de coleta e módulo no backend) é upstream da Conciliação (conformista) e traduz os bancos; os bancos, o software de gestão financeira e o Google Calendar são contextos externos. Mapa em [dominio/mapa-de-contextos.md](dominio/mapa-de-contextos.md) | DDD estratégico, fronteiras, mapa de contextos | A mesma, é a base das duas versões |
 | RNT-02 Arquitetura hexagonal | Domínio sem framework; portas para banco, fila, cache, notificações e leitores de banco (um adaptador por banco) | Inversão de dependência, testabilidade, troca de infraestrutura | É o mecanismo da simplificação |
 | RNT-03 PostgreSQL como banco transacional | Família, membros, anotações, tarefas, eventos, itens | Modelagem relacional, transações, constraints, índices, migrações | A mesma |
 | RNT-04 MongoDB como banco de documentos | Notificações brutas do banco, mural, auditoria, séries de consumo | Quando usar documento em vez de tabela, esquema flexível, coleções de série temporal | Tabelas com JSONB no Postgres |
@@ -295,7 +296,7 @@ Estes requisitos não vêm do volume do Ninho: uma família de três cabe num Po
 | Google Calendar | RF-A-02 | App OAuth em modo de teste: tokens de atualização expiram em 7 dias; cotas por minuto; os canais de webhook expiram e precisam ser renovados | Reautorização avisada no app; sincronização periódica sem webhook |
 | Acesso a notificações do Android | RF-G-05 | Permissão dada à mão; Android 13 ou mais novo restringe essa permissão para apps de fora da loja; economia de bateria pode parar o serviço | Anotação manual (MVP) |
 | Push dos apps dos bancos | RF-G-06 | Sem contrato: o texto muda sem aviso | Leitor por banco com testes; RF-G-08 |
-| Mobills | RF-G-09 | Sem API; só relatório exportado em XLS. Compras do cartão vêm com a data da fatura | Conciliação manual |
+| Software de gestão financeira | RF-G-09 | Sem API; só relatório exportado em XLS. Compras do cartão vêm com a data da fatura | Conciliação manual |
 | Web Push | RF-N-01 | Precisa da permissão do navegador; fora do Chrome do Android, a entrega é menos confiável | E-mail (RF-N-05) |
 | Provedor de e-mail | RF-N-01 | Plano gratuito com limite diário | Só push |
 | Provedor de IA | RNT-22 | Custo por token e limites de taxa; orçamento do RNF-P-11 | Feature desligada por flag; entrada manual |
@@ -312,7 +313,7 @@ Estes requisitos não vêm do volume do Ninho: uma família de três cabe num Po
 
 - Publicação em loja de apps e uso por outras famílias.
 - Escala real (a de 10 mil famílias é só estimativa e teste sintético).
-- Classificação de gastos e controle financeiro completo, que ficam no Mobills e no dashboard da skill /dashboard-financeiro; o Finanças completo é projeto futuro.
+- Classificação de gastos e controle financeiro completo, que ficam no software de gestão financeira e no dashboard da skill /dashboard-financeiro; o Finanças completo é projeto futuro.
 - Captura de outros bancos ou de iPhone.
 
 ## Premissas e riscos
@@ -321,7 +322,7 @@ Estes requisitos não vêm do volume do Ninho: uma família de três cabe num Po
 | --- | --- | --- | --- |
 | A família não adota o Ninho ou não responde "o que foi isso?" (risco de valor, o maior) | Valor | O app vira mais uma coisa para manter, e as métricas de uso não saem do zero | Descoberta com a família antes de cada módulo (passo 1 do [processo](processos.md)); MVP manual antes da captura automática; anotação e uso semanal medidos desde o primeiro mês; critério de parada (Objetivos e métricas) |
 | O Android restringe o acesso a notificações para apps instalados fora da loja | Viabilidade técnica | A captura automática não funciona sem configuração | Passo a passo de instalação com a liberação manual das configurações restritas; testar nos 3 celulares antes da captura automática |
-| Os bancos mudam o texto do push | Viabilidade técnica | Notificações não lidas | Leitor por banco com testes sobre exemplos reais anonimizados; o que falhar vai para a DLQ e aparece para o administrador (RF-G-08) |
+| Os bancos mudam o texto do push | Viabilidade técnica | Notificações não lidas | Leitor por banco com testes sobre exemplos reais anonimizados; o que falhar vai para a DLQ e aparece para os responsáveis (RF-G-08) |
 | Supabase gratuito pausa após uma semana sem atividade | Viabilidade técnica | Projeto pausado | Tarefa agendada que mantém o banco ativo; app Android guarda e reenvia |
 | Limites de planos gratuitos de terceiros mudam ou são atingidos (cota da SQS, Upstash, e-mail) | Viabilidade de negócio (custo) | Fila, cache ou e-mail param | Limites conferidos antes do deploy e monitorados; troca de adaptador pela porta (RNT-02); AWS só se não houver outra opção gratuita |
 | Conta da AWS passa do orçamento | Viabilidade de negócio (custo) | Custo inesperado | Alerta no AWS Budgets em 50%, 80% e 100% de US$ 10 |
@@ -355,7 +356,7 @@ Regra para todas as etapas: um módulo sem uso por 4 semanas volta para a descob
 2. ~~Fila: RabbitMQ ou BullMQ?~~ Decidido: Amazon SNS + SQS, na cota gratuita ([ADR 0002](adr/0002-hospedagem-e-infraestrutura.md)).
 3. Conflito offline nas listas: last-write-wins por campo ou CRDT?
 4. Provedor de e-mail com plano gratuito para os lembretes: Resend ou Brevo. Escolha final ao construir a Agenda.
-5. ~~Formato do relatório do Mobills para a importação da fase 3.~~ Respondido em 03/12: relatório "Receitas e Despesas" em XLS (detalhes no RF-G-09 do PRD do módulo). O XLS não traz a data original da compra no cartão, só a da fatura.
+5. ~~Formato do relatório do software de gestão financeira para a importação da fase 3.~~ Respondido em 03/12: relatório "Receitas e Despesas" em XLS (detalhes no RF-G-09 do PRD do módulo). O XLS não traz a data original da compra no cartão, só a da fatura.
 6. ~~Onde guardar os backups semanais?~~ Decidido: Cloudflare R2 gratuito, com dump criptografado ([ADR 0002](adr/0002-hospedagem-e-infraestrutura.md)).
 7. Login: conta Google ou e-mail com link mágico? Decidir em ADR antes do login.
 8. Versão do Android dos três celulares, para fechar a versão mínima do app de captura.

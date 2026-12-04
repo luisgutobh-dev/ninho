@@ -6,20 +6,20 @@ Fontes: [PRD do módulo](../prd/memoria-de-gastos.md), [design doc](../design/me
 
 ## Propósito
 
-A família ganha um conhecimento correto de onde o dinheiro foi gasto: cada gasto do banco, ao chegar no Mobills, já tem uma anotação que diz o que foi.
+A família ganha um conhecimento correto de onde o dinheiro foi gasto: cada gasto do banco, ao chegar no software de gestão financeira, já tem uma anotação que diz o que foi.
 
 ## Classificação estratégica
 
 | Eixo | Valor | Por quê |
 | --- | --- | --- |
-| Importância | Core | É o que diferencia o Ninho do Mobills e da agenda, que hoje é a concorrente |
+| Importância | Core | É o que diferencia o Ninho do software de gestão financeira e da agenda, que hoje é a concorrente |
 | Modelo de negócio | Redução de custo | O custo é o tempo da família: conciliar o mês leva cerca de 1 hora, e a meta é 30 minutos, sem gastos esquecidos (objetivo do PRD) |
 | Evolução | Sob medida | Não existe pronto no mercado do jeito da família |
 
 ## Papel do domínio
 
 - **Execução:** conduz o processo de anotar, conciliar e fechar o mês.
-- **Auditoria:** confere um registro (a anotação) contra outro (o lançamento do Mobills) e aponta o que não bate (as pendentes do fechamento).
+- **Auditoria:** confere um registro (a anotação) contra outro (o lançamento do software de gestão financeira) e aponta o que não bate (as pendentes do fechamento).
 
 ## Comunicação de entrada
 
@@ -29,7 +29,7 @@ A família ganha um conhecimento correto de onde o dinheiro foi gasto: cada gast
 | Administrador (PWA) | `FecharMes`, `ReabrirMes` | Comando | MVP |
 | Quem comprou (PWA ou aviso) | `ResponderPergunta` | Comando | 2 |
 | Captura (Conciliação conformista, ver [mapa de contextos](mapa-de-contextos.md)) | `CompraCapturada` | Evento, tópico `ninho-conciliacao` | 2 |
-| Mobills (ACL) | `ImportarLancamentos` → `LancamentoRecebido` | Comando do administrador | 3 |
+| Software de gestão financeira (ACL) | `ImportarLancamentos` → `LancamentoRecebido` | Comando do administrador | 3 |
 | Identidade (OHS) | Quem é o usuário e o papel dele | Consulta | MVP |
 
 ## Comunicação de saída
@@ -60,7 +60,7 @@ Anotação, pendente, conciliada, conciliar, desconciliar, lançamento, meio de 
 ## Premissas
 
 - A família anota na hora, ou responde "O que foi isso?" em poucos minutos.
-- O Mobills continua sendo onde se classifica e analisa.
+- O software de gestão financeira continua sendo onde se classifica e analisa.
 - Cerca de 5 gastos esquecidos por mês é dor suficiente (risco de valor no PRD).
 
 ## Métricas de verificação

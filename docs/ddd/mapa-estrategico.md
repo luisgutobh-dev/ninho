@@ -6,7 +6,7 @@ Fontes: [PRD geral](../prd.md), [PRD da Memória de gastos](../prd/memoria-de-ga
 
 ## Resumo
 
-O domínio do Ninho é a gestão do dia a dia da família. Ele se divide em 9 subdomínios (2 core), desenhados como 8 bounded contexts que se integram com 3 sistemas externos (os bancos, o Mobills e o Google Calendar).
+O domínio do Ninho é a gestão do dia a dia da família. Ele se divide em 9 subdomínios (2 core), desenhados como 8 bounded contexts que se integram com 3 sistemas externos (os bancos, o software de gestão financeira e o Google Calendar).
 
 Os dois cores são a conciliação de gastos e a detecção de falhas de consumo. É neles que vale o melhor esforço de modelagem e de teste. Todo o resto é supporting ou generic.
 
@@ -25,7 +25,7 @@ O tipo vem só de dois critérios: a complexidade da regra de negócio (não a t
 | Despensa | supporting, pode evoluir | No MVP é "tem" ou "acabou". Vira core se o cardápio da semana que respeita o perfil alimentar ganhar regra própria. |
 | Notificações (push, e-mail) | generic | Problema que todo app tem, com soluções prontas (Firebase, OneSignal, SendGrid). |
 | Identidade, família e papéis | generic | Login, membros e papéis são iguais em qualquer app. |
-| Calendário e classificação financeira | generic, comprados | Resolvidos pelo Google Calendar e pelo Mobills. Não são código do Ninho. |
+| Calendário e classificação financeira | generic, comprados | Resolvidos pelo Google Calendar e pelo software de gestão financeira. Não são código do Ninho. |
 
 ## Bounded contexts
 
@@ -60,7 +60,7 @@ Só os dois contextos core ganham Domain Model; o resto fica com padrões mais s
 
 | Contexto | Padrão | Por quê |
 | --- | --- | --- |
-| Conciliação de gastos | Domain Model | Regra complexa no core. Sem Event Sourcing: o Ninho não é o livro-razão do dinheiro, quem é são o banco e o Mobills. |
+| Conciliação de gastos | Domain Model | Regra complexa no core. Sem Event Sourcing: o Ninho não é o livro-razão do dinheiro, quem é são o banco e o software de gestão financeira. |
 | Consumo | Domain Model | Regra de detecção complexa no core. O escore z é função pura sobre a série e pode morar fora das entidades. |
 | Rotina | Active Record | Regra simples, supporting. |
 | Despensa | Active Record | Regra simples, supporting. Nunca é agregado de algo da Rotina: agregado não cruza bounded context. |
@@ -77,7 +77,7 @@ O teste é a igualdade: importa *qual* é (entidade, igual por id) ou só os val
 | Conceito | Tipo | Identidade ou motivo |
 | --- | --- | --- |
 | Anotação | Entidade | Muda de estado e continua sendo a mesma. |
-| Lançamento (Mobills) | Entidade | Dois cafés iguais no mesmo dia são duas linhas diferentes. O Mobills não traz id, então o Ninho gera o id na importação. O hash da linha (data, valor, descrição, meio e ordem entre linhas iguais do dia) não é a identidade: só impede duplicar ao reimportar, e muda se a linha for editada no Mobills. |
+| Lançamento (software de gestão financeira) | Entidade | Dois cafés iguais no mesmo dia são duas linhas diferentes. O software de gestão financeira não traz id, então o Ninho gera o id na importação. O hash da linha (data, valor, descrição, meio e ordem entre linhas iguais do dia) não é a identidade: só impede duplicar ao reimportar, e muda se a linha for editada no software de gestão financeira. |
 | Compra capturada | Entidade (e um fato, ver eventos) | Chave da notificação no Android (RNT-08): a mesma notificação duas vezes não duplica. |
 | Memória do estabelecimento (RF-G-10) | Entidade | Acumula histórico; o nome normalizado é a identidade. Decisão de 03/12: o nome não muda; se o estabelecimento aparecer com outro nome, nasce outra memória. |
 | Estabelecimento na compra | Objeto de valor | No MVP é só o texto do push. |
@@ -162,7 +162,7 @@ As mensagens públicas são contrato e se versionam; as internas mudam livrement
 | Origem | Mensagem | Tipo | Quem recebe | Alcance |
 | --- | --- | --- | --- | --- |
 | Captura | Compra capturada | Evento | Conciliação, que cria a anotação pendente (RF-G-06) | Público, entre Captura e Conciliação (Conciliação conformista) |
-| Captura | Notificação não lida | Evento | Tela de pendências do administrador, com o texto original (RF-G-08) | Interno ao contexto |
+| Captura | Notificação não lida | Evento | Tela de pendências dos responsáveis, com o texto original (RF-G-08) | Interno ao contexto |
 | Conciliação | `EnviarAviso` (tipo `pergunta_gasto`) | Comando | Notificações, para quem comprou (RF-G-07) | Público |
 | Conciliação | Lançamento conciliado | Evento | Anotação | Interno |
 | Consumo | ver "Mensagens do Consumo", acima | | | |

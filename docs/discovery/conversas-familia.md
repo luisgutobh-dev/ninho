@@ -12,7 +12,7 @@ Uma por módulo, tiradas do problema de cada módulo no [PRD](../prd.md). As per
 
 | # | Hipótese de problema | O que confirma | O que derruba |
 | --- | --- | --- | --- |
-| H1 | Na hora de classificar o mês no Mobills, ninguém lembra o que foram algumas compras | Lançamentos esquecidos no último fechamento, e tempo gasto para descobrir | Nenhum lançamento esquecido no último mês, ou descobrir é rápido |
+| H1 | Na hora de classificar o mês no software de gestão financeira, ninguém lembra o que foram algumas compras | Lançamentos esquecidos no último fechamento, e tempo gasto para descobrir | Nenhum lançamento esquecido no último mês, ou descobrir é rápido |
 | H2 | Tarefas da casa e listas de compras se perdem entre as pessoas | Um caso recente de tarefa não feita ou de compra esquecida ou repetida | Nenhum caso recente; o combinado atual funciona |
 | H3 | Compromissos da família são esquecidos ou chegam em cima da hora | Um compromisso recente esquecido ou avisado tarde | Todos os compromissos recentes foram lembrados a tempo |
 | H4 | Um vazamento ou aumento de consumo só aparece quando a conta chega | Um caso de conta alta descoberta depois | Os problemas de consumo são percebidos antes da conta |
@@ -31,7 +31,7 @@ Uma por módulo, tiradas do problema de cada módulo no [PRD](../prd.md). As per
 
 ### Memória de gastos
 
-1. No fechamento do mês passado no Mobills, teve lançamento que vocês não lembravam o que era? Quantos, mais ou menos? O que fizeram com eles?
+1. No fechamento do mês passado no software de gestão financeira, teve lançamento que vocês não lembravam o que era? Quantos, mais ou menos? O que fizeram com eles?
 2. Me conta a última compra no cartão que você teve que descobrir depois o que era. Como descobriu?
 3. Hoje, quando você faz uma compra, guarda alguma informação dela (cupom, mensagem, nota mental)? Onde?
 4. Quando chega a notificação do banco de uma compra, o que você faz com ela?
@@ -110,7 +110,7 @@ Depois das duas conversas individuais, uma conversa curta em família sobre o qu
 
 | Pergunta | O que disse (citação literal) | Fato ou opinião? | O que isso sugere | Risco afetado (Cagan) | Módulo e requisito afetado |
 |---|---|---|---|---|---|
-| No fechamento do mês passado no Mobills, teve lançamento que vocês não lembravam o que era? Quantos, mais ou menos? O que fizeram com eles? | "[Quantos, mais ou menos?] 2." […] "[A gente faz uma] pesquisa." | Fato | Poucos lançamentos esquecidos no último mês. A dor existe, mas pode ser menor do que o PRD supõe. Não ficou claro se o número é só dela ou da família, e a média mensal não foi respondida. Conferir no fechamento de dezembro (linha de base do PRD). | Valor: alto. Se forem poucos por mês, a dor pode não justificar o primeiro módulo a ser construído. | Memória de gastos: RF-G-01 a 04. Métrica do PRD: lançamentos com anotação. |
+| No fechamento do mês passado no software de gestão financeira, teve lançamento que vocês não lembravam o que era? Quantos, mais ou menos? O que fizeram com eles? | "[Quantos, mais ou menos?] 2." […] "[A gente faz uma] pesquisa." | Fato | Poucos lançamentos esquecidos no último mês. A dor existe, mas pode ser menor do que o PRD supõe. Não ficou claro se o número é só dela ou da família, e a média mensal não foi respondida. Conferir no fechamento de dezembro (linha de base do PRD). | Valor: alto. Se forem poucos por mês, a dor pode não justificar o primeiro módulo a ser construído. | Memória de gastos: RF-G-01 a 04. Métrica do PRD: lançamentos com anotação. |
 | Me conta a última compra no cartão que você teve que descobrir depois o que era. Como descobriu? | "Pesquisando [o] que eu fiz no dia." […] "[No] celular, na minha agenda." […] "O que [eu] anoto é […] o que eu tenho que fazer, meus compromissos; aí pelos compromissos [eu consigo] identificar o que [comprei] naquele dia." | Fato | Já existe um jeito próprio de lembrar: reconstruir o dia pela agenda do celular. É a concorrência do Ninho e mostra que a agenda é a memória dela. | Valor: médio. O problema é real, mas o jeito atual funciona na maior parte das vezes. | Memória de gastos: RF-G-01, RF-G-10. Agenda: RF-A-01. |
 | Hoje, quando você faz uma compra, guarda alguma informação dela? Onde? | "Não." (a agenda tem os compromissos, não as compras) | Fato | Hoje ela não registra nada na hora da compra. Anotar à mão (o MVP) seria um hábito novo. | Usabilidade: alto. A anotação manual depende de um hábito que não existe; os 3 toques do RF-G-01 são o mínimo. | Memória de gastos: RF-G-01. |
 | Quando chega a notificação do banco de uma compra, o que você faz com ela? | […] (resposta inaudível) | Sem resposta | Perguntar de novo: é o gatilho da captura automática. | Valor da fase 2: sem evidência. | Memória de gastos: RF-G-05 a 07. |

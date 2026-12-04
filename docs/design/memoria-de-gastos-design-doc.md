@@ -9,9 +9,9 @@ Como construir o que o [PRD da Memória de gastos](../prd/memoria-de-gastos.md) 
 
 ## 1. Resumo
 
-- **MVP (etapa 3):** o PWA salva a anotação primeiro no aparelho, com um id gerado ali, e sincroniza com a API por uma chamada idempotente. A conciliação é manual: a pessoa olha o Mobills e marca a anotação. Tudo mora no Postgres, dentro do módulo Conciliação de gastos do monólito NestJS, em arquitetura hexagonal. Não há fila nem push no MVP.
+- **MVP (etapa 3):** o PWA salva a anotação primeiro no aparelho, com um id gerado ali, e sincroniza com a API por uma chamada idempotente. A conciliação é manual: a pessoa olha o software de gestão financeira e marca a anotação. Tudo mora no Postgres, dentro do módulo Conciliação de gastos do monólito NestJS, em arquitetura hexagonal. Não há fila nem push no MVP.
 - **Fase 2 (captura):** um app Android lê as notificações dos bancos cadastrados, guarda numa fila local e envia à API. A API guarda o texto bruto por 90 dias, grava o evento pela outbox e responde rápido. Um consumidor da fila lê o texto com um adaptador por banco, cria a anotação pendente e pede a Notificações que envie "o que foi isso?".
-- **Fase 3 (importação):** o relatório do Mobills vira lançamentos, e um serviço de domínio sugere o casamento com as anotações. É aqui que o agregado Lançamento do mapa de DDD passa a existir.
+- **Fase 3 (importação):** o relatório do software de gestão financeira vira lançamentos, e um serviço de domínio sugere o casamento com as anotações. É aqui que o agregado Lançamento do mapa de DDD passa a existir.
 
 ## 2. Objetivos e não objetivos
 
@@ -24,7 +24,7 @@ Como construir o que o [PRD da Memória de gastos](../prd/memoria-de-gastos.md) 
 
 **Não objetivos**
 
-- Categorizar gastos, orçamento ou relatórios (ficam no Mobills).
+- Categorizar gastos, orçamento ou relatórios (ficam no software de gestão financeira).
 - Sincronização em tempo real entre aparelhos: a lista atualiza ao abrir e ao puxar para baixo.
 - Ler bancos que a família não cadastrou ou notificações que não são de compra.
 
@@ -42,7 +42,7 @@ flowchart LR
   API -- "o que foi isso?" --> NOTIF[Notificações]
   NOTIF -- Web Push --> PWA
   ADM[Administrador] -- relatório exportado --> API
-  ADM -- classifica --> MOB[Mobills]
+  ADM -- classifica --> SGF[Software de gestão financeira]
 ```
 
 ### Contêineres envolvidos (C4 nível 2)
@@ -77,7 +77,7 @@ As fitness functions do RNT-20 garantem que `dominio/` não importa nada de fora
 
 ### MVP: a Anotação faz tudo
 
-O mapa de DDD põe a invariante "um lançamento casa com uma anotação só" no agregado Lançamento. Só que, no MVP, o Ninho não conhece os lançamentos: a conciliação é a pessoa olhando o Mobills. Por isso o MVP tem só o agregado Anotação, que guarda a invariante do RF-G-03, e o Lançamento entra na fase 3, sem mudar a Anotação.
+O mapa de DDD põe a invariante "um lançamento casa com uma anotação só" no agregado Lançamento. Só que, no MVP, o Ninho não conhece os lançamentos: a conciliação é a pessoa olhando o software de gestão financeira. Por isso o MVP tem só o agregado Anotação, que guarda a invariante do RF-G-03, e o Lançamento entra na fase 3, sem mudar a Anotação.
 
 | Bloco | Tipo | Guarda | Regras |
 | --- | --- | --- | --- |
@@ -87,7 +87,7 @@ O mapa de DDD põe a invariante "um lançamento casa com uma anotação só" no 
 | Dinheiro | Objeto de valor | centavos (inteiro), BRL | Nunca ponto flutuante. |
 | Mês de referência | Objeto de valor | ano e mês no fuso America/Sao_Paulo | A anotação das 23h30 de 31/12 é de dezembro, mesmo que em UTC seja janeiro. |
 
-Só o administrador fecha e reabre o mês (decidido em 28/11), porque é ele quem classifica no Mobills; o caso de uso confere o papel antes de qualquer regra. "Só fecha com zero pendentes" envolve dois agregados. A regra mora no caso de uso `FecharMes`, que conta as pendentes e fecha na mesma transação, com bloqueio da linha do fechamento (`SELECT … FOR UPDATE`). Do outro lado, `AnotarGasto` e `Conciliar` leem o estado do mês na mesma transação. Para uma família, o bloqueio pessimista é mais simples e correto que uma saga.
+Só o administrador fecha e reabre o mês (decidido em 28/11), porque é ele quem classifica no software de gestão financeira; o caso de uso confere o papel antes de qualquer regra. "Só fecha com zero pendentes" envolve dois agregados. A regra mora no caso de uso `FecharMes`, que conta as pendentes e fecha na mesma transação, com bloqueio da linha do fechamento (`SELECT … FOR UPDATE`). Do outro lado, `AnotarGasto` e `Conciliar` leem o estado do mês na mesma transação. Para uma família, o bloqueio pessimista é mais simples e correto que uma saga.
 
 ```mermaid
 stateDiagram-v2
@@ -118,7 +118,7 @@ Entra como no mapa de DDD: o Lançamento é a raiz que diz não ao segundo casam
 | --- | --- | --- | --- |
 | `AnotacaoCriada`, `AnotacaoConciliada`, `AnotacaoDesconciliada`, `MesFechado` | Evento | Interno, só para métricas e auditoria | MVP |
 | `CompraCapturada` | Evento | Tópico `ninho-conciliacao` (ADR 0002), lido pela própria Conciliação | Fase 2 |
-| `NotificacaoNaoLida` | Evento | Interno (tela do administrador, RF-G-08) | Fase 2 |
+| `NotificacaoNaoLida` | Evento | Interno (tela dos responsáveis, RF-G-08) | Fase 2 |
 | `PerguntaCriada` | Evento | Interno; o handler dele manda o comando abaixo | Fase 2 |
 | `EnviarAviso` (tipo `pergunta_gasto`) | Comando para Notificações | Público, no contrato de Notificações (ADR 0003), direto na fila `notificacoes-entregas` | Fase 2 |
 | `LancamentoConciliado` | Evento | Interno | Fase 3 |
@@ -133,14 +133,14 @@ Todas as tabelas têm `familia_id` e todas as consultas filtram por ele.
 
 | Tabela | Colunas principais | Índices e restrições |
 | --- | --- | --- |
-| `meio_pagamento` | id, familia_id, apelido, tipo (`credito`, `conta`, `beneficio`, `dinheiro`), conta_mobills, dia_fatura (só crédito), membro_padrao_id, ativo | único (familia_id, apelido) |
+| `meio_pagamento` | id, familia_id, apelido, tipo (`credito`, `conta`, `beneficio`, `dinheiro`), conta_externa, dia_fatura (só crédito), membro_padrao_id, ativo | único (familia_id, apelido) |
 | `anotacao` | id (uuid do aparelho), familia_id, valor_centavos, descricao, quem_gastou_id, meio_pagamento_id, ocorrida_em (timestamptz), mes_ref (date, 1º dia do mês local), origem, estado, conciliada_por, conciliada_em, foto_chave, captura_id, versao, criada_por, criada_em, atualizada_em, excluida_em | check valor_centavos > 0; índice (familia_id, mes_ref, estado); índice (familia_id, valor_centavos); único (captura_id) quando não nulo |
 | `fechamento_mes` | familia_id, mes_ref, estado, fechado_por, fechado_em, esquecidos, minutos | chave (familia_id, mes_ref) |
 | `auditoria_conciliacao` | id, familia_id, anotacao_id ou mes_ref, acao, membro_id, em | só inserção |
 | `outbox` | id, tipo, versao, dados (jsonb), ocorrido_em, enviado_em | índice parcial onde enviado_em é nulo |
 | `mensagem_processada` | consumidor, mensagem_id, em | chave (consumidor, mensagem_id) |
 | `captura` (fase 2) | id (chave de idempotência), familia_id, membro_id, pacote, recebida_em, estado, motivo, leitor_versao | chave primária já impede duplicar |
-| `lancamento`, `importacao` (fase 3) | id (gerado pelo Ninho), hash da linha (o Mobills não traz id), valor, data, descrição, meio, parcela, precisa_anotacao, anotacao_id | único (familia_id, hash); único (anotacao_id) quando não nulo |
+| `lancamento`, `importacao` (fase 3) | id (gerado pelo Ninho), hash da linha (o software de gestão financeira não traz id), valor, data, descrição, meio, parcela, precisa_anotacao, anotacao_id | único (familia_id, hash); único (anotacao_id) quando não nulo |
 
 A anotação fica enquanto a família usar o Ninho. A foto do cupom é apagada 30 dias depois da anotação (pergunta 6 do PRD, decidida em 28/11), e a anotação continua sem ela. A exclusão lógica de uma anotação vira física depois de 30 dias. Os dois prazos rodam no mesmo job diário.
 
@@ -222,14 +222,14 @@ sequenceDiagram
 - **Falhas:** erro no leitor ou no banco de dados devolve a mensagem à fila com visibility timeout crescente; depois de 5 recebimentos, vai para a DLQ, que dispara alarme (ADR 0002). Texto que o leitor não entende não é erro: vira "não lida" e não vai para a DLQ.
 - **Token do aparelho:** o app de captura é pareado pelo PWA (QR code com um código de uso único), recebe um token que só pode chamar `POST /v1/capturas` e que o administrador revoga na tela da família.
 
-### 6.4 Importação do Mobills (fase 3)
+### 6.4 Importação do software de gestão financeira (fase 3)
 
-1. O administrador envia o XLS do Mobills; a API guarda o arquivo e cria a `importacao`. A ACL lê a aba "Despesas": a data vem como texto `dd/mm/aaaa`, o valor como número com sinal, e a última linha é o total, que a ACL descarta. As compras da fatura aberta já aparecem com a data futura da fatura e a Situação "Pendente".
-2. Um job lê as linhas pela ACL do Mobills, descarta receitas (valor positivo) e a categoria Fatura, traduz a Conta do Mobills para o meio de pagamento pelo de-para, cria os lançamentos (o id é gerado pelo Ninho; o hash de data, valor, descrição, conta e ordem entre linhas iguais do mesmo dia só evita duplicar ao reimportar, porque o Mobills não traz id) e roda a `SugestaoDeCasamento`. No relatório de out–nov/2026 houve 15 grupos de linhas idênticas no mesmo dia.
+1. O administrador envia o XLS do software de gestão financeira; a API guarda o arquivo e cria a `importacao`. A ACL lê a aba "Despesas": a data vem como texto `dd/mm/aaaa`, o valor como número com sinal, e a última linha é o total, que a ACL descarta. As compras da fatura aberta já aparecem com a data futura da fatura e a Situação "Pendente".
+2. Um job lê as linhas pela ACL do software de gestão financeira, descarta receitas (valor positivo) e a categoria Fatura, traduz a Conta do software de gestão financeira para o meio de pagamento pelo de-para, cria os lançamentos (o id é gerado pelo Ninho; o hash de data, valor, descrição, conta e ordem entre linhas iguais do mesmo dia só evita duplicar ao reimportar, porque o software de gestão financeira não traz id) e roda a `SugestaoDeCasamento`. No relatório de out–nov/2026 houve 15 grupos de linhas idênticas no mesmo dia.
 3. A tela mostra os pares sugeridos; o administrador confirma em lote ou corrige um a um.
 4. Cada confirmação é `Lançamento.conciliarCom(anotacaoId)`, que publica `LancamentoConciliado`; a Anotação escuta e se marca conciliada.
-5. Compra parcelada: a anotação casa com a primeira parcela, que o Mobills mostra separada; as parcelas seguintes não pedem anotação (pergunta 4 do PRD, decidida em 28/11). A `SugestaoDeCasamento` precisa reconhecer a marca de parcela da linha, que vem com dois dígitos, como "01/03", e sugerir só a primeira.
-6. Compra no cartão: o Open Finance lança cada compra no Mobills com a data da fatura e na conta corrente. O XLS não traz a data original (conferido em 03/12), então a ACL reconhece a linha da conta com a data da fatura de um cartão cadastrado (`dia_fatura`) e a `SugestaoDeCasamento` procura anotação desse cartão, de mesmo valor, no ciclo da fatura em vez de até 2 dias.
+5. Compra parcelada: a anotação casa com a primeira parcela, que o software de gestão financeira mostra separada; as parcelas seguintes não pedem anotação (pergunta 4 do PRD, decidida em 28/11). A `SugestaoDeCasamento` precisa reconhecer a marca de parcela da linha, que vem com dois dígitos, como "01/03", e sugerir só a primeira.
+6. Compra no cartão: o Open Finance lança cada compra no software de gestão financeira com a data da fatura e na conta corrente. O XLS não traz a data original (conferido em 03/12), então a ACL reconhece a linha da conta com a data da fatura de um cartão cadastrado (`dia_fatura`) e a `SugestaoDeCasamento` procura anotação desse cartão, de mesmo valor, no ciclo da fatura em vez de até 2 dias.
 7. O administrador marca "não precisa de anotação" em lançamentos como aluguel, débito automático e boleto; eles saem do denominador da métrica (decidido em 03/12).
 
 ## 7. API
@@ -249,7 +249,7 @@ REST com contrato em OpenAPI no repositório, usado nos testes de contrato entre
 | `POST /v1/aparelhos/pareamento`, `DELETE /v1/aparelhos/{id}` | Pareamento do app de captura | RF-G-05 |
 | `POST /v1/capturas` | Recebe a notificação (token do aparelho) | RF-G-05, 06 |
 | `GET /v1/perguntas`, `POST /v1/perguntas/{anotacaoId}/resposta`, `/adiar` | "O que foi isso?" | RF-G-07 |
-| `GET /v1/capturas/nao-lidas`, `POST /{id}/criar-anotacao`, `/descartar` | Tela do administrador | RF-G-08 |
+| `GET /v1/capturas/nao-lidas`, `POST /{id}/criar-anotacao`, `/descartar` | Tela dos responsáveis (o dependente recebe 404) | RF-G-08 |
 | `POST /v1/importacoes`, `GET /{id}/sugestoes`, `POST /v1/lancamentos/{id}/conciliar` | Importação | RF-G-09 |
 
 Erros no formato `application/problem+json`, sem valor, estabelecimento nem texto de notificação na mensagem (RNF-G-07).
@@ -422,7 +422,7 @@ Fase 2, só se o critério de parada do PRD não disparar: spike de permissão n
 
 1. ~~As perguntas em aberto do PRD do módulo.~~ Todas decididas em 28/11. A 2: o mês só fecha com zero anotações pendentes, e o agregado Fechamento do mês fica como na seção 4. As 4 a 7 entraram nas seções 5, 6.1, 6.4 e D4.
 2. ~~`PerguntaCriada` como evento público ou comando para Notificações?~~ Decidido em 28/11: evento interno que gera o comando `EnviarAviso` ([ADR 0003](../adr/0003-notificacoes-recebe-so-comandos.md)).
-3. ~~O Mobills traz um id estável por lançamento?~~ Respondido em 30/11: não traz. A fase 3 usa o hash da linha (seção 6.4). Risco que fica: se um lançamento for editado no Mobills e o mês for reimportado, o hash muda e ele entra de novo. A tela de importação deve mostrar como "parecido com um já importado" o lançamento novo com mesmo valor e data de outro do mesmo mês, para o administrador descartar.
+3. ~~O software de gestão financeira traz um id estável por lançamento?~~ Respondido em 30/11: não traz. A fase 3 usa o hash da linha (seção 6.4). Risco que fica: se um lançamento for editado no software de gestão financeira e o mês for reimportado, o hash muda e ele entra de novo. A tela de importação deve mostrar como "parecido com um já importado" o lançamento novo com mesmo valor e data de outro do mesmo mês, para o administrador descartar.
 4. ~~Uma notificação atualizada pelo banco (estorno, valor corrigido) deve corrigir a anotação ou criar outra?~~ Decidido em 30/11: cria outra, ligada à original, para dar visibilidade (seção 6.3).
 5. ~~Background Sync só existe no Chrome; no Firefox do computador, a fila local sincroniza ao abrir o app. Basta?~~ Decidido em 30/11: a família usa só o Chrome, no celular e no computador. O Background Sync é o caminho principal, e sincronizar ao abrir o app e ao voltar a conexão fica como rede de segurança, porque o navegador decide quando roda o Background Sync.
-6. ~~O XLS do Mobills traz a data original da compra no cartão?~~ Respondido em 03/12: não traz. Vale o casamento pelo ciclo da fatura (seção 6.4, passo 6).
+6. ~~O XLS do software de gestão financeira traz a data original da compra no cartão?~~ Respondido em 03/12: não traz. Vale o casamento pelo ciclo da fatura (seção 6.4, passo 6).
