@@ -166,7 +166,7 @@ sequenceDiagram
   P-->>P: "Gasto anotado" (ou "Salvo no aparelho")
   loop quando houver conexão
     L->>A: PUT /v1/anotacoes/{id} (corpo completo, versão 0)
-    A->>DB: insere se não existe; se existe igual, não faz nada
+    A->>DB: insere se não existe, e se já existe igual, não faz nada
     A-->>L: 201 ou 200 com a versão atual
     L-->>P: marca "sincronizado"
   end
