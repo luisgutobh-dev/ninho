@@ -105,11 +105,9 @@ Localmente, tudo sobe com Docker Compose. A decisão de hospedagem está no [ADR
 | 5 | Agenda e lembretes; Notificações extraído como serviço separado, com ADR de extração; versão simplificada só com Postgres, comparada em outro ADR |
 | 6 | Refatoração com DDD do código que os agentes geraram |
 | 7 | Consumo: migração do painel e detecção de falhas; SLOs e observabilidade a fundo |
-| 8 | ADR do front: PWA mais app Android de captura, monorepo modular |
-| 9 | Pasta de contexto, glossário, rubrica de review e modelo de ameaças |
-| 10 | Agente revisor de PR e agente de operação (fila parada, DLQ cheia, alerta de consumo) |
-| 11 | Despensa (MVP) com processo de produto: conversas com a família, RICE, feature flag e medição de uso; depois receitas e cardápio |
-| 12 | IA no Ninho: foto do cupom e voz na Memória de gastos, leitura do medidor por foto, assistente de cardápio com RAG e ferramentas, evals, segurança e tracing |
+| 8 | ADR do front (PWA mais app Android de captura, monorepo modular); pasta de contexto, glossário, rubrica de review e modelo de ameaças; agente revisor de PR e agente de operação (fila parada, DLQ cheia, alerta de consumo) |
+| 9 | Despensa (MVP) com processo de produto: conversas com a família, RICE, feature flag e medição de uso; depois receitas e cardápio |
+| 10 | IA no Ninho: foto do cupom e voz na Memória de gastos, leitura do medidor por foto, assistente de cardápio com RAG e ferramentas, evals, segurança e tracing |
 
 ## Arquitetura e boas práticas
 
