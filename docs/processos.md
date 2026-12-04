@@ -70,8 +70,8 @@ O portão é o que precisa ser verdade para avançar ao passo seguinte. Toda sa�
 | 6. Domínio do módulo | PRD do módulo | Event storming, BC Canvas, glossário e mapa de contextos em `docs/dominio/` | `ddd` (event storming, canvas, glossário, mapa de contextos) | Agregados, eventos e invariantes nomeados na linguagem do glossário |
 | 7. Design doc | PRD do módulo, domínio | `docs/design/<modulo>-design-doc.md`; peças do módulo em `docs/infraestrutura.md` | `design-doc` | C4, fluxos e cada RNF com uma decisão ou um ADR pendente; perguntas técnicas respondidas; desenho de infraestrutura atualizado |
 | 8. ADRs | Decisões pendentes do design doc | `docs/adr/NNNN-*.md` | `adr` | Os ADRs que bloqueiam o primeiro ciclo estão aceitos |
-| 9. Shaping | PRD do módulo, design doc, ADRs | Pitch do ciclo (apetite, story map, escopos, spikes) em `docs/ciclos/` | `shaping` | Apetite definido pelo mantenedor e pitch aprovado |
-| 10. Fundação | ADRs de base, pitch | CI, fitness functions, walking skeleton no ar | `cards-para-agentes` (cards da fundação) | Deploy automático a cada merge, sensores verdes, login → família → tela vazia funcionando |
+| 9. Shaping | PRD do módulo, design doc, ADRs, `docs/infraestrutura.md` | Pitch do ciclo (apetite, story map, escopos, spikes, infraestrutura nova do módulo) em `docs/ciclos/` | `shaping` | Apetite definido pelo mantenedor e pitch aprovado, com a infraestrutura nova listada |
+| 10. Fundação | ADRs de base, pitch, `docs/infraestrutura.md` | CI, fitness functions, infraestrutura base por código, controles de custo, walking skeleton no ar | `cards-para-agentes` (cards da fundação) | Deploy automático a cada merge, sensores verdes, alertas de custo ligados, login → família → tela vazia funcionando |
 | 11. Cards | Pitch, escopos | Issues no GitHub, uma por fatia vertical | `cards-para-agentes` | Card com IDs de requisito, Dado/Quando/Então e o que não fazer; coluna "Pronto para o agente" |
 | 12. Ciclo de cada card | Card pronto | PR com testes, merge, deploy atrás de flag | (skills do projeto em `.claude/skills/`) | Sensores verdes, revisão humana e Definition of Done |
 | 13. Lançamento | Módulo completo | Checklist e release notes | | Checklist cumprido |
@@ -173,7 +173,8 @@ O portão é o que precisa ser verdade para avançar ao passo seguinte. Toda sa�
 - **O quê:** o mantenedor define o apetite (quantas semanas aceita investir no módulo). Com ele, o pitch do ciclo: problema, solução em alto nível, story map, corte de escopo, escopos verticais, spikes para os riscos técnicos, buracos de coelho e circuit breaker. O progresso do ciclo é acompanhado num hill chart.
 - **Skill:** `shaping`.
 - **Saída:** pitch em `docs/ciclos/<modulo>-ciclo-N.md`.
-- **Portão:** apetite decidido e pitch aprovado. O apetite manda no escopo, não o contrário.
+- **Infraestrutura do módulo:** o pitch lista as peças da seção do módulo em [`docs/infraestrutura.md`](infraestrutura.md) que ainda não existem (por exemplo, uma fila nova, um bucket, um banco de documentos). Cada uma vira um escopo de infraestrutura, provisionado por código antes da primeira fatia que depende dela, e o tempo dela conta no apetite.
+- **Portão:** apetite decidido e pitch aprovado, com a infraestrutura nova do módulo listada. O apetite manda no escopo, não o contrário.
 
 ### 10. Fundação: harness e walking skeleton (só no primeiro módulo)
 
@@ -183,7 +184,9 @@ Antes da primeira feature, o repositório precisa ter:
 - skills do projeto em `.claude/skills/`;
 - CI no GitHub Actions: testes, lint, fitness functions (dependency-cruiser), revisor automático e teto de custo por execução de agente;
 - observabilidade básica: OpenTelemetry, política de logs com mascaramento, telemetria de tokens do Claude Code;
-- feature flags e ambientes (local com Docker Compose, produção).
+- feature flags e ambientes (local com Docker Compose, produção);
+- infraestrutura base provisionada por código (ADR 0002): contas, Lightsail, Supabase, bucket de backups e dump semanal (ADR 0004), segredos e deploy por OIDC;
+- controles de custo de [`docs/infraestrutura.md`](infraestrutura.md) ligados antes do primeiro deploy: AWS Budgets com alertas e ação em 100%, Cost Anomaly Detection, alertas de cota gratuita e alarmes do CloudWatch.
 
 Depois, um **walking skeleton**: uma fatia fina de ponta a ponta já no ar (login → família → tela inicial vazia, com papéis, já em hexagonal), com deploy automático a cada merge. Toda feature nasce em cima dele. A fundação também é quebrada em cards (passo 11).
 
