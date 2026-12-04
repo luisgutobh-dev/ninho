@@ -8,7 +8,7 @@ O case é o **Ninho**, um app para a família usar no dia a dia, no navegador e 
 
 | Módulo | Problema que resolve | Conceitos de system design |
 | --- | --- | --- |
-| 1. Memória de gastos | Na hora de classificar no Mobills, ninguém lembra o que foi cada lançamento | Webhook de entrada, fila, idempotência, um leitor por banco (hexagonal), NoSQL para as notificações brutas, notificação de volta |
+| 1. Memória de gastos | Na hora de classificar no software de gestão financeira, ninguém lembra o que foi cada lançamento | Webhook de entrada, fila, idempotência, um leitor por banco (hexagonal), NoSQL para as notificações brutas, notificação de volta |
 | 2. Rotina | Divisão das tarefas da casa e listas de compras | Tempo real, edição offline com conflito, placar em Redis, mural em NoSQL |
 | 3. Agenda e lembretes | Compromissos da família e lembretes que não podem falhar; os lembretes saem pelo serviço de Notificações | Fila com atraso, outbox, entrega idempotente, sincronização nos dois sentidos com o Google Calendar (webhooks, conflitos), preferências de canal |
 | 4. Consumo | Acompanhar água e energia e detectar falhas (vazamento, defeito) | Série temporal em NoSQL, ingestão, agregações, detecção estatística, migração de dados |
@@ -24,11 +24,11 @@ O case é o **Ninho**, um app para a família usar no dia a dia, no navegador e 
 - Lista do mês para conciliar, com filtros por pessoa, cartão e período e busca por valor.
 - Marcar a anotação como conciliada.
 - Fechamento do mês: o que ficou sem conciliar.
-- A classificação continua no Mobills, feita pelo administrador, no fim do mês.
+- A classificação continua no software de gestão financeira, feita pelo administrador, no fim do mês.
 
 **Fase 2: captura automática.** Um app Android lê as notificações de compra dos apps dos bancos, envia à API (guardando e reenviando se estiver sem internet), um leitor por banco extrai valor, estabelecimento e cartão, e quem comprou recebe "o que foi isso?" para responder na hora. Só esses dois apps são lidos, e nenhum dado vai para o repositório.
 
-**Fase 3:** importação do Mobills com casamento automático entre anotação e lançamento; memória por estabelecimento. **Fase de IA:** foto do cupom e voz.
+**Fase 3:** importação do software de gestão financeira com casamento automático entre anotação e lançamento; memória por estabelecimento. **Fase de IA:** foto do cupom e voz.
 
 ### 2. Rotina
 
@@ -176,7 +176,7 @@ O progresso do Ninho fica no GitHub Issues com um quadro no GitHub Projects.
 
 ## Critérios de sucesso
 
-1. O Ninho no ar e usado pela família toda semana: Memória de gastos e Rotina no celular, e a classificação do mês no Mobills feita sem "não lembro o que foi isso".
+1. O Ninho no ar e usado pela família toda semana: Memória de gastos e Rotina no celular, e a classificação do mês no software de gestão financeira feita sem "não lembro o que foi isso".
 2. Um harness no repositório (CLAUDE.md, skill, spec, testes antes do código e revisor no CI) que pegou pelo menos um erro real do agente.
 3. Um desenho de system design do Ninho, completo e simplificado, que eu explico em 5 minutos numa entrevista, mais o repositório público e um post de 1 página.
 
@@ -211,7 +211,7 @@ Fora da prioridade agora, porque o controle financeiro já é feito pelo dashboa
 
 **Réplica do que a skill /dashboard-financeiro faz hoje**
 
-- **Fluxo de caixa** a partir do relatório do Mobills, com as regras de negócio já validadas: compras do cartão por competência sem contar a fatura, exclusão de autotransferências e de aplicações e resgates automáticos, rendimentos como receita, eventos não recorrentes sinalizados.
+- **Fluxo de caixa** a partir do relatório do software de gestão financeira, com as regras de negócio já validadas: compras do cartão por competência sem contar a fatura, exclusão de autotransferências e de aplicações e resgates automáticos, rendimentos como receita, eventos não recorrentes sinalizados.
 - **Processamento incremental**: cada relatório novo começa no dia seguinte à última data processada; meses fechados não são recalculados; duplicatas de extração removidas.
 - **Investimentos** a partir do relatório do Gorila: avaliação de cada ativo (bem, estável, mal), melhor e pior por classe, alocação por instituição com o teto do FGC, valores líquidos de IR em destaque.
 - **Patrimônio**: caixa mais investimentos, distribuição por classe, evolução no ano e nos últimos 12 meses, bens à parte.

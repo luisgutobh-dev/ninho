@@ -1,6 +1,6 @@
 # PRD: Memória de gastos
 
-03/12/2026 · Proposta, versão 0.3
+04/12/2026 · Proposta, versão 0.4
 
 PRD do primeiro módulo do Ninho. O [PRD geral](../prd.md) continua valendo para tudo o que é comum (papéis, privacidade, requisitos técnicos de estudo); este documento detalha só a Memória de gastos. As decisões de tecnologia ficam no [design doc](../design/memoria-de-gastos-design-doc.md) e nos ADRs, não aqui.
 
@@ -10,8 +10,9 @@ PRD do primeiro módulo do Ninho. O [PRD geral](../prd.md) continua valendo para
 | Versão | Data | O que mudou |
 | --- | --- | --- |
 | 0.1 | 28/11/2026 | Proposta inicial, a partir do PRD geral 0.3, do mapa de DDD, da conversa 1 e dos protótipos dos fluxos 1, 2 e 3 |
-| 0.2 | 28/11 a 03/12/2026 | Registro feito depois: perguntas 3 a 7 decididas (PR #29); desconciliar como único jeito de voltar a pendente (PR #34); importação do Mobills a partir do relatório real e "não precisa de anotação" (PR #38) |
+| 0.2 | 28/11 a 03/12/2026 | Registro feito depois: perguntas 3 a 7 decididas (PR #29); desconciliar como único jeito de voltar a pendente (PR #34); importação do software de gestão financeira a partir do relatório real e "não precisa de anotação" (PR #38) |
 | 0.3 | 03/12/2026 | Alinhado ao template de PRD de módulo: resumo, evidência classificada, não objetivos, cenários, dados e privacidade, dependências; perguntas 9 e 10 |
+| 0.4 | 04/12/2026 | Notificações não lidas e o texto do push passam a ser vistos e tratados pelos dois responsáveis, não só pelo administrador; só o dependente não vê (RF-G-08) |
 
 ## Resumo
 
@@ -22,7 +23,7 @@ PRD do primeiro módulo do Ninho. O [PRD geral](../prd.md) continua valendo para
 
 ## Problema
 
-No fim do mês, o administrador classifica no Mobills os lançamentos que chegaram pelo Open Finance. Para alguns, ninguém lembra o que foi a compra, e o extrato só mostra o nome do estabelecimento como o banco registra. Hoje a lembrança é reconstruída à mão, olhando a agenda do celular para descobrir onde a pessoa estava naquele dia.
+No fim do mês, o administrador classifica no software de gestão financeira os lançamentos que chegaram pelo Open Finance. Para alguns, ninguém lembra o que foi a compra, e o extrato só mostra o nome do estabelecimento como o banco registra. Hoje a lembrança é reconstruída à mão, olhando a agenda do celular para descobrir onde a pessoa estava naquele dia.
 
 **Quem sofre:** os dois responsáveis. O administrador, porque classifica; o outro responsável, porque é perguntado sobre as compras dele.
 
@@ -48,11 +49,11 @@ Da conversa 1, em [discovery/conversas-familia.md](../discovery/conversas-famili
 
 ## Objetivos e não objetivos
 
-**Objetivo:** fechar a classificação do mês no Mobills sem "não lembro o que foi isso", em menos tempo que hoje.
+**Objetivo:** fechar a classificação do mês no software de gestão financeira sem "não lembro o que foi isso", em menos tempo que hoje.
 
 **Não objetivos**
 
-- Substituir o Mobills na classificação, no orçamento ou nos relatórios: isso continua lá (ver Fora de escopo).
+- Substituir o software de gestão financeira na classificação, no orçamento ou nos relatórios: isso continua lá (ver Fora de escopo).
 - Capturar compras automaticamente no MVP: a captura é a fase 2 e só começa se o critério de parada não disparar.
 
 ## Métricas
@@ -72,17 +73,17 @@ Da conversa 1, em [discovery/conversas-familia.md](../discovery/conversas-famili
 
 | Papel | O que pode na Memória de gastos |
 | --- | --- |
-| Responsável administrador | Tudo: anotar, conciliar, fechar o mês, reabrir, cadastrar meios de pagamento, ver as notificações não lidas (RF-G-08) |
-| Responsável | Anotar, ver e conciliar todas as anotações da família. Não fecha nem reabre o mês |
+| Responsável administrador | Tudo: anotar, conciliar, fechar o mês, reabrir, cadastrar meios de pagamento, ver e tratar as notificações não lidas (RF-G-08) |
+| Responsável | Anotar, ver e conciliar todas as anotações da família, ver e tratar as notificações não lidas (RF-G-08). Não fecha nem reabre o mês |
 | Dependente | Nada. Não vê o módulo, nem na navegação nem pela API |
 
-Fechar e reabrir o mês é só do administrador, que é quem classifica no Mobills (decidido em 28/11).
+Fechar e reabrir o mês é só do administrador, que é quem classifica no software de gestão financeira (decidido em 28/11).
 
 ### Cenários
 
 Derivados do problema e da evidência acima.
 
-- Quando classifico no Mobills um lançamento de que ninguém lembra, quero saber o que foi a compra, para classificar sem reconstruir o dia pela agenda.
+- Quando classifico no software de gestão financeira um lançamento de que ninguém lembra, quero saber o que foi a compra, para classificar sem reconstruir o dia pela agenda.
 - Quando acabo de pagar uma compra, quero registrar o que foi em poucos toques, para não precisar lembrar no fim do mês.
 - Quando o banco avisa uma compra (fase 2), quero dizer o que foi ali mesmo, sem anotar à mão.
 
@@ -144,7 +145,7 @@ Os requisitos RF-G-12 a 17 são novos nesta versão e também estão no PRD gera
 **RF-G-12 Meios de pagamento da família** (novo)
 
 - O administrador cadastra os meios de pagamento com um apelido (por exemplo, "Cartão do Banco 1"), o tipo (cartão de crédito, conta, benefício como vale-refeição, ou dinheiro) e, se quiser, a pessoa que mais usa.
-- Cada meio guarda o nome da conta correspondente no Mobills, porque no Mobills a conta é o meio de pagamento (de-para usado pela importação, RF-G-09). O cartão de crédito guarda também o dia em que a fatura entra no Mobills.
+- Cada meio guarda o nome da conta correspondente no software de gestão financeira, porque nele a conta é o meio de pagamento (de-para usado pela importação, RF-G-09). O cartão de crédito guarda também o dia em que a fatura entra no software de gestão financeira.
 - Nunca guarda número de cartão, conta ou agência.
 - Um meio de pagamento com anotações não é apagado, só desativado.
 
@@ -165,8 +166,8 @@ Os requisitos RF-G-12 a 17 são novos nesta versão e também estão no PRD gera
 
 **RF-G-16 Registro do fechamento** (novo)
 
-- Ao fechar o mês, o administrador informa, em dois campos opcionais: quantos lançamentos do Mobills ficaram sem lembrança e quanto tempo levou a conciliação.
-- É a fonte das duas primeiras métricas enquanto a importação do Mobills (fase 3) não existe.
+- Ao fechar o mês, o administrador informa, em dois campos opcionais: quantos lançamentos do software de gestão financeira ficaram sem lembrança e quanto tempo levou a conciliação.
+- É a fonte das duas primeiras métricas enquanto a importação do software de gestão financeira (fase 3) não existe.
 
 ### Fase 2: captura automática (protótipo `Pergunta`)
 
@@ -191,8 +192,8 @@ Os requisitos RF-G-12 a 17 são novos nesta versão e também estão no PRD gera
 
 **RF-G-08 Notificações não lidas**
 
-- O que o leitor não conseguiu interpretar aparece numa lista só para o administrador, com o texto original e o motivo ("O texto não traz o valor").
-- Para cada uma, o administrador cria a anotação à mão a partir dela ou descarta.
+- O que o leitor não conseguiu interpretar aparece numa lista para os dois responsáveis, com o texto original e o motivo ("O texto não traz o valor"). O dependente não vê a lista nem o texto, nem pela API (decidido em 04/12).
+- Para cada uma, qualquer responsável cria a anotação à mão a partir dela ou descarta. Tratada por um, ela some da lista do outro.
 - O texto original some depois de 90 dias (PRD geral, Dados e privacidade).
 
 **RF-G-17 Junção com a anotação manual** (novo)
@@ -201,12 +202,12 @@ Os requisitos RF-G-12 a 17 são novos nesta versão e também estão no PRD gera
 
 ### Fase 3
 
-**RF-G-09 Importação do Mobills**
+**RF-G-09 Importação do software de gestão financeira**
 
-- O administrador envia o relatório exportado do Mobills em XLS (formato visto em 03/12). O arquivo tem as abas "Receitas e Despesas", "Despesas", "Receitas" e "Transferências", todas com as colunas Data, Descrição, Valor, Conta, Situação, Categoria, Subcategoria e Tags (a de transferências tem conta de origem e de destino). A importação lê a aba "Despesas".
+- O administrador envia o relatório exportado do software de gestão financeira em XLS (formato visto em 03/12). O arquivo tem as abas "Receitas e Despesas", "Despesas", "Receitas" e "Transferências", todas com as colunas Data, Descrição, Valor, Conta, Situação, Categoria, Subcategoria e Tags (a de transferências tem conta de origem e de destino). A importação lê a aba "Despesas".
 - Entram só as despesas (valor negativo). Receitas e a categoria Fatura, que é o pagamento da fatura do cartão, ficam de fora.
-- O Ninho cria os lançamentos e sugere, para cada um, a anotação que casa: valor igual, mesmo meio de pagamento (a Conta do Mobills pelo de-para do RF-G-12) e data a até 2 dias. O administrador confirma ou corrige.
-- Compra no cartão: o Open Finance lança no Mobills cada compra do cartão com a data da fatura e na conta corrente; a data original só aparece ao abrir a linha no Mobills. O XLS não traz a data original (conferido em 03/12). Por isso, a linha da conta com a data da fatura de um cartão cadastrado casa com anotação desse cartão, de mesmo valor, dentro do ciclo da fatura.
+- O Ninho cria os lançamentos e sugere, para cada um, a anotação que casa: valor igual, mesmo meio de pagamento (a Conta do software de gestão financeira pelo de-para do RF-G-12) e data a até 2 dias. O administrador confirma ou corrige.
+- Compra no cartão: o Open Finance lança no software de gestão financeira cada compra do cartão com a data da fatura e na conta corrente; a data original só aparece ao abrir a linha no software. O XLS não traz a data original (conferido em 03/12). Por isso, a linha da conta com a data da fatura de um cartão cadastrado casa com anotação desse cartão, de mesmo valor, dentro do ciclo da fatura.
 - Compra parcelada: a marca de parcela vem na descrição, como "01/03"; só a primeira parcela pede anotação.
 - O administrador pode marcar um lançamento como "não precisa de anotação" (aluguel, condomínio, débito automático, boleto). Ele sai do denominador da métrica (decidido em 03/12).
 - Importar o mesmo relatório duas vezes não duplica lançamentos, e linhas idênticas no mesmo dia (três cafés de mesmo valor) continuam sendo lançamentos diferentes.
@@ -241,9 +242,9 @@ O que vale para todo o Ninho está no [PRD geral](../prd.md#dados-e-privacidade)
 | --- | --- | --- |
 | Anotações e conciliação | Responsáveis | Enquanto a família usar o Ninho; a exclusão é lógica por 30 dias e depois definitiva (RF-G-13) |
 | Fotos dos cupons | Responsáveis, por link temporário (RNF-G-08) | 30 dias (pergunta 6) |
-| Texto das notificações de banco (fase 2) | Só o administrador (RF-G-08) | 90 dias; depois fica só a anotação extraída |
-| Meios de pagamento | Responsáveis | Só apelido, tipo e conta do Mobills, nunca número de cartão, conta ou agência; com anotações, só é desativado (RF-G-12) |
-| Lançamentos importados do Mobills (fase 3) | A definir antes da fase 3 | A definir antes da fase 3 |
+| Texto das notificações de banco (fase 2) | Responsáveis; o dependente não vê (RF-G-08) | 90 dias; depois fica só a anotação extraída |
+| Meios de pagamento | Responsáveis | Só apelido, tipo e conta do software de gestão financeira, nunca número de cartão, conta ou agência; com anotações, só é desativado (RF-G-12) |
+| Lançamentos importados do software de gestão financeira (fase 3) | A definir antes da fase 3 | A definir antes da fase 3 |
 | Registro dos fechamentos | Responsáveis | Fica no histórico, inclusive depois de reabrir o mês (RF-G-14) |
 
 O dependente não vê nenhum desses dados, nem pela API (RNF-G-07).
@@ -255,14 +256,14 @@ O dependente não vê nenhum desses dados, nem pela API (RNF-G-07).
 | Identidade e família (RF-I) | Quem pode anotar, conciliar, fechar e reabrir | Sem sessão válida, nada é gravado no servidor; a anotação feita sem internet espera no aparelho (RNF-G-01) |
 | Notificações (RF-N), fase 2 | Entregar "o que foi isso?" a quem comprou | Reenvio e e-mail como reserva (RF-N-05); a compra continua pendente no app (RF-G-07) |
 | Acesso a notificações do Android, fase 2 | Ler o push dos bancos (RF-G-05) | Anotação manual, como no MVP |
-| Push dos apps dos bancos, fase 2 | Saber valor, estabelecimento e meio de pagamento (RF-G-06) | O que não der para ler vai para o administrador (RF-G-08) |
-| Relatório do Mobills em XLS, fase 3 | Importar os lançamentos (RF-G-09) | Conciliação manual, como no MVP |
+| Push dos apps dos bancos, fase 2 | Saber valor, estabelecimento e meio de pagamento (RF-G-06) | O que não der para ler vai para os responsáveis (RF-G-08) |
+| Relatório do software de gestão financeira em XLS, fase 3 | Importar os lançamentos (RF-G-09) | Conciliação manual, como no MVP |
 
 ## Fora de escopo
 
-- Classificar gastos em categorias, orçamento e relatórios financeiros: continuam no Mobills e no dashboard financeiro.
+- Classificar gastos em categorias, orçamento e relatórios financeiros: continuam no software de gestão financeira e no dashboard financeiro.
 - Saldo, extrato, faturas e Open Finance.
-- Compras parceladas como uma anotação por parcela: a anotação é da compra e casa com a primeira parcela, que o Mobills mostra separada (decidido em 28/11).
+- Compras parceladas como uma anotação por parcela: a anotação é da compra e casa com a primeira parcela, que o software de gestão financeira mostra separada (decidido em 28/11).
 - Captura de outros bancos, de iPhone ou de e-mail com nota fiscal.
 - Estornos e cancelamentos automáticos: no MVP, a pessoa exclui ou edita a anotação.
 
@@ -283,10 +284,10 @@ O dependente não vê nenhum desses dados, nem pela API (RNF-G-07).
 1. ~~O outro responsável pode fechar e reabrir o mês?~~ Decidido em 28/11: só o administrador.
 2. ~~"Fechar o mês" só com zero pendentes ou com um estado "sem correspondência"?~~ Decidido em 28/11: como no protótipo, só com zero anotações pendentes; a anotação que não casa com nenhum lançamento é excluída antes de fechar (RF-G-13).
 3. ~~O que faz a família com o push do banco hoje?~~ Respondido em 28/11: o push do banco é fechado sem ação; se vier outro aviso perguntando o que foi a compra, a pessoa anota. Isso confirma o gatilho da fase 2.
-4. ~~Compras parceladas: a anotação casa com a primeira parcela ou com todas?~~ Decidido em 28/11: com a primeira parcela. O Mobills mostra as parcelas separadas.
+4. ~~Compras parceladas: a anotação casa com a primeira parcela ou com todas?~~ Decidido em 28/11: com a primeira parcela. O software de gestão financeira mostra as parcelas separadas.
 5. ~~A foto do cupom é usada?~~ Decidido em 28/11: a foto fica no MVP como teste. Se em 4 semanas ninguém anexar, ela sai e reduz custo e risco de privacidade.
 6. ~~Por quanto tempo guardar as fotos dos cupons?~~ Decidido em 28/11: 30 dias.
 7. ~~O PWA aguenta o atalho de anotação na tela inicial, ou um widget do app de captura seria o atalho de verdade?~~ Decidido em 28/11: começa pelo atalho do PWA (segurar o ícone e escolher "Anotar gasto"). O widget do app de captura só entra se a meta de até 3 toques não se cumprir no uso.
-8. ~~Na exportação em XLS, o Mobills traz a data original da compra no cartão?~~ Respondido em 03/12: não traz, só a data da fatura. O casamento de compras no cartão usa o ciclo da fatura (RF-G-09).
-9. Métrica de proteção: o que não pode piorar com o módulo? Uma candidata é o tempo total do fechamento no Mobills, que não deveria subir por causa da conciliação.
+8. ~~Na exportação em XLS, o software de gestão financeira traz a data original da compra no cartão?~~ Respondido em 03/12: não traz, só a data da fatura. O casamento de compras no cartão usa o ciclo da fatura (RF-G-09).
+9. Métrica de proteção: o que não pode piorar com o módulo? Uma candidata é o tempo total do fechamento no software de gestão financeira, que não deveria subir por causa da conciliação.
 10. Apetite: quanto tempo o MVP merece, dentro do ritmo semanal do projeto, antes de cortar escopo?

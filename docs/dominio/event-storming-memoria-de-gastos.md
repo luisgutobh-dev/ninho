@@ -50,7 +50,7 @@ flowchart LR
 | 4 | `PerguntaCriada` | Política "sempre que uma anotação capturada nasce sem junção, pergunte a quem comprou" | Sistema | Conciliação | 2 |
 | 5 | `EnviarAviso` (comando, não evento) | Política "sempre que uma pergunta é criada, peça o envio" ([ADR 0003](../adr/0003-notificacoes-recebe-so-comandos.md)) | Sistema | Conciliação → Notificações | 2 |
 | 6 | `PerguntaRespondida` | `ResponderPergunta`. Completa a descrição da anotação que nasceu na captura (RF-G-06, RF-G-07) | Quem comprou | Conciliação | 2 |
-| 7 | `LancamentoRecebido` | `ImportarLancamentos` | Administrador | Conciliação, Mobills pela ACL | 3 |
+| 7 | `LancamentoRecebido` | `ImportarLancamentos` | Administrador | Conciliação, software de gestão financeira pela ACL | 3 |
 | 8 | `AnotacaoConciliada` | `Conciliar` | Responsável (administrador ou Flávia) | Conciliação | MVP |
 | 9 | `AnotacaoDesconciliada` | `Desconciliar` | Responsável | Conciliação | MVP |
 | 10 | `AnotacaoExcluida` | `ExcluirAnotacao`. Antes de fechar, sai a anotação que não corresponde a nenhum lançamento (RF-G-04, RF-G-13) | Responsável | Conciliação | MVP |
@@ -73,4 +73,4 @@ Na fase 3, a regra "um lançamento casa com uma anotação" passa para o agregad
 ## Pontos quentes
 
 1. **Conciliada editada continua conciliada (risco aceito em 30/11).** Uma anotação conciliada pode ter o valor ou a data editados e deixar de bater com o lançamento sem que ninguém perceba. Foi aceito porque é difícil decidir automaticamente se uma edição descasa (datas do banco nem sempre são imediatas).
-2. **Notificação não lida (fase 2).** Quando o leitor não entende o texto, nasce `NotificacaoNaoLida`, que vai para a tela do administrador (RF-G-08). Não entrou na sessão.
+2. **Notificação não lida (fase 2).** Quando o leitor não entende o texto, nasce `NotificacaoNaoLida`, que vai para a tela dos responsáveis (RF-G-08). Não entrou na sessão.

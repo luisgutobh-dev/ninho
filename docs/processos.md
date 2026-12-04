@@ -107,7 +107,7 @@ O portão é o que precisa ser verdade para avançar ao passo seguinte. Toda sa�
 ### 1. Problema e evidência
 
 - **O quê:** quem sofre, em que situação, como saberemos que resolvemos. Uma hipótese de problema por módulo.
-- **Como:** conversas curtas com a família, no formato do *The Mom Test* (fatos recentes, nunca a ideia do app); dados que já existem (Mobills, painel de consumo).
+- **Como:** conversas curtas com a família, no formato do *The Mom Test* (fatos recentes, nunca a ideia do app); dados que já existem (software de gestão financeira, painel de consumo).
 - **IA:** prepara o roteiro e sintetiza as conversas, mantendo as citações como evidência. Não inventa a dor.
 - **Skill:** `entrevistas-de-descoberta`.
 - **Saída:** `docs/discovery/` (roteiro, registro, síntese), que alimenta o problema e as métricas do PRD.
