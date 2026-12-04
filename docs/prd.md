@@ -326,7 +326,7 @@ Estes requisitos não vêm do volume do Ninho: uma família de três cabe num Po
 | Supabase gratuito pausa após uma semana sem atividade | Viabilidade técnica | Projeto pausado | Tarefa agendada que mantém o banco ativo; app Android guarda e reenvia |
 | Limites de planos gratuitos de terceiros mudam ou são atingidos (cota da SQS, Upstash, e-mail) | Viabilidade de negócio (custo) | Fila, cache ou e-mail param | Limites conferidos antes do deploy e monitorados; troca de adaptador pela porta (RNT-02); AWS só se não houver outra opção gratuita |
 | Conta da AWS passa do orçamento | Viabilidade de negócio (custo) | Custo inesperado | Alerta no AWS Budgets em 50%, 80% e 100% de US$ 10 |
-| Sem backup no plano gratuito do Supabase | Viabilidade técnica | Perda de dados | Dump semanal criptografado pelo GitHub Actions para o Cloudflare R2 (RNF-P-10) |
+| Sem backup no plano gratuito do Supabase | Viabilidade técnica | Perda de dados | Dump semanal criptografado pelo GitHub Actions para um bucket S3 privado na AWS (RNF-P-10, [ADR 0004](adr/0004-backups-no-s3.md)) |
 | Limites do app OAuth do Google em modo de teste | Viabilidade técnica | Sincronização para depois de alguns dias | Verificar, ao construir a Agenda, o estado de publicação e a validade do token; ADR com a escolha |
 | Excesso de engenharia para 3 a 4 horas por semana | Viabilidade do projeto | O módulo não fica pronto e a família não usa | A versão simplificada de cada requisito técnico é o plano B; o MVP funcional vem antes da peça extra |
 | Dados reais num repositório público | Viabilidade de negócio (privacidade) | Vazamento | Seeds e fixtures fictícios; segredos no ambiente; revisão no modelo de ameaças |
@@ -357,7 +357,7 @@ Regra para todas as etapas: um módulo sem uso por 4 semanas volta para a descob
 3. Conflito offline nas listas: last-write-wins por campo ou CRDT?
 4. Provedor de e-mail com plano gratuito para os lembretes: Resend ou Brevo. Escolha final ao construir a Agenda.
 5. ~~Formato do relatório do software de gestão financeira para a importação da fase 3.~~ Respondido em 03/12: relatório "Receitas e Despesas" em XLS (detalhes no RF-G-09 do PRD do módulo). O XLS não traz a data original da compra no cartão, só a da fatura.
-6. ~~Onde guardar os backups semanais?~~ Decidido: Cloudflare R2 gratuito, com dump criptografado ([ADR 0002](adr/0002-hospedagem-e-infraestrutura.md)).
+6. ~~Onde guardar os backups semanais?~~ Decidido: bucket S3 privado na AWS, com dump criptografado ([ADR 0004](adr/0004-backups-no-s3.md), que substitui o R2 do ADR 0002).
 7. Login: conta Google ou e-mail com link mágico? Decidir em ADR antes do login.
 8. Versão do Android dos três celulares, para fechar a versão mínima do app de captura.
 9. Critérios de aceite dos requisitos transversais (RF-I e RF-N): escrever antes da etapa em que cada um entra (Identidade na etapa 1, Notificações como serviço na etapa 5).
