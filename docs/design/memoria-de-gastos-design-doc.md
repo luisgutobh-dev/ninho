@@ -397,6 +397,7 @@ Conclusão: a escala real pressiona fotos e fila antes de CPU ou banco. O teste 
 ## 13. Testes
 
 - **Domínio:** a maior parte. Anotação (estados, valor, mês fechado), Dinheiro, Mês de referência no fuso, regra de anotação parecida, leitores por banco (tabela de exemplos anonimizados, incluindo os do protótipo: texto sem valor, valor com letra O no lugar de zero).
+- **Casos de uso com adaptadores em memória:** cada porta de saída tem um adaptador em memória e uma suíte de contrato que roda contra ele e contra o real ([ADR 0007](../adr/0007-ordem-de-desenvolvimento-de-cada-card.md)).
 - **Integração com containers reais:** Postgres (bloqueio no fechamento, idempotência do PUT), MongoDB (TTL), emulador de SNS e SQS do [ADR 0005](../adr/0005-ambiente-local-espelha-a-nuvem.md) (outbox → SNS → SQS → DLQ).
 - **Contrato:** OpenAPI entre PWA e API; esquema dos eventos compartilhado com o serviço de Notificações.
 - **E2E (poucos):** anotar offline e sincronizar; fechar o mês; captura de ponta a ponta com um aparelho simulado.
