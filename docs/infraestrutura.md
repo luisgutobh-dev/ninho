@@ -16,7 +16,7 @@ Um desenho único de onde roda cada peça do Ninho, montado a partir dos design 
 
 As peças compartilhadas (Identidade, Notificações, observabilidade, CI/CD, backup) aparecem desde já, porque a Memória de gastos depende delas.
 
-**Fontes:** [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md) (hospedagem e mensageria), [ADR 0003](adr/0003-notificacoes-recebe-so-comandos.md) (Notificações recebe só comandos), [ADR 0004](adr/0004-backups-no-s3.md) (backups no S3) [ADR 0005](adr/0005-ambiente-local-espelha-a-nuvem.md) (ambiente local) e a D4 do design doc da Memória de gastos (fotos no Supabase Storage).
+**Fontes:** [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md) (hospedagem e mensageria), [ADR 0003](adr/0003-notificacoes-recebe-so-comandos.md) (Notificações recebe só comandos), [ADR 0004](adr/0004-backups-no-s3.md) (backups no S3) [ADR 0005](adr/0005-ambiente-local-espelha-a-nuvem.md) (ambiente local), [ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md) (MVP no PC de casa) e a D4 do design doc da Memória de gastos (fotos no Supabase Storage).
 
 ## Desenho global
 
@@ -227,6 +227,49 @@ flowchart LR
 | S3 de backups | Não roda localmente | |
 
 Custo: US$ 0. Nenhuma ferramenta local exige conta paga ou token.
+
+### Perfil casa: a família usa o MVP no PC antes da nuvem
+
+Fonte: [ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md). Uma segunda pilha, separada da de desenvolvimento, com os dados reais da família, até a mudança para a nuvem.
+
+```mermaid
+flowchart LR
+  subgraph TS["Rede privada Tailscale · grátis"]
+    CEL[Celulares dos responsáveis<br/>Chrome + Tailscale]
+    subgraph PC["PC do mantenedor · Windows + WSL 2"]
+      SERVE[tailscale serve<br/>HTTPS *.ts.net]
+      CADDY[Caddy<br/>build do PWA]
+      MONO[Monólito<br/>imagem do Lightsail]
+      subgraph SUPA["CLI do Supabase · ninho-casa"]
+        PG[(Postgres)]
+        ST[(Storage · cupons)]
+      end
+      BK[Backup diário<br/>Agendador de Tarefas]
+    end
+  end
+  OD[(OneDrive<br/>dumps criptografados, 8 semanas)]
+
+  CEL --> SERVE
+  SERVE --> CADDY
+  SERVE --> MONO
+  SERVE -- URL assinada --> ST
+  MONO --> PG
+  MONO --> ST
+  BK --> PG
+  BK --> ST
+  BK --> OD
+```
+
+| Peça | No PC, perfil casa | Custo |
+| --- | --- | --- |
+| Postgres, Storage, Auth | Segunda pilha da CLI do Supabase (`ninho-casa`), sem reset | US$ 0 |
+| Monólito | Imagem do Lightsail, `restart: unless-stopped` | US$ 0 |
+| PWA | Build do Vite servido pelo Caddy | US$ 0 |
+| Entrada HTTPS | Tailscale Personal (`tailscale serve`), só os responsáveis | US$ 0 |
+| Backup | Dump diário criptografado numa pasta do OneDrive, 8 semanas | US$ 0 |
+| Fase 2 | Não roda na casa; começa na nuvem | |
+
+A mudança para a nuvem acontece quando o critério de parada do PRD do módulo for avaliado e a fase 2 for começar, ou antes, se o PC atrapalhar o uso. O roteiro está no ADR 0006.
 
 ## Gastos estimados
 
