@@ -91,7 +91,7 @@ O portão é o que precisa ser verdade para avançar ao passo seguinte. Toda sa�
 | --- | --- |
 | 1 a 4 | Feitos. Descoberta com 1 de 3 conversas; as outras duas podem esperar |
 | 5 a 7 | Feitos para o MVP (PRD do módulo, domínio e design doc ainda com status de proposta) |
-| 8 | Em andamento: faltam os ADRs de login, front, acesso a dados e fronteira entre módulos |
+| 8 | Em andamento: faltam os ADRs de login, front, acesso a dados e fronteira entre módulos; ambiente local no ADR 0005 e MVP no PC de casa no ADR 0006 (propostas) |
 | 9 | Próximo: aguarda o apetite do módulo, depois o pitch |
 | 10 a 15 | Não começados |
 
@@ -184,9 +184,11 @@ Antes da primeira feature, o repositório precisa ter:
 - skills do projeto em `.claude/skills/`;
 - CI no GitHub Actions: testes, lint, fitness functions (dependency-cruiser), revisor automático e teto de custo por execução de agente;
 - observabilidade básica: OpenTelemetry, política de logs com mascaramento, telemetria de tokens do Claude Code;
-- feature flags e ambientes (local com Docker Compose, produção);
+- feature flags e ambientes (local espelhando a nuvem pelo [ADR 0005](adr/0005-ambiente-local-espelha-a-nuvem.md): `compose.yaml`, `supabase/config.toml`, `.env.example` e `scripts/dev-up`; produção);
 - infraestrutura base provisionada por código (ADR 0002): contas, Lightsail, Supabase, bucket de backups e dump semanal (ADR 0004), segredos e deploy por OIDC;
 - controles de custo de [`docs/infraestrutura.md`](infraestrutura.md) ligados antes do primeiro deploy: AWS Budgets com alertas e ação em 100%, Cost Anomaly Detection, alertas de cota gratuita e alarmes do CloudWatch.
+
+**Etapa em casa (ADR 0006):** a Memória de gastos começa rodando no PC do mantenedor, no perfil casa do [ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md). Nessa etapa, a fundação entrega CI, fitness functions, ambiente local, perfil casa e backup no OneDrive; a infraestrutura de nuvem, o deploy por OIDC e os controles de custo da AWS entram antes da mudança para a nuvem, que acontece quando a fase 2 for começar.
 
 Depois, um **walking skeleton**: uma fatia fina de ponta a ponta já no ar (login → família → tela inicial vazia, com papéis, já em hexagonal), com deploy automático a cada merge. Toda feature nasce em cima dele. A fundação também é quebrada em cards (passo 11).
 

@@ -16,7 +16,7 @@ Um desenho único de onde roda cada peça do Ninho, montado a partir dos design 
 
 As peças compartilhadas (Identidade, Notificações, observabilidade, CI/CD, backup) aparecem desde já, porque a Memória de gastos depende delas.
 
-**Fontes:** [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md) (hospedagem e mensageria), [ADR 0003](adr/0003-notificacoes-recebe-so-comandos.md) (Notificações recebe só comandos), [ADR 0004](adr/0004-backups-no-s3.md) (backups no S3) e a D4 do design doc da Memória de gastos (fotos no Supabase Storage).
+**Fontes:** [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md) (hospedagem e mensageria), [ADR 0003](adr/0003-notificacoes-recebe-so-comandos.md) (Notificações recebe só comandos), [ADR 0004](adr/0004-backups-no-s3.md) (backups no S3) [ADR 0005](adr/0005-ambiente-local-espelha-a-nuvem.md) (ambiente local), [ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md) (MVP no PC de casa) e a D4 do design doc da Memória de gastos (fotos no Supabase Storage).
 
 ## Desenho global
 
@@ -85,7 +85,7 @@ flowchart LR
 | Upstash Redis | Grátis | Cache, placar e rate limit | Memória de gastos |
 | GitHub Actions | Grátis | CI, deploy e dump semanal | Todos |
 | Observabilidade | Grafana Cloud, Sentry, PostHog (grátis) | Traces, métricas, erros e eventos de produto | Todos |
-| Ambiente local | Docker Compose com Postgres, MongoDB, Redis e LocalStack | Desenvolvimento e testes de integração | Todos |
+| Ambiente local | CLI do Supabase e Docker Compose com perfis; detalhe em "Ambiente local" | Desenvolvimento e testes de integração | Todos |
 
 A coluna "Módulos que usam" cresce a cada design doc novo. Um componente novo só entra no desenho global se nenhum dos que já existem servir.
 
@@ -169,11 +169,107 @@ Linhas tracejadas são leitura ou telemetria. O que diz "fase 2" entra com a cap
 | Celular (fora da loja) | App Android de captura, com fila local | Memória de gastos | Fase 2 | Design doc |
 | GitHub Actions (grátis) | CI, deploy no Lightsail, dump semanal para o S3 | Todos | Fundação | ADR 0002, ADR 0004 |
 | Grafana Cloud, Sentry, PostHog (grátis) | Traces e métricas, erros, eventos de produto | Todos | MVP | ADR 0002 |
-| Local | Docker Compose: Postgres, MongoDB, Redis e LocalStack (SNS e SQS) | Todos | Desenvolvimento | ADR 0002 |
+| Local | CLI do Supabase (Postgres, Storage) e Docker Compose; fase 2 com Floci (SNS e SQS), MongoDB, Redis e Mailpit | Memória de gastos | Desenvolvimento | ADR 0005 |
 
 ### Rotina, Agenda e lembretes, Consumo e Despensa
 
 Entram aqui, cada um com a sua seção, quando tiverem design doc.
+
+## Ambiente local
+
+Fonte: [ADR 0005](adr/0005-ambiente-local-espelha-a-nuvem.md). As mesmas peças da nuvem rodam em Docker na máquina do mantenedor, e só a configuração muda (endpoints, chaves e flags no `.env`). O adaptador é o mesmo de produção.
+
+```mermaid
+flowchart LR
+  DEV[Navegador<br/>localhost]
+
+  subgraph HOST["Máquina do mantenedor · Windows + WSL 2"]
+    PWA[PWA<br/>Vite dev server]
+    MONO[Monólito NestJS<br/>npm start:dev ou imagem do Lightsail]
+
+    subgraph SUPA["CLI do Supabase · supabase start"]
+      PG[(Postgres)]
+      ST[(Storage · bucket cupons)]
+      AUTH[Auth · se o ADR do login escolher]
+    end
+
+    subgraph COMPOSE["Docker Compose · perfis"]
+      OBS[otel-lgtm<br/>perfil obs]
+      FLOCI[[Floci · SNS e SQS<br/>perfil fase2]]
+      MONGO[(MongoDB<br/>perfil fase2)]
+      REDIS[(Redis<br/>perfil fase2)]
+      MAIL[Mailpit<br/>perfil fase2]
+    end
+  end
+
+  DEV --> PWA
+  PWA --> MONO
+  PWA -- URL assinada --> ST
+  MONO --> PG
+  MONO --> ST
+  MONO -.-> OBS
+  MONO -.-> FLOCI
+  MONO -.-> MONGO
+  MONO -.-> REDIS
+  MONO -.-> MAIL
+```
+
+| Peça na nuvem | Local | Fase |
+| --- | --- | --- |
+| Postgres e Storage (Supabase) | CLI do Supabase, mesmas imagens | MVP |
+| Monólito (Lightsail) | Processo no host; a mesma imagem Docker no perfil `app` | MVP |
+| PWA (Vercel) | Vite em `localhost` (service worker e Web Push funcionam sem HTTPS) | MVP |
+| Grafana Cloud | `grafana/otel-lgtm`, perfil `obs` | MVP, opcional |
+| Sentry e PostHog | Desligados (sem DSN nem chave) | MVP |
+| SNS e SQS | Floci, perfil `fase2` (spike antes) | Fase 2 |
+| MongoDB Atlas, Upstash Redis | Imagens `mongo` e `redis`, perfil `fase2` | Fase 2 |
+| E-mail | Mailpit, perfil `fase2` | Fase 2 |
+| S3 de backups | Não roda localmente | |
+
+Custo: US$ 0. Nenhuma ferramenta local exige conta paga ou token.
+
+### Perfil casa: a família usa o MVP no PC antes da nuvem
+
+Fonte: [ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md). Uma segunda pilha, separada da de desenvolvimento, com os dados reais da família, até a mudança para a nuvem.
+
+```mermaid
+flowchart LR
+  subgraph TS["Rede privada Tailscale · grátis"]
+    CEL[Celulares dos responsáveis<br/>Chrome + Tailscale]
+    subgraph PC["PC do mantenedor · Windows + WSL 2"]
+      SERVE[tailscale serve<br/>HTTPS *.ts.net]
+      CADDY[Caddy<br/>build do PWA]
+      MONO[Monólito<br/>imagem do Lightsail]
+      subgraph SUPA["CLI do Supabase · ninho-casa"]
+        PG[(Postgres)]
+        ST[(Storage · cupons)]
+      end
+      BK[Backup diário<br/>Agendador de Tarefas]
+    end
+  end
+  OD[(OneDrive<br/>dumps criptografados, 8 semanas)]
+
+  CEL --> SERVE
+  SERVE --> CADDY
+  SERVE --> MONO
+  SERVE -- URL assinada --> ST
+  MONO --> PG
+  MONO --> ST
+  BK --> PG
+  BK --> ST
+  BK --> OD
+```
+
+| Peça | No PC, perfil casa | Custo |
+| --- | --- | --- |
+| Postgres, Storage, Auth | Segunda pilha da CLI do Supabase (`ninho-casa`), sem reset | US$ 0 |
+| Monólito | Imagem do Lightsail, `restart: unless-stopped` | US$ 0 |
+| PWA | Build do Vite servido pelo Caddy | US$ 0 |
+| Entrada HTTPS | Tailscale Personal (`tailscale serve`), só os responsáveis | US$ 0 |
+| Backup | Dump diário criptografado numa pasta do OneDrive, 8 semanas | US$ 0 |
+| Fase 2 | Não roda na casa; começa na nuvem | |
+
+A mudança para a nuvem acontece quando o critério de parada do PRD do módulo for avaliado e a fase 2 for começar, ou antes, se o PC atrapalhar o uso. O roteiro está no ADR 0006.
 
 ## Gastos estimados
 
@@ -205,7 +301,7 @@ O desenho de custo depende de duas coisas: a AWS é o único ambiente com cartã
 | Credencial da AWS vazada | Chave de acesso no repositório público, num log ou no `.env` de um agente; alguém sobe máquinas para mineração | Alto: centenas ou milhares de dólares em horas | Nenhuma chave de longa duração: GitHub Actions entra por OIDC, e o Lightsail usa papel próprio. Conta raiz com MFA e sem chave de acesso. Usuário IAM do dia a dia com permissão mínima. Varredura de segredos ligada no GitHub. Ação do AWS Budgets em 100% que aplica uma política de negação para criar recursos |
 | Recurso esquecido ligado | Instância, snapshot, IP fixo ou bucket criado num teste e não apagado | Médio: alguns dólares por mês, acumulando | Toda a AWS criada por infraestrutura como código (ADR 0002), sem nada criado à mão. Tag `projeto=ninho` em tudo. Revisão mensal do Cost Explorer no passo 14 (Operação) do processo |
 | Loop de polling ou de retry | Consumidor sem long polling (polling curto em laço), ou mensagem envenenada que volta para a fila sem parar | Baixo a médio: estoura a cota da SQS; 1 milhão de requisições a mais custa cerca de US$ 0,40 | Long polling de 20 s obrigatório nos adaptadores. `maxReceiveCount` de 5 manda a mensagem envenenada para a DLQ. Alarme do CloudWatch no número de requisições por fila |
-| Loop entre SNS e SQS | Um consumidor publica um evento que volta para a própria fila | Baixo a médio: mensagens multiplicando | Regra de desenho do ADR 0003: consumidor não republica o mesmo tipo de evento; filter policy por tipo. Teste de integração no LocalStack para cada assinatura nova |
+| Loop entre SNS e SQS | Um consumidor publica um evento que volta para a própria fila | Baixo a médio: mensagens multiplicando | Regra de desenho do ADR 0003: consumidor não republica o mesmo tipo de evento; filter policy por tipo. Teste de integração no emulador local (ADR 0005) para cada assinatura nova |
 | Backups crescendo sem limite | Regra de ciclo de vida ausente ou apagada | Baixo: centavos por mês, crescendo | Regra de 8 semanas no código de infraestrutura (ADR 0004), com teste que confere a regra |
 | Plano gratuito vira pago | Cartão cadastrado num terceiro, que faz upgrade automático no limite | Médio | Regra do ADR 0002: nenhum terceiro com cartão. No limite, o serviço para, o alerta de observabilidade avisa e a peça troca de plano gratuito ou de adaptador |
 | Plano gratuito muda as regras | O fornecedor reduz a cota ou acaba com o plano | Médio: a peça para | Limites conferidos antes do deploy e monitorados; troca de adaptador pela porta (RNT-02); a AWS só entra se não houver outra opção gratuita, por ADR novo |
