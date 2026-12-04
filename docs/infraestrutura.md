@@ -94,17 +94,50 @@ Linhas tracejadas são leitura ou telemetria. O que diz "fase 2" entra com a cap
 | Grafana Cloud, Sentry, PostHog (grátis) | Traces e métricas, erros, eventos de produto | Todos | MVP | ADR 0002 |
 | Local | Docker Compose: Postgres, MongoDB, Redis e LocalStack (SNS e SQS) | Todos | Desenvolvimento | ADR 0002 |
 
-## Custo
+## Gastos estimados
 
-| Peça | Custo estimado por mês |
-| --- | --- |
-| Lightsail 1 GB | Cerca de US$ 7 |
-| S3 de backups | Centavos |
-| SNS e SQS | US$ 0 dentro da cota gratuita (ver a conta de polling no ADR 0002) |
-| Demais ambientes | US$ 0 nos planos gratuitos |
-| **Total** | **Abaixo de US$ 10, com alerta no AWS Budgets** |
+Estimativa para uma família, com os preços de referência de dez/2026. Confira no console de cada serviço antes do primeiro deploy.
 
-Valores aproximados; confira no console antes do primeiro deploy.
+| Peça | Como cobra | Uso estimado | Custo por mês |
+| --- | --- | --- | --- |
+| AWS Lightsail 1 GB | Preço fixo, com IPv4, disco e cota de tráfego incluídos | Uma instância sempre ligada | Cerca de US$ 7 |
+| Snapshots do Lightsail | Por GB guardado | Opcional; um snapshot antes de cada mudança grande, apagado depois | Centavos, se houver |
+| AWS S3 (backups) | Por GB guardado e por requisição | Até 8 dumps semanais de poucas dezenas de MB | Centavos |
+| AWS SNS | Cota gratuita permanente de 1 milhão de publicações | Algumas centenas de eventos por mês | US$ 0 |
+| AWS SQS | Cota gratuita permanente de 1 milhão de requisições | Cerca de 260 mil (2 filas com long polling de 20 s) mais as mensagens | US$ 0 |
+| Supabase (Postgres e Storage) | Plano gratuito, sem cartão: no limite, para ou pausa, não cobra | Poucos MB no banco; cerca de 5 MB de fotos por mês | US$ 0 |
+| MongoDB Atlas, Upstash, Vercel | Plano gratuito, sem cartão | Muito abaixo dos limites | US$ 0 |
+| Grafana Cloud, Sentry, PostHog | Plano gratuito, sem cartão | Abaixo dos limites, com amostragem se precisar | US$ 0 |
+| GitHub Actions | Gratuito para repositório público | CI, deploy e dump semanal | US$ 0 |
+| **Total** | | | **Cerca de US$ 7 a 8, com teto de US$ 10** |
+
+**Fase 2 em diante:** as duas filas da Memória de gastos já estão na conta acima. Cada fila nova soma cerca de 130 mil requisições por mês de polling. Com 5 filas, o total fica perto de 650 mil, ainda dentro da cota.
+
+**Fora desta conta:** os custos de IA da fase de IA (tokens por feature) têm orçamento e alerta próprios no RNT-23 e entram aqui quando houver design doc.
+
+## Riscos de o custo sair do controle
+
+O desenho de custo depende de duas coisas: a AWS é o único ambiente com cartão, e todo o resto fica em plano gratuito que para em vez de cobrar. Os riscos são o que quebra uma dessas duas premissas.
+
+| Risco | Como acontece | Impacto | Mitigação |
+| --- | --- | --- | --- |
+| Credencial da AWS vazada | Chave de acesso no repositório público, num log ou no `.env` de um agente; alguém sobe máquinas para mineração | Alto: centenas ou milhares de dólares em horas | Nenhuma chave de longa duração: GitHub Actions entra por OIDC, e o Lightsail usa papel próprio. Conta raiz com MFA e sem chave de acesso. Usuário IAM do dia a dia com permissão mínima. Varredura de segredos ligada no GitHub. Ação do AWS Budgets em 100% que aplica uma política de negação para criar recursos |
+| Recurso esquecido ligado | Instância, snapshot, IP fixo ou bucket criado num teste e não apagado | Médio: alguns dólares por mês, acumulando | Toda a AWS criada por infraestrutura como código (ADR 0002), sem nada criado à mão. Tag `projeto=ninho` em tudo. Revisão mensal do Cost Explorer no passo 14 (Operação) do processo |
+| Loop de polling ou de retry | Consumidor sem long polling (polling curto em laço), ou mensagem envenenada que volta para a fila sem parar | Baixo a médio: estoura a cota da SQS; 1 milhão de requisições a mais custa cerca de US$ 0,40 | Long polling de 20 s obrigatório nos adaptadores. `maxReceiveCount` de 5 manda a mensagem envenenada para a DLQ. Alarme do CloudWatch no número de requisições por fila |
+| Loop entre SNS e SQS | Um consumidor publica um evento que volta para a própria fila | Baixo a médio: mensagens multiplicando | Regra de desenho do ADR 0003: consumidor não republica o mesmo tipo de evento; filter policy por tipo. Teste de integração no LocalStack para cada assinatura nova |
+| Backups crescendo sem limite | Regra de ciclo de vida ausente ou apagada | Baixo: centavos por mês, crescendo | Regra de 8 semanas no código de infraestrutura (ADR 0004), com teste que confere a regra |
+| Plano gratuito vira pago | Cartão cadastrado num terceiro, que faz upgrade automático no limite | Médio | Regra do ADR 0002: nenhum terceiro com cartão. No limite, o serviço para, o alerta de observabilidade avisa e a peça troca de plano gratuito ou de adaptador |
+| Plano gratuito muda as regras | O fornecedor reduz a cota ou acaba com o plano | Médio: a peça para | Limites conferidos antes do deploy e monitorados; troca de adaptador pela porta (RNT-02); a AWS só entra se não houver outra opção gratuita, por ADR novo |
+| Tráfego acima da cota do Lightsail | Download em massa de fotos ou abuso da API | Baixo para uma família | Fotos saem do Supabase, não da instância. Rate limit na API de captura. Alarme de tráfego do Lightsail |
+
+**Alertas e limites que precisam existir antes do primeiro deploy**
+
+- **AWS Budgets:** orçamento de US$ 10 por mês, com alertas por e-mail em 50%, 80% e 100% do gasto real e em 100% do gasto previsto para o mês.
+- **Ação do AWS Budgets em 100%:** aplica uma política IAM que nega criar ou ligar recursos. O que já está rodando continua, e nada novo nasce até alguém olhar.
+- **AWS Cost Anomaly Detection:** ligado, com aviso por e-mail para qualquer anomalia acima de US$ 2.
+- **Alertas de cota gratuita da AWS:** ligados, com aviso quando o uso de SQS ou SNS passar de 85% da cota.
+- **Alarmes no CloudWatch:** requisições por fila SQS acima de 50 mil por dia; mensagem na DLQ; tráfego do Lightsail acima de 80% da cota do plano.
+- **Revisão mensal:** no passo 14 (Operação), o mantenedor olha o Cost Explorer e a lista de recursos com a tag `projeto=ninho`. Qualquer recurso sem fonte no código de infraestrutura é apagado ou entra no código.
 
 ## Como este arquivo cresce
 
