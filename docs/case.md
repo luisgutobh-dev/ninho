@@ -83,7 +83,7 @@ O case é o **Ninho**, um app para a família usar no dia a dia, no navegador e 
 | Front web e celular | React como PWA instalável, na Vercel | Cache no cliente, uso offline |
 | App de captura | Android (Kotlin ou React Native), instalado fora da loja | Leitura de notificações, fila local offline, envio idempotente |
 | Backend | NestJS, monólito modular com um módulo por área, no AWS Lightsail | Fronteiras de domínio e, depois, extração de um serviço |
-| Banco transacional | PostgreSQL no Supabase, usado só como banco | Transações e constraints |
+| Banco transacional | PostgreSQL no Supabase, usado como banco e, para as fotos dos cupons, como armazenamento (Supabase Storage) | Transações e constraints |
 | Banco de documentos | MongoDB (Atlas, plano gratuito) | Notificações brutas, mural, auditoria, séries temporais |
 | Cache e placar | Redis (Upstash, plano gratuito) | Cache-aside, TTL, sorted sets, rate limit |
 | Mensageria | Amazon SNS e SQS (cota gratuita), com LocalStack localmente | At-least-once, DLQ, retry com backoff, consumidor idempotente, mensagens com atraso |

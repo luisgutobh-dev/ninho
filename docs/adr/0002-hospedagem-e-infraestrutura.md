@@ -4,7 +4,7 @@ Data: 26/11/2026
 
 ## Status
 
-Aceita. A entrega para Notificações (a fila `notificacoes-entregas` assinando eventos dos outros contextos) foi substituída pelo [ADR 0003](0003-notificacoes-recebe-so-comandos.md).
+Aceita. A entrega para Notificações (a fila `notificacoes-entregas` assinando eventos dos outros contextos) foi substituída pelo [ADR 0003](0003-notificacoes-recebe-so-comandos.md). A linha "Backups" (Cloudflare R2) foi substituída pelo [ADR 0004](0004-backups-no-s3.md).
 
 ## Contexto
 
