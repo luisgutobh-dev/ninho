@@ -404,7 +404,7 @@ Conclusão: a escala real pressiona fotos e fila antes de CPU ou banco. O teste 
 
 ## 14. Plano de entrega
 
-Stories na ordem, uma por PR, cada uma atrás da feature flag `memoria-de-gastos`:
+Stories na ordem, cada uma atrás da feature flag `memoria-de-gastos`. Uma story pode virar mais de um PR: cada PR deve ser revisável em 20 a 30 minutos, e os PRs da mesma story entram em sequência, atrás da mesma flag (por exemplo, a 6 em conciliar, editar e excluir; a 7 em fechar, reabrir e registro do fechamento).
 
 1. Meios de pagamento da família (RF-G-12).
 2. Anotar online, com os padrões e o desfazer (RF-G-01, sem offline e sem foto).
