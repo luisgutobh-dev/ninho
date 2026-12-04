@@ -295,11 +295,11 @@ Cada linha marcada com ADR é uma decisão a registrar antes da etapa em que ela
 
 | Opção | Prós | Contras |
 | --- | --- | --- |
-| **Cloudflare R2 com URL assinada** | 10 GB grátis, sem custo de saída; já está no ADR 0002 para backups (bucket separado) | Mais um segredo; política de acesso própria |
-| Supabase Storage | Junto do Postgres; 1 GB grátis | Cota menor; acopla ao Supabase além do banco, contra "usado só como banco" |
+| **Supabase Storage com URL assinada** | Nenhum ambiente novo para gerenciar: mesma conta e mesmo painel do Postgres; 1 GB grátis, suficiente para a família (cerca de 5 MB por mês, com retenção de 30 dias) | Cota menor; acopla ao Supabase além do banco; sem regra de ciclo de vida nativa, então a retenção depende só do job |
+| Cloudflare R2 com URL assinada | 10 GB grátis, sem custo de saída, regra de ciclo de vida nativa | Mais um ambiente, um segredo e uma política de acesso para gerenciar |
 | Postgres (`bytea`) ou GridFS no MongoDB | Nenhuma peça nova | Infla banco e backup; a API passa a carregar os bytes |
 
-**Recomendação:** R2, bucket próprio, URLs de 5 minutos e regra de ciclo de vida que apaga o objeto 30 dias depois do envio, como segunda garantia além do job. Para uma família, são poucos megabytes por mês.
+**Decisão (Guto, 03/12/2026):** Supabase Storage, para não ter mais um ambiente a gerenciar. Bucket privado `cupons`, acessado só pelo backend com a chave de serviço; o PWA envia por URL de upload assinada e lê por URL assinada de 5 minutos. O job diário apaga as fotos com mais de 30 dias e é a única garantia da retenção, então ele precisa de alerta se falhar. Para uma família, são poucos megabytes por mês, bem abaixo de 1 GB. O armazenamento fica atrás da porta de fotos, e trocar para o R2 é só trocar o adaptador se a cota apertar.
 
 A foto entra no MVP como teste: se em 4 semanas ninguém anexar, ela sai (pergunta 5 do PRD). Por isso a story 4 do plano é isolada atrás da própria flag `foto-cupom`.
 
@@ -352,7 +352,7 @@ O módulo só precisa de uma sessão que diga família, membro e papel. As opç�
 | Fila da captura | Outbox → SNS → SQS com DLQ | Outbox lida direto por um worker com `FOR UPDATE SKIP LOCKED` | Sim (porta `PublicadorDeEventos`) |
 | Texto bruto | MongoDB com TTL | Postgres `jsonb` + job | Sim (porta `ArquivoDeNotificacoes`) |
 | Rate limit | Redis | Contador em memória | Sim |
-| Fotos | R2 | R2 (igual) | Não se aplica |
+| Fotos | Supabase Storage | Supabase Storage (igual) | Não se aplica |
 | Pergunta | Notificações por Web Push | Lista de perguntas no PWA, sem push | Sim (porta `Avisos`) |
 
 As duas versões rodam a mesma suíte de testes de aplicação. O ADR comparativo mede latência da captura, linhas de código e custo das duas.
