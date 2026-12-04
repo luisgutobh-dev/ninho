@@ -1,8 +1,8 @@
 # PRD: Ninho
 
-03/12/2026 · Proposta, versão 0.4
+04/12/2026 · Proposta, versão 0.5
 
-Documento de requisitos do Ninho, o app da família usado como case de system design. O contexto, a arquitetura e a ordem de construção estão no [case](case.md); este PRD fecha o que o produto faz e o que a engenharia se obriga a usar.
+Documento de requisitos do Ninho, o app da família usado como case de system design. O contexto, a arquitetura e a ordem de construção estão no [case](case.md); o jeito de trabalhar (passos, skills, portões, revisão e ciclo de card) está em [processos.md](processos.md). Este PRD fecha só o que o produto faz e o que a engenharia se obriga a usar.
 
 **Status:** proposta em revisão (issue #1).
 **Para quem e que decisão apoia:** o mantenedor, para decidir que problema cada módulo resolve, em que ordem os módulos entram e o que a engenharia se obriga a usar.
@@ -13,6 +13,7 @@ Documento de requisitos do Ninho, o app da família usado como case de system de
 | 0.2 | 27/11/2026 | Identidade e família, Notificações, dados e privacidade, integrações, plataformas, métricas com definição e linha de base, evidências, risco de valor, orçamento de IA; conta própria do dependente decidida |
 | 0.3 | 28/11 a 03/12/2026 | Registro feito depois: fechamento só pelo administrador e RF-G-12 a 17 (PR #27); RNT-01 com 8 contextos (PR #34); formato do relatório do Mobills (PR #38) |
 | 0.4 | 03/12/2026 | Alinhado ao template de PRD: resumo com visão, evidência classificada, critério de parada, índice de módulos, tipo de cada risco; tecnologia fora dos requisitos não funcionais de produto, dos dados e das integrações (fica no case e nos ADRs) |
+| 0.5 | 04/12/2026 | Processo fora do PRD: roadmap só com o que entra para a família e a condição para entrar; entregas de processo (CLAUDE.md, skills, spec, revisor, documentação) apontam para [processos.md](processos.md) e para o case; pergunta 10 sobre a numeração das etapas |
 
 ## Resumo
 
@@ -101,7 +102,7 @@ Nenhum prefixo de ID é criado fora desta tabela.
 
 ## Requisitos funcionais
 
-Os identificadores (RF-G-01 etc.) são os usados nas issues e nas specs. Para o módulo com PRD próprio, aqui fica só o ID e uma linha; o texto completo e os critérios de aceite ficam no PRD do módulo. Identidade e Notificações são transversais e ficam detalhados aqui.
+Os identificadores (RF-G-01 etc.) são estáveis e citados nos outros documentos. Para o módulo com PRD próprio, aqui fica só o ID e uma linha; o texto completo e os critérios de aceite ficam no PRD do módulo. Identidade e Notificações são transversais e ficam detalhados aqui.
 
 ### Identidade e família (base de todos os módulos)
 
@@ -318,7 +319,7 @@ Estes requisitos não vêm do volume do Ninho: uma família de três cabe num Po
 
 | Risco ou premissa | Tipo | Impacto | Mitigação |
 | --- | --- | --- | --- |
-| A família não adota o Ninho ou não responde "o que foi isso?" (risco de valor, o maior) | Valor | O app vira mais uma coisa para manter, e as métricas de uso não saem do zero | Conversas com a família antes de cada módulo (`docs/discovery/`); MVP manual antes da captura automática; anotação e uso semanal medidos desde o primeiro mês; módulo sem uso por 4 semanas volta para o passo 1 do processo |
+| A família não adota o Ninho ou não responde "o que foi isso?" (risco de valor, o maior) | Valor | O app vira mais uma coisa para manter, e as métricas de uso não saem do zero | Descoberta com a família antes de cada módulo (passo 1 do [processo](processos.md)); MVP manual antes da captura automática; anotação e uso semanal medidos desde o primeiro mês; critério de parada (Objetivos e métricas) |
 | O Android restringe o acesso a notificações para apps instalados fora da loja | Viabilidade técnica | A captura automática não funciona sem configuração | Passo a passo de instalação com a liberação manual das configurações restritas; testar nos 3 celulares antes da captura automática |
 | Os bancos mudam o texto do push | Viabilidade técnica | Notificações não lidas | Leitor por banco com testes sobre exemplos reais anonimizados; o que falhar vai para a DLQ e aparece para o administrador (RF-G-08) |
 | Supabase gratuito pausa após uma semana sem atividade | Viabilidade técnica | Projeto pausado | Tarefa agendada que mantém o banco ativo; app Android guarda e reenvia |
@@ -331,19 +332,22 @@ Estes requisitos não vêm do volume do Ninho: uma família de três cabe num Po
 
 ## Roadmap
 
-| Etapa | Entrega |
-| --- | --- |
-| 1 | Repositório, CLAUDE.md, primeira skill, login, família, membros e papéis |
-| 2 | Este PRD revisado, design doc da Memória de gastos, primeiros ADRs |
-| 3 | Memória de gastos (MVP) com spec, testes antes do código, revisor no CI e observabilidade básica |
-| 4 | Rotina (MVP), captura automática no Android, fila, cache, tempo real e offline |
-| 5 | Agenda e lembretes; Notificações extraído como serviço; outbox, Google Calendar, CQRS leve; versão simplificada e ADR comparativo |
-| 6 | Refatoração com DDD |
-| 7 | Consumo: migração, detecção de falhas, SLOs, carga sintética e teste de falha |
-| 8 | ADR do front, contexto e modelo de ameaças, agentes revisor e de operação, DORA |
-| 9 | Despensa (MVP) com processo de produto e métricas de negócio |
-| 10 | IA no Ninho com evals |
+Ordem em que os módulos chegam à família e o que precisa ser verdade para cada um entrar. Como cada módulo é construído (PRD do módulo, design doc, ADRs, shaping, cards, lançamento e medição) está em [processos.md](processos.md). O que cada etapa exercita de system design e de harness está na [ordem de construção do case](case.md#ordem-de-construção).
 
+| Etapa | O que entra para a família | Entra quando |
+| --- | --- | --- |
+| 1 | Identidade e família: login, família, membros e papéis (RF-I-01 a 06) | ADR do login decidido (pergunta 7) |
+| 2 | Nada novo: documentação e decisões do primeiro módulo | |
+| 3 | Memória de gastos, MVP (RF-G-01 a 04, RF-G-12 a 16) | Identidade no ar; linha de base de esquecidos medida no fechamento de dezembro |
+| 4 | Rotina, MVP (RF-R-01 a 06); captura automática da Memória de gastos (RF-G-05 a 08, RF-G-17) | Captura: 4 semanas do MVP no ar sem disparar o critério de parada do módulo |
+| 5 | Agenda e lembretes, MVP (RF-A-01 a 06); Notificações como serviço (RF-N-01 a 06) | Depois da Rotina, pela ordem do case |
+| 6 | Nada novo: refatoração com DDD | |
+| 7 | Consumo, MVP (RF-C-01 a 07) | Agenda no ar, porque o alerta usa as Notificações |
+| 8 | Nada novo: trabalho de engenharia e estudo (ver case) | |
+| 9 | Despensa, MVP (RF-D-01 a 03) | Rotina no ar, porque o item que acabou vai para as listas dela |
+| 10 | IA: anotação por foto e voz (RF-G-11), leitura do medidor por foto, assistente de cardápio (RNT-22) | Orçamento de IA no ar (RNF-P-11, RNT-23) |
+
+Regra para todas as etapas: um módulo sem uso por 4 semanas volta para a descoberta antes de qualquer fase nova (critério de parada em Objetivos e métricas).
 
 ## Perguntas em aberto
 
@@ -356,3 +360,4 @@ Estes requisitos não vêm do volume do Ninho: uma família de três cabe num Po
 7. Login: conta Google ou e-mail com link mágico? Decidir em ADR antes do login.
 8. Versão do Android dos três celulares, para fechar a versão mínima do app de captura.
 9. Critérios de aceite dos requisitos transversais (RF-I e RF-N): escrever antes da etapa em que cada um entra (Identidade na etapa 1, Notificações como serviço na etapa 5).
+10. A numeração das etapas diverge do case: o case tem 12 etapas (a 8 do PRD vira 8, 9 e 10 no case, e Despensa e IA ficam em 11 e 12). Qual numeração vale? Até decidir, as etapas 1 a 7 batem nos dois documentos.
