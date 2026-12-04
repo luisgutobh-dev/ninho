@@ -18,7 +18,84 @@ As peças compartilhadas (Identidade, Notificações, observabilidade, CI/CD, ba
 
 **Fontes:** [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md) (hospedagem e mensageria), [ADR 0003](adr/0003-notificacoes-recebe-so-comandos.md) (Notificações recebe só comandos), [ADR 0004](adr/0004-backups-no-s3.md) (backups no S3) e a D4 do design doc da Memória de gastos (fotos no Supabase Storage).
 
-## Desenho
+## Desenho global
+
+Cada componente aparece uma vez só, mesmo que vários módulos o usem. Os detalhes (filas, tópicos, buckets, coleções, fases) ficam na seção de cada módulo, em "Infraestrutura por módulo".
+
+```mermaid
+flowchart LR
+  USU[Família]
+  CEL[App de captura<br/>Android]
+  PWA[PWA<br/>Vercel]
+
+  subgraph AWS["AWS · único ambiente pago"]
+    subgraph LS["Lightsail"]
+      MONO[Monólito NestJS]
+      NOTIF[Notificações]
+    end
+    SNS[[SNS]]
+    SQS[[SQS + DLQ]]
+    S3[(S3 · backups)]
+  end
+
+  subgraph SUPA["Supabase"]
+    PG[(Postgres)]
+    ST[(Storage)]
+  end
+
+  ATLAS[(MongoDB Atlas)]
+  UPS[(Upstash Redis)]
+  GHA[GitHub Actions]
+  OBS[Observabilidade<br/>Grafana Cloud · Sentry · PostHog]
+
+  USU --> PWA
+  USU --> CEL
+  PWA --> MONO
+  PWA --> ST
+  CEL --> MONO
+  MONO --> PG
+  MONO --> ATLAS
+  MONO --> UPS
+  MONO --> SNS
+  SNS --> SQS
+  MONO --> SQS
+  SQS --> MONO
+  SQS --> NOTIF
+  NOTIF --> PWA
+  GHA --> LS
+  GHA --> S3
+  MONO -.-> OBS
+  PWA -.-> OBS
+```
+
+### Componentes
+
+| Componente | Ambiente | Papel | Módulos que usam |
+| --- | --- | --- | --- |
+| PWA | Vercel (grátis) | Telas, banco local e fila de envio offline | Memória de gastos |
+| App de captura | Celular Android, fora da loja | Lê notificações de compra e envia à API | Memória de gastos |
+| Monólito NestJS | AWS Lightsail (pago) | Um módulo por bounded context, outbox, jobs | Memória de gastos |
+| Notificações | AWS Lightsail (módulo do monólito, depois container Go) | Entrega de avisos por Web Push e e-mail | Memória de gastos |
+| SNS | AWS (cota grátis) | Eventos públicos entre contextos | Memória de gastos |
+| SQS + DLQ | AWS (cota grátis) | Uma fila por consumidor e comandos para Notificações | Memória de gastos |
+| S3 | AWS (pago, centavos) | Backups criptografados | Todos |
+| Postgres | Supabase (grátis) | Banco transacional e outbox | Memória de gastos |
+| Storage | Supabase (grátis) | Arquivos dos usuários (fotos) | Memória de gastos |
+| MongoDB Atlas | Grátis | Documentos com expiração | Memória de gastos |
+| Upstash Redis | Grátis | Cache, placar e rate limit | Memória de gastos |
+| GitHub Actions | Grátis | CI, deploy e dump semanal | Todos |
+| Observabilidade | Grafana Cloud, Sentry, PostHog (grátis) | Traces, métricas, erros e eventos de produto | Todos |
+| Ambiente local | Docker Compose com Postgres, MongoDB, Redis e LocalStack | Desenvolvimento e testes de integração | Todos |
+
+A coluna "Módulos que usam" cresce a cada design doc novo. Um componente novo só entra no desenho global se nenhum dos que já existem servir.
+
+## Infraestrutura por módulo
+
+### Memória de gastos
+
+Fonte: [design doc da Memória de gastos](design/memoria-de-gastos-design-doc.md).
+
+#### Desenho
 
 ```mermaid
 flowchart LR
@@ -73,9 +150,9 @@ flowchart LR
   PWA -.-> OBS
 ```
 
-Linhas tracejadas são leitura ou telemetria. O que diz "fase 2" entra com a captura automática; o MVP da Memória de gastos usa só PWA, monólito, Postgres e Storage.
+Linhas tracejadas são leitura ou telemetria. O que diz "fase 2" entra com a captura automática; o MVP usa só PWA, monólito, Postgres e Storage.
 
-## O que está onde
+#### O que está onde
 
 | Ambiente | Peça | Módulos que usam | Fase | Fonte |
 | --- | --- | --- | --- | --- |
@@ -93,6 +170,10 @@ Linhas tracejadas são leitura ou telemetria. O que diz "fase 2" entra com a cap
 | GitHub Actions (grátis) | CI, deploy no Lightsail, dump semanal para o S3 | Todos | Fundação | ADR 0002, ADR 0004 |
 | Grafana Cloud, Sentry, PostHog (grátis) | Traces e métricas, erros, eventos de produto | Todos | MVP | ADR 0002 |
 | Local | Docker Compose: Postgres, MongoDB, Redis e LocalStack (SNS e SQS) | Todos | Desenvolvimento | ADR 0002 |
+
+### Rotina, Agenda e lembretes, Consumo e Despensa
+
+Entram aqui, cada um com a sua seção, quando tiverem design doc.
 
 ## Gastos estimados
 
@@ -141,7 +222,7 @@ O desenho de custo depende de duas coisas: a AWS é o único ambiente com cartã
 
 ## Como este arquivo cresce
 
-- Cada design doc novo acrescenta ao desenho e às tabelas as peças do módulo, com a fase e a fonte. Isso faz parte do passo 7 do [processo](processos.md).
+- Cada design doc novo ganha uma seção em "Infraestrutura por módulo", com desenho e tabela detalhados, e acrescenta o módulo na coluna "Módulos que usam" do desenho global. Componente novo só entra no desenho global se nenhum dos existentes servir. Isso faz parte do passo 7 do [processo](processos.md).
 - Cada ADR que muda onde uma peça roda atualiza este arquivo no mesmo PR.
 - Uma peça nova só entra se tiver fonte (design doc ou ADR). Se não tiver, falta uma decisão, e ela vira ADR antes.
 - Ao acrescentar filas SQS, refaça a conta da cota de polling do ADR 0002.
