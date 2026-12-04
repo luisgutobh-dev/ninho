@@ -13,7 +13,7 @@ Documento de requisitos do Ninho, o app da família usado como case de system de
 | 0.2 | 27/11/2026 | Identidade e família, Notificações, dados e privacidade, integrações, plataformas, métricas com definição e linha de base, evidências, risco de valor, orçamento de IA; conta própria do dependente decidida |
 | 0.3 | 28/11 a 03/12/2026 | Registro feito depois: fechamento só pelo administrador e RF-G-12 a 17 (PR #27); RNT-01 com 8 contextos (PR #34); formato do relatório do Mobills (PR #38) |
 | 0.4 | 03/12/2026 | Alinhado ao template de PRD: resumo com visão, evidência classificada, critério de parada, índice de módulos, tipo de cada risco; tecnologia fora dos requisitos não funcionais de produto, dos dados e das integrações (fica no case e nos ADRs) |
-| 0.5 | 04/12/2026 | Processo fora do PRD: roadmap só com o que entra para a família e a condição para entrar; entregas de processo (CLAUDE.md, skills, spec, revisor, documentação) apontam para [processos.md](processos.md) e para o case; pergunta 10 sobre a numeração das etapas |
+| 0.5 | 04/12/2026 | Processo fora do PRD: roadmap só com o que entra para a família e a condição para entrar; entregas de processo (CLAUDE.md, skills, spec, revisor, documentação) apontam para [processos.md](processos.md) e para o case; numeração das etapas decidida (pergunta 10) e case alinhado |
 
 ## Resumo
 
@@ -360,4 +360,4 @@ Regra para todas as etapas: um módulo sem uso por 4 semanas volta para a descob
 7. Login: conta Google ou e-mail com link mágico? Decidir em ADR antes do login.
 8. Versão do Android dos três celulares, para fechar a versão mínima do app de captura.
 9. Critérios de aceite dos requisitos transversais (RF-I e RF-N): escrever antes da etapa em que cada um entra (Identidade na etapa 1, Notificações como serviço na etapa 5).
-10. A numeração das etapas diverge do case: o case tem 12 etapas (a 8 do PRD vira 8, 9 e 10 no case, e Despensa e IA ficam em 11 e 12). Qual numeração vale? Até decidir, as etapas 1 a 7 batem nos dois documentos.
+10. ~~A numeração das etapas diverge do case (10 no PRD, 12 no case). Qual vale?~~ Decidido em 04/12: vale a do PRD, com 10 etapas; o case foi atualizado (as etapas 8, 9 e 10 do case viraram a 8).
