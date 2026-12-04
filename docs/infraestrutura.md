@@ -1,0 +1,114 @@
+# Infraestrutura do Ninho
+
+03/12/2026 · Versão 0.1, com a Memória de gastos
+
+Um desenho único de onde roda cada peça do Ninho, montado a partir dos design docs dos módulos e dos ADRs. Este arquivo não decide nada: ele junta o que os design docs e os ADRs já decidiram. Quando os dois divergirem, valem o ADR e o design doc, e este arquivo é corrigido.
+
+**Módulos cobertos**
+
+| Módulo | Design doc | Neste desenho |
+| --- | --- | --- |
+| Memória de gastos | [memoria-de-gastos-design-doc.md](design/memoria-de-gastos-design-doc.md) | Sim |
+| Rotina | Ainda não tem | Entra quando o design doc existir |
+| Agenda e lembretes | Ainda não tem | Entra quando o design doc existir |
+| Consumo | Ainda não tem | Entra quando o design doc existir |
+| Despensa | Ainda não tem | Entra quando o design doc existir |
+
+As peças compartilhadas (Identidade, Notificações, observabilidade, CI/CD, backup) aparecem desde já, porque a Memória de gastos depende delas.
+
+**Fontes:** [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md) (hospedagem e mensageria), [ADR 0003](adr/0003-notificacoes-recebe-so-comandos.md) (Notificações recebe só comandos), [ADR 0004](adr/0004-backups-no-s3.md) (backups no S3) e a D4 do design doc da Memória de gastos (fotos no Supabase Storage).
+
+## Desenho
+
+```mermaid
+flowchart LR
+  subgraph USU["Família"]
+    RESP[Responsáveis]
+    CEL[Celular Android<br/>app de captura · fase 2]
+  end
+
+  subgraph VERCEL["Vercel · grátis"]
+    PWA[PWA React]
+  end
+
+  subgraph AWS["AWS · único ambiente pago, até US$ 10/mês"]
+    subgraph LS["Lightsail 1 GB · ~US$ 7/mês"]
+      MONO["Monólito NestJS<br/>módulo conciliacao<br/>relay da outbox · jobs"]
+      NOTIF["Notificações<br/>módulo do monólito; container Go depois da extração"]
+    end
+    SNS[["SNS · tópico ninho-conciliacao<br/>fase 2"]]
+    SQSC[["SQS · conciliacao-compras + DLQ<br/>fase 2"]]
+    SQSN[["SQS · notificacoes-entregas + DLQ<br/>fase 2"]]
+    S3[("S3 · backups criptografados<br/>8 semanas")]
+  end
+
+  subgraph SUPA["Supabase · grátis"]
+    PG[("Postgres<br/>anotações, meios de pagamento,<br/>fechamentos, outbox, auditoria")]
+    ST[("Storage · bucket privado cupons<br/>fotos por 30 dias")]
+  end
+
+  ATLAS[("MongoDB Atlas · grátis<br/>texto bruto das notificações, TTL 90 dias · fase 2")]
+  UPS[("Upstash Redis · grátis<br/>rate limit da captura · fase 2")]
+  GHA[GitHub Actions<br/>CI, deploy, dump semanal]
+  OBS[Grafana Cloud · Sentry · PostHog<br/>grátis]
+
+  RESP --> PWA
+  RESP -.-> CEL
+  PWA -- REST --> MONO
+  PWA -- URL assinada --> ST
+  CEL -- compras capturadas --> MONO
+  MONO --> PG
+  MONO --> ATLAS
+  MONO --> UPS
+  MONO -- outbox: CompraCapturada --> SNS
+  SNS --> SQSC
+  SQSC --> MONO
+  MONO -- outbox: EnviarAviso --> SQSN
+  SQSN --> NOTIF
+  NOTIF -- Web Push --> PWA
+  GHA -- deploy --> LS
+  GHA -- dump semanal, OIDC --> S3
+  PG -.-> GHA
+  MONO -.-> OBS
+  PWA -.-> OBS
+```
+
+Linhas tracejadas são leitura ou telemetria. O que diz "fase 2" entra com a captura automática; o MVP da Memória de gastos usa só PWA, monólito, Postgres e Storage.
+
+## O que está onde
+
+| Ambiente | Peça | Módulos que usam | Fase | Fonte |
+| --- | --- | --- | --- | --- |
+| Vercel (grátis) | PWA React, com banco local e fila de envio offline | Memória de gastos | MVP | ADR 0002 |
+| AWS Lightsail (pago) | Monólito NestJS: módulo `conciliacao`, relay da outbox, job de retenção das fotos | Memória de gastos | MVP | ADR 0002 |
+| AWS Lightsail (pago) | Notificações: módulo do monólito até a extração, depois container Go na mesma instância | Memória de gastos (pergunta "o que foi isso?") | Fase 2 | ADR 0002, ADR 0003 |
+| AWS SNS (cota grátis) | Tópico `ninho-conciliacao` (`CompraCapturada`, `LancamentoConciliado`) | Memória de gastos | Fase 2 | ADR 0002, ADR 0003 |
+| AWS SQS (cota grátis) | `conciliacao-compras` e `notificacoes-entregas`, cada uma com DLQ | Memória de gastos, Notificações | Fase 2 | ADR 0002, ADR 0003 |
+| AWS S3 (pago, centavos) | Bucket privado de backups, dump criptografado, 8 semanas | Todos | MVP | ADR 0004 |
+| Supabase (grátis) | Postgres: anotações, meios de pagamento, fechamentos, outbox, auditoria | Memória de gastos | MVP | ADR 0002 |
+| Supabase (grátis) | Storage: bucket privado `cupons`, URL assinada, retenção de 30 dias | Memória de gastos | MVP (atrás da flag `foto-cupom`) | Design doc, D4 |
+| MongoDB Atlas (grátis) | Texto bruto das notificações de compra, TTL de 90 dias | Memória de gastos | Fase 2 | Design doc, D5 |
+| Upstash (grátis) | Redis para o rate limit da API de captura | Memória de gastos | Fase 2 | Design doc |
+| Celular (fora da loja) | App Android de captura, com fila local | Memória de gastos | Fase 2 | Design doc |
+| GitHub Actions (grátis) | CI, deploy no Lightsail, dump semanal para o S3 | Todos | Fundação | ADR 0002, ADR 0004 |
+| Grafana Cloud, Sentry, PostHog (grátis) | Traces e métricas, erros, eventos de produto | Todos | MVP | ADR 0002 |
+| Local | Docker Compose: Postgres, MongoDB, Redis e LocalStack (SNS e SQS) | Todos | Desenvolvimento | ADR 0002 |
+
+## Custo
+
+| Peça | Custo estimado por mês |
+| --- | --- |
+| Lightsail 1 GB | Cerca de US$ 7 |
+| S3 de backups | Centavos |
+| SNS e SQS | US$ 0 dentro da cota gratuita (ver a conta de polling no ADR 0002) |
+| Demais ambientes | US$ 0 nos planos gratuitos |
+| **Total** | **Abaixo de US$ 10, com alerta no AWS Budgets** |
+
+Valores aproximados; confira no console antes do primeiro deploy.
+
+## Como este arquivo cresce
+
+- Cada design doc novo acrescenta ao desenho e às tabelas as peças do módulo, com a fase e a fonte. Isso faz parte do passo 7 do [processo](processos.md).
+- Cada ADR que muda onde uma peça roda atualiza este arquivo no mesmo PR.
+- Uma peça nova só entra se tiver fonte (design doc ou ADR). Se não tiver, falta uma decisão, e ela vira ADR antes.
+- Ao acrescentar filas SQS, refaça a conta da cota de polling do ADR 0002.

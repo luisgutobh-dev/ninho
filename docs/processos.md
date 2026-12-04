@@ -68,7 +68,7 @@ O portão é o que precisa ser verdade para avançar ao passo seguinte. Toda sa�
 | 4. Design system e protótipos | PRD geral, mapa de DDD | Canvas versionado em `docs/design/` | (canvas de design no projeto) | Cada fluxo principal aprovado pelo mantenedor; o que mudou voltou ao PRD |
 | 5. PRD do módulo | PRD geral, protótipos, conversas | `docs/prd/<modulo>.md` | `prd` (módulo) | Escopo do MVP, não objetivos, critério de parada e perguntas de produto respondidas |
 | 6. Domínio do módulo | PRD do módulo | Event storming, BC Canvas, glossário e mapa de contextos em `docs/dominio/` | `ddd` (event storming, canvas, glossário, mapa de contextos) | Agregados, eventos e invariantes nomeados na linguagem do glossário |
-| 7. Design doc | PRD do módulo, domínio | `docs/design/<modulo>-design-doc.md` | `design-doc` | C4, fluxos e cada RNF com uma decisão ou um ADR pendente; perguntas técnicas respondidas |
+| 7. Design doc | PRD do módulo, domínio | `docs/design/<modulo>-design-doc.md`; peças do módulo em `docs/infraestrutura.md` | `design-doc` | C4, fluxos e cada RNF com uma decisão ou um ADR pendente; perguntas técnicas respondidas; desenho de infraestrutura atualizado |
 | 8. ADRs | Decisões pendentes do design doc | `docs/adr/NNNN-*.md` | `adr` | Os ADRs que bloqueiam o primeiro ciclo estão aceitos |
 | 9. Shaping | PRD do módulo, design doc, ADRs | Pitch do ciclo (apetite, story map, escopos, spikes) em `docs/ciclos/` | `shaping` | Apetite definido pelo mantenedor e pitch aprovado |
 | 10. Fundação | ADRs de base, pitch | CI, fitness functions, walking skeleton no ar | `cards-para-agentes` (cards da fundação) | Deploy automático a cada merge, sensores verdes, login → família → tela vazia funcionando |
@@ -159,7 +159,7 @@ O portão é o que precisa ser verdade para avançar ao passo seguinte. Toda sa�
   - decisões com alternativas e perguntas técnicas em aberto.
 - **IA:** propõe alternativas e aponta riscos; a escolha é humana.
 - **Skill:** `design-doc`.
-- **Saída:** `docs/design/<modulo>-design-doc.md`.
+- **Saída:** `docs/design/<modulo>-design-doc.md`, e as peças do módulo acrescentadas ao desenho único de [`docs/infraestrutura.md`](infraestrutura.md).
 
 ### 8. ADRs
 
