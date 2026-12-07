@@ -156,5 +156,5 @@ vite.config.ts.timestamp-*
 .nx/workspace-data
 .nx/migrate-runs
 
-# Lista local de dados sensíveis (hook do plugin processo): nunca vai para o Git
+# Lista local de dados sensíveis (hook do plugin pipedev): nunca vai para o Git
 .claude/dados-sensiveis.local.txt

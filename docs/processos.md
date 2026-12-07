@@ -1,10 +1,10 @@
 # Processo de construção do Ninho
 
-Processo: [processo de construção](https://github.com/luisgutobh-dev/processo-de-construcao/blob/main/processo/processo.md) · versão 1.0.0
+Processo: [pipedev](https://github.com/luisgutobh-dev/pipedev/blob/main/processo/processo.md) · versão 1.0.0
 
-O Ninho segue o processo de construção, que fica num repositório próprio para servir a qualquer projeto. Os passos, os portões, as skills e os agentes estão lá; este arquivo guarda só o que é do Ninho: os módulos, as adaptações e onde estamos. **Quando os dois divergem, vale a adaptação daqui.** Antes de qualquer trabalho, o agente lê os dois (skill `processo:processo`).
+O Ninho segue o pipedev, o processo de construção que fica num repositório próprio para servir a qualquer projeto. Os passos, os portões, as skills e os agentes estão lá; este arquivo guarda só o que é do Ninho: os módulos, as adaptações e onde estamos. **Quando os dois divergem, vale a adaptação daqui.** Antes de qualquer trabalho, o agente lê os dois (skill `pipedev:processo`).
 
-Quando a prática mudar um passo, uma skill, um artefato ou um portão, a mudança entra aqui como adaptação, no mesmo PR, e vira um PR no repositório do processo. Quando a versão nova do processo sair, a adaptação sai daqui (`/processo:atualizar-processo`).
+Quando a prática mudar um passo, uma skill, um artefato ou um portão, a mudança entra aqui como adaptação, no mesmo PR, e vira um PR no repositório do processo. Quando a versão nova do processo sair, a adaptação sai daqui (`/pipedev:atualizar-processo`).
 
 ## Módulos
 

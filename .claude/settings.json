@@ -1,13 +1,13 @@
 {
   "extraKnownMarketplaces": {
-    "luisgutobh-processo": {
+    "pipedev": {
       "source": {
         "source": "github",
-        "repo": "luisgutobh-dev/processo-de-construcao"
+        "repo": "luisgutobh-dev/pipedev"
       }
     }
   },
   "enabledPlugins": {
-    "processo@luisgutobh-processo": true
+    "pipedev@pipedev": true
   }
 }
