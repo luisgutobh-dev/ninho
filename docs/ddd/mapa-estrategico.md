@@ -1,6 +1,6 @@
 # Ninho: mapa estratégico de DDD
 
-24/11/2026 · Conceitos de Evans e Khononov · Aprovado, com as revisões de 26/11, 30/11 e 03/12
+24/11/2026 · Conceitos de Evans e Khononov · Aprovado, com as revisões de 26/11, 30/11, 03/12 e 07/12
 
 Fontes: [PRD geral](../prd.md), [PRD da Memória de gastos](../prd/memoria-de-gastos.md) e os ADRs em [adr/](../adr/). O mapa de contextos, os canvas, o event storming e o glossário ficam em [dominio/](../dominio/).
 
@@ -41,6 +41,10 @@ Um bounded context é a fronteira dentro da qual cada termo tem um só significa
 | Agenda e lembretes | Agenda | evento, recorrência, categoria, lembrete, "feito" |
 | Notificações | Notificações | mensagem, canal, destinatário, tentativa, entregue |
 | Identidade | Identidade, família e papéis | família, membro, papel, sessão |
+
+**Módulo não é bounded context.** Módulo é como o produto se divide para a família (o que tem tela e entra no roadmap); bounded context é a fronteira de linguagem no código. Desde 07/12 o Ninho tem seis módulos e continua com 8 contextos: a Memória de gastos usa dois (Conciliação de gastos e Captura), a Identidade e família usa a Identidade, Rotina, Agenda, Consumo e Despensa usam um cada, e Notificações não é módulo, porque serve todos sem tela própria. As preferências de aviso aparecem na tela da Identidade e família, mas o dado é das Notificações (ver Modelo tático); a tela junta, o modelo não.
+
+A Identidade continua **generic**: virar módulo, e o primeiro a ser entregue, muda a ordem de construção, não o tipo. Ela vem primeiro porque todos os outros contextos são downstream dela (OHS), e não porque seja diferencial. Por isso o padrão continua o mais simples possível, e uma solução pronta de login é avaliada antes de escrever código (ADR do login).
 
 Três palavras testaram as fronteiras:
 

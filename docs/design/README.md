@@ -55,6 +55,7 @@ Figtree nos títulos e Inter no corpo. Os valores usam números tabulares.
 - **Telas:** a largura base é 360 px.
 - **Navegação dos responsáveis:** a barra inferior tem seis destinos: Hoje, Gastos, Rotina, Agenda, Consumo e Despensa.
 - **Navegação do dependente:** a barra tem quatro destinos: Hoje, Rotina, Agenda e Despensa. Ele não vê a Memória de gastos nem o Consumo.
+- **Identidade e família:** não fica na barra. A tela Família (membros, convite, papéis) e "Meu perfil e avisos" abrem a partir de Hoje, para todos os papéis; criar a família é a primeira tela de quem ainda não tem uma.
 - **Dados de exemplo:** são sempre fictícios, como Responsável A, Responsável B, Dependente, Banco 1 e Banco 2.
 
 ## Fluxos
@@ -69,7 +70,7 @@ Figtree nos títulos e Inter no corpo. Os valores usam números tabulares.
 | 6. Agenda da família | `Agenda` (e o componente `Icone`) | `AgendaEstados` |
 | 7. Água e energia | `Consumo` | `ConsumoEstados` |
 | 8. Despensa | `Despensa` | `DespensaEstados` |
-| 9. Família e preferências | `Familia` | `FamiliaEstados` |
+| 9. Família e preferências (módulo Identidade e família) | `Familia` | `FamiliaEstados` |
 | 10. Ajustes da memória de gastos (RF-G-12 a 16) | `GastoAjustes` | `GastoAjustesEstados` |
 
 As pranchas de base são `Main` (cores, pessoas e tipografia), `Componentes` e `Navegacao` (responsável, dependente e tema escuro).

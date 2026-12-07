@@ -16,7 +16,7 @@ Como o Ninho é construído, do problema ao código e à operação. Vale para p
 
 ## Visão geral
 
-O processo tem três fases. A fase A acontece uma vez para o produto inteiro. A fase B se repete para cada módulo (Memória de gastos, Rotina, Agenda, Consumo, Despensa). A fase C se repete para cada módulo lançado, e o que ela mostrar volta para o começo.
+O processo tem três fases. A fase A acontece uma vez para o produto inteiro. A fase B se repete para cada módulo, na ordem do roadmap: Identidade e família (o primeiro, porque todos dependem dele), Memória de gastos, Rotina, Agenda, Consumo e Despensa. A fase C se repete para cada módulo lançado, e o que ela mostrar volta para o começo.
 
 **A. Produto (uma vez):** 1 Problema e evidência › 2 PRD geral › 3 DDD estratégico › 4 Design system e protótipos
 
@@ -85,7 +85,21 @@ O portão é o que precisa ser verdade para avançar ao passo seguinte. Toda sa�
 - **Sessões de estudo:** quando um passo toca um tema do plano de estudos (DDD, SOLID, hexagonal), a sessão é socrática e acontece antes ou durante o passo, nunca no lugar dele.
 - **Consolidação:** quando um passo posterior muda uma decisão anterior, o documento anterior é atualizado no mesmo PR (por exemplo, um protótipo que muda um requisito atualiza o PRD).
 
-### Onde estamos (Memória de gastos, 03/12/2026)
+### Onde estamos (07/12/2026)
+
+O primeiro módulo a passar pela fase B é a Identidade e família, e é com ele que a fundação (passo 10) acontece. A Memória de gastos, que já andou até o passo 8, espera a Identidade e família estar no ar para entrar nos cards.
+
+**Identidade e família**
+
+| Passo | Situação |
+| --- | --- |
+| 1 a 4 | Cobertos pelo produto: papéis no PRD geral, contexto Identidade no mapa estratégico, protótipo `Familia` |
+| 5 | Próximo: PRD do módulo, com os critérios de aceite dos RF-I-01 a 06 |
+| 6 e 7 | Depois do PRD: domínio (contexto genérico, modelo simples) e design doc, com o nível 3 em hexagonal |
+| 8 | Falta o ADR do login (pergunta 7 do PRD) |
+| 9 a 15 | Não começados; o ciclo inclui a fundação e o walking skeleton |
+
+**Memória de gastos**
 
 | Passo | Situação |
 | --- | --- |
@@ -178,6 +192,8 @@ O portão é o que precisa ser verdade para avançar ao passo seguinte. Toda sa�
 
 ### 10. Fundação: harness e walking skeleton (só no primeiro módulo)
 
+O primeiro módulo é a Identidade e família. A fundação e o MVP dele andam juntos: o walking skeleton já é login, família e papéis de verdade, e não uma tela de mentira.
+
 Antes da primeira feature, o repositório precisa ter:
 
 - `CLAUDE.md` e `AGENTS.md`, constitution (Spec Kit) e `docs/definition-of-done.md`;
@@ -188,9 +204,9 @@ Antes da primeira feature, o repositório precisa ter:
 - infraestrutura base provisionada por código (ADR 0002): contas, Lightsail, Supabase, bucket de backups e dump semanal (ADR 0004), segredos e deploy por OIDC;
 - controles de custo de [`docs/infraestrutura.md`](infraestrutura.md) ligados antes do primeiro deploy: AWS Budgets com alertas e ação em 100%, Cost Anomaly Detection, alertas de cota gratuita e alarmes do CloudWatch.
 
-**Etapa em casa (ADR 0006):** a Memória de gastos começa rodando no PC do mantenedor, no perfil casa do [ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md). Nessa etapa, a fundação entrega CI, fitness functions, ambiente local, perfil casa e backup no OneDrive; a infraestrutura de nuvem, o deploy por OIDC e os controles de custo da AWS entram antes da mudança para a nuvem, que acontece quando a fase 2 for começar.
+**Etapa em casa (ADR 0006):** a Identidade e família e, em seguida, a Memória de gastos começam rodando no PC do mantenedor, no perfil casa do [ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md). Nessa etapa, a fundação entrega CI, fitness functions, ambiente local, perfil casa e backup no OneDrive; a infraestrutura de nuvem, o deploy por OIDC e os controles de custo da AWS entram antes da mudança para a nuvem, que acontece quando a fase 2 for começar.
 
-Depois, um **walking skeleton**: uma fatia fina de ponta a ponta já no ar (login → família → tela inicial vazia, com papéis, já em hexagonal), com deploy automático a cada merge. Toda feature nasce em cima dele. A fundação também é quebrada em cards (passo 11).
+Depois, um **walking skeleton**: uma fatia fina de ponta a ponta já no ar (login → família → tela inicial vazia, com papéis, já em hexagonal), com deploy automático a cada merge. Ele é a primeira fatia da Identidade e família; as fatias seguintes do módulo (convite, troca de papel, remoção, perfil) completam o MVP dele. Toda feature nasce em cima dele. A fundação também é quebrada em cards (passo 11).
 
 ### 11. Cards
 
