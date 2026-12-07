@@ -65,7 +65,7 @@ Regras:
 - **A pilha da casa não se reseta.** O `scripts/casa-up` sobe a pilha sem nenhum comando destrutivo, e os scripts de desenvolvimento recusam rodar com o `project_id` `ninho-casa`. Migração de esquema na casa é só `supabase migration up`.
 - **PC sempre que possível ligado:** suspensão desligada quando está na tomada, Docker Desktop e Tailscale iniciando com o Windows. Desligado, as anotações esperam no celular (RNF-G-01).
 - **Backup diário:** uma tarefa do Agendador de Tarefas do Windows faz o dump do Postgres e copia o Storage, criptografa com uma chave que fica fora do PC (guardada pelo administrador) e grava numa pasta do OneDrive. Ficam as cópias de 8 semanas. A restauração é testada uma vez, numa pilha descartável, antes de a família começar.
-- **Usuários do Tailscale:** só os responsáveis (o mantenedor e a Flávia). O dependente não precisa: a Memória de gastos não tem tela para ele.
+- **Usuários do Tailscale:** só os responsáveis (o mantenedor e a Responsável B). O dependente não precisa: a Memória de gastos não tem tela para ele.
 
 ### Mudança para a nuvem
 

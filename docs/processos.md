@@ -12,20 +12,20 @@ A ordem e as condições de entrada estão no [roadmap do PRD](prd.md#roadmap).
 
 | Módulo | Modo | Depende de |
 | --- | --- | --- |
-| Memória de gastos | Estudo (é o gabarito dos outros) | Identidade no ar |
-| Rotina | Estudo | Identidade no ar |
+| Memória de gastos | Produção (já passou pelos passos 5 a 7; é o gabarito dos outros) | Identidade no ar |
+| Rotina | Produção | Identidade no ar |
 | Agenda e lembretes | Produção | Rotina; extrai Notificações como serviço |
-| Consumo | Estudo | Notificações (Agenda) |
+| Consumo | Produção | Notificações (Agenda) |
 | Despensa | Produção | Listas da Rotina |
 
-**Estudo:** o mantenedor escreve os artefatos e o agente pergunta e corrige, sem dar respostas prontas, indicando o ramo do mind map pela cor (ver `CLAUDE.md`). **Produção:** o agente `redator-de-passo` escreve o rascunho e o mantenedor decide.
+**Produção:** o agente `redator-de-passo` escreve o rascunho e o mantenedor decide. Um módulo pode voltar para **estudo** (o mantenedor escreve e o agente pergunta e corrige, indicando o ramo do mind map pela cor) mudando esta tabela.
 
 ## Adaptações
 
 **Gerais**
 
 - **Contexto do projeto:** [`docs/case.md`](case.md). O Ninho é um case de estudo: cada módulo exercita temas do programa, na [ordem de construção do case](case.md#ordem-de-construção).
-- **Dados:** nenhum dado real da família no repositório. Os exemplos usam sempre Responsável A, Responsável B, Dependente, Banco 1 e Banco 2. Logs mascarados (RNT-15). Os nomes reais que o hook deve barrar ficam em `.claude/dados-sensiveis.local.txt`, fora do Git.
+- **Dados:** nenhum dado real da família no repositório. Os exemplos usam sempre Responsável A, Responsável B, Dependente, Banco 1 e Banco 2. Logs mascarados (RNT-15). Os nomes reais que o hook deve barrar ficam fora do Git: em `.claude/dados-sensiveis.local.txt` quando o Claude Code roda no computador do mantenedor, e na variável `PIPEDEV_DADOS_SENSIVEIS` do ambiente quando roda na nuvem.
 - **Aprendizados:** vão para o documento de aprendizados do projeto no Claude, fora do repositório.
 
 **Por passo**
