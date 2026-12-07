@@ -2,7 +2,7 @@
 
 07/12/2026 · Versão 0.1 (issue #54)
 
-Os níveis 1 (contexto) e 2 (contêineres) do [modelo C4](https://c4model.com/) para o Ninho inteiro: os cinco módulos, a Captura, a Identidade, as Notificações e os sistemas externos. Este arquivo não decide nada: ele desenha o que o [case](case.md#arquitetura-da-versão-completa), o [PRD](prd.md), o [mapa de contextos](dominio/mapa-de-contextos.md) e os [ADRs](adr/) já decidiram. Quando divergirem, valem o ADR e o design doc, e este arquivo é corrigido.
+Os níveis 1 (contexto) e 2 (contêineres) do [modelo C4](https://c4model.com/) para o Ninho inteiro: os seis módulos (Identidade e família, Memória de gastos, Rotina, Agenda e lembretes, Consumo e Despensa), a Captura, as Notificações e os sistemas externos. Este arquivo não decide nada: ele desenha o que o [case](case.md#arquitetura-da-versão-completa), o [PRD](prd.md), o [mapa de contextos](dominio/mapa-de-contextos.md) e os [ADRs](adr/) já decidiram. Quando divergirem, valem o ADR e o design doc, e este arquivo é corrigido.
 
 ## Onde fica cada nível
 
@@ -22,7 +22,8 @@ O nome de cada contêiner é o mesmo nos três lugares (aqui, no design doc e na
 | --- | --- |
 | Conciliação de gastos e Captura | [Design doc da Memória de gastos](design/memoria-de-gastos-design-doc.md#componentes-dos-módulos-c4-nível-3-hexagonal), seção 3 |
 | Rotina, Agenda e lembretes, Consumo, Despensa | Entram com o design doc de cada módulo |
-| Identidade, Notificações | Ainda não têm; entram com o design doc da fundação (Identidade) e com o ADR de extração (Notificações) |
+| Identidade (módulo Identidade e família) | Entra com o design doc do módulo, o primeiro a ser escrito, junto com a fundação |
+| Notificações | Entra com o ADR de extração |
 
 ## Notação
 
@@ -88,11 +89,11 @@ flowchart TB
   BANCOS["<b>Apps dos bancos</b><br/>[Sistema externo]"]
 
   subgraph NINHO["Ninho · sistema de software"]
-    PWA["<b>PWA</b><br/>[Contêiner: React, service worker, IndexedDB]<br/>Telas dos cinco módulos; banco local e<br/>fila de envio para o modo offline"]
+    PWA["<b>PWA</b><br/>[Contêiner: React, service worker, IndexedDB]<br/>Telas dos seis módulos; banco local e<br/>fila de envio para o modo offline"]
     CAPAPP["<b>App de captura</b><br/>[Contêiner: Android]<br/>Lê as notificações dos bancos cadastrados;<br/>fila local e envio idempotente"]
 
     subgraph MONO["Monólito modular · [Contêiner: NestJS] · um módulo por bounded context, outbox e jobs"]
-      IDENT["<b>Identidade</b><br/>família, membros, papéis, sessão"]
+      IDENT["<b>Identidade</b><br/>módulo Identidade e família:<br/>família, membros, papéis, perfil, sessão"]
       CONC["<b>Conciliação de gastos</b><br/>anotações, conciliação, fechamento"]
       CAPT["<b>Captura</b><br/>recebe e traduz as compras capturadas"]
       ROT["<b>Rotina</b><br/>tarefas, placar, listas de compras"]
@@ -156,7 +157,7 @@ Os módulos aparecem dentro do monólito para mostrar as fronteiras dos bounded 
 
 | Contêiner | Tecnologia | Responsabilidade | Módulos que usam | Entra em | Fonte |
 | --- | --- | --- | --- | --- | --- |
-| PWA | React, service worker, IndexedDB | Telas dos cinco módulos, modo offline das anotações e das listas, recebe o Web Push | Todos | Etapa 1 (login), etapa 3 (Memória de gastos) | Case, RNT-10 |
+| PWA | React, service worker, IndexedDB | Telas dos seis módulos, modo offline das anotações e das listas, recebe o Web Push | Todos | Etapa 1 (Identidade e família), etapa 3 (Memória de gastos) | Case, RNT-10 |
 | App de captura | Android, instalado fora da loja | Lê as notificações de compra, guarda numa fila local e envia à API | Captura | Etapa 4 | RF-G-05, D1 e D6 do design doc da Memória de gastos |
 | Monólito modular | NestJS, hexagonal | API `/v1`, um módulo por bounded context, relay da outbox, consumidores, jobs, WebSocket | Todos | Etapa 1 | RNT-01, RNT-02, ADR 0002 |
 | Notificações | Go, container próprio | Entrega idempotente por push e e-mail, preferências, horário de silêncio, reenvio | Conciliação, Agenda, Consumo, Despensa | Módulo do monólito na etapa 4, serviço na etapa 5 | RNT-11, ADR 0003 |

@@ -2,9 +2,9 @@
 
 Nov 20, 2026
 
-O case é o **Ninho**, um app para a família usar no dia a dia, no navegador e no celular (PWA, mais um app Android de captura), com cinco módulos construídos em etapas. A arquitetura usa de propósito fila, cache, SQL e NoSQL, mesmo sem volume que justifique, para exercitar system design. Depois vem uma versão simplificada só com Postgres, e a comparação vira um ADR.
+O case é o **Ninho**, um app para a família usar no dia a dia, no navegador e no celular (PWA, mais um app Android de captura), com seis módulos construídos em etapas. O sexto, Identidade e família (login e pessoas), é o primeiro a ser entregue, porque nenhum outro módulo funciona sem ele. A arquitetura usa de propósito fila, cache, SQL e NoSQL, mesmo sem volume que justifique, para exercitar system design. Depois vem uma versão simplificada só com Postgres, e a comparação vira um ADR.
 
-## Os cinco módulos
+## Os seis módulos
 
 | Módulo | Problema que resolve | Conceitos de system design |
 | --- | --- | --- |
@@ -13,6 +13,9 @@ O case é o **Ninho**, um app para a família usar no dia a dia, no navegador e 
 | 3. Agenda e lembretes | Compromissos da família e lembretes que não podem falhar; os lembretes saem pelo serviço de Notificações | Fila com atraso, outbox, entrega idempotente, sincronização nos dois sentidos com o Google Calendar (webhooks, conflitos), preferências de canal |
 | 4. Consumo | Acompanhar água e energia e detectar falhas (vazamento, defeito) | Série temporal em NoSQL, ingestão, agregações, detecção estatística, migração de dados |
 | 5. Despensa | Saber o que acabou e não esquecer de comprar | Eventos entre módulos, cache; depois busca textual e importação de receitas por link (fila, idempotência por URL) |
+| 6. Identidade e família (entra primeiro) | Cada pessoa entra com a própria conta e o seu papel, e cada módulo sabe quem é e o que ela pode ver | Autenticação e sessão, autorização por papel no servidor, convite com validade e uso único, fonte única de membro e papel publicada aos outros módulos (OHS) |
+
+O número do módulo é só o nome dele. A ordem de entrega está em [Ordem de construção](#ordem-de-construção): a Identidade e família vem na etapa 1, antes de qualquer outro módulo.
 
 ## Requisitos funcionais
 
@@ -76,6 +79,17 @@ O case é o **Ninho**, um app para a família usar no dia a dia, no navegador e 
 
 **Depois do MVP:** quantidade em estoque; receitas, com cadastro manual e importação por link de sites; cardápio da semana para todas as refeições, respeitando o perfil alimentar; lista de compras gerada do cardápio; busca por nome e ingrediente; validade dos itens; assistente de IA que monta o cardápio (fase de IA).
 
+### 6. Identidade e família (entra primeiro)
+
+**MVP, junto com o walking skeleton**
+
+- Criar a família: quem cria vira o responsável administrador.
+- Convidar um membro por link, já com o papel (responsável ou dependente).
+- Login de cada pessoa com conta própria, inclusive o dependente; método decidido em ADR.
+- Trocar o papel e remover um membro, só pelo administrador; a família nunca fica sem administrador.
+- Perfil de cada pessoa: nome, cor e preferências de aviso.
+- Papel aplicado no servidor de todos os módulos: o dependente não vê a Memória de gastos nem o Consumo, nem pela API.
+
 ## Arquitetura da versão completa
 
 | Peça | Tecnologia | O que exercita |
@@ -98,7 +112,7 @@ Localmente, tudo sobe com a CLI do Supabase e o Docker Compose, com as mesmas pe
 
 | Etapa | O que se constrói no Ninho |
 | --- | --- |
-| 1 | Repositório: CLAUDE.md, 1 skill e o primeiro PR com o agente (login, família, membros e papéis) |
+| 1 | Identidade e família (MVP): login, família, membros, papéis e perfil, sobre a fundação (CI, fitness functions) e o walking skeleton; CLAUDE.md, 1 skill e o primeiro PR com o agente |
 | 2 | PRD e design doc da Memória de gastos |
 | 3 | Memória de gastos (MVP) com spec e testes antes do código e revisor automático no CI |
 | 4 | Rotina (MVP) e a captura automática no Android, construídas por 2 ou 3 agentes em paralelo |
@@ -115,7 +129,7 @@ Cada prática tem um lugar concreto no Ninho e uma fonte de referência.
 
 | Prática | Como aparece no Ninho | Fontes |
 | --- | --- | --- |
-| DDD estratégico | 8 bounded contexts (os 5 módulos mais Captura, Notificações e Identidade), com mapa de contextos e glossário da linguagem ubíqua | Livro Full Cycle (DDD); *Learning Domain-Driven Design* |
+| DDD estratégico | 8 bounded contexts: Conciliação de gastos e Captura (Memória de gastos), Rotina, Agenda e lembretes, Consumo, Despensa, Identidade (Identidade e família) e Notificações, que serve todos, com mapa de contextos e glossário da linguagem ubíqua | Livro Full Cycle (DDD); *Learning Domain-Driven Design* |
 | DDD tático | Invariantes no domínio: anotação conciliada uma vez só; notificação de compra processada uma vez só; lembrete com confirmação não some sem "feito" | Livro Full Cycle; *Learning DDD* |
 | Arquitetura hexagonal | Domínio sem dependência de framework; portas para fila, cache, banco de documentos e leitores de banco (um adaptador por banco). A versão simplificada é só trocar adaptadores | Livro Full Cycle (Hexagonal e Clean Architecture) |
 | Monólito modular | Um deploy, módulos isolados, comunicação por eventos; extração só de Notificações | *Deconstructing the Monolith* (Shopify); *MonolithFirst* |

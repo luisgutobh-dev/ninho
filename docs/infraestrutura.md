@@ -8,13 +8,14 @@ Um desenho único de onde roda cada peça do Ninho, montado a partir dos design 
 
 | Módulo | Design doc | Neste desenho |
 | --- | --- | --- |
+| Identidade e família | Ainda não tem; é o próximo design doc | As peças compartilhadas abaixo já cobrem o que ele usa (monólito, banco transacional, Auth se o ADR do login escolher) |
 | Memória de gastos | [memoria-de-gastos-design-doc.md](design/memoria-de-gastos-design-doc.md) | Sim |
 | Rotina | Ainda não tem | Entra quando o design doc existir |
 | Agenda e lembretes | Ainda não tem | Entra quando o design doc existir |
 | Consumo | Ainda não tem | Entra quando o design doc existir |
 | Despensa | Ainda não tem | Entra quando o design doc existir |
 
-As peças compartilhadas (Identidade, Notificações, observabilidade, CI/CD, backup) aparecem desde já, porque a Memória de gastos depende delas.
+As peças compartilhadas (Identidade, Notificações, observabilidade, CI/CD, backup) aparecem desde já, porque a Memória de gastos depende delas. A Identidade e família é o primeiro módulo a subir, junto com a fundação.
 
 **Fontes:** [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md) (hospedagem e mensageria), [ADR 0003](adr/0003-notificacoes-recebe-so-comandos.md) (Notificações recebe só comandos), [ADR 0004](adr/0004-backups-no-s3.md) (backups no S3) [ADR 0005](adr/0005-ambiente-local-espelha-a-nuvem.md) (ambiente local), [ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md) (MVP no PC de casa) e a D4 do design doc da Memória de gastos (fotos no Supabase Storage).
 
