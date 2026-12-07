@@ -545,7 +545,7 @@ Cada linha marcada com ADR é uma decisão a registrar antes da etapa em que ela
 | Cloudflare R2 com URL assinada | 10 GB grátis, sem custo de saída, regra de ciclo de vida nativa | Mais um ambiente, um segredo e uma política de acesso para gerenciar |
 | Postgres (`bytea`) ou GridFS no MongoDB | Nenhuma peça nova | Infla banco e backup; a API passa a carregar os bytes |
 
-**Decisão (Guto, 03/12/2026):** Supabase Storage, para não ter mais um ambiente a gerenciar. Bucket privado `cupons`, acessado só pelo backend com a chave de serviço; o PWA envia por URL de upload assinada e lê por URL assinada de 5 minutos. O job diário apaga as fotos com mais de 30 dias e é a única garantia da retenção, então ele precisa de alerta se falhar. Para uma família, são poucos megabytes por mês, bem abaixo de 1 GB. O armazenamento fica atrás da porta de fotos, e trocar para o R2 é só trocar o adaptador se a cota apertar.
+**Decisão (mantenedor, 03/12/2026):** Supabase Storage, para não ter mais um ambiente a gerenciar. Bucket privado `cupons`, acessado só pelo backend com a chave de serviço; o PWA envia por URL de upload assinada e lê por URL assinada de 5 minutos. O job diário apaga as fotos com mais de 30 dias e é a única garantia da retenção, então ele precisa de alerta se falhar. Para uma família, são poucos megabytes por mês, bem abaixo de 1 GB. O armazenamento fica atrás da porta de fotos, e trocar para o R2 é só trocar o adaptador se a cota apertar.
 
 A foto entra no MVP como teste: se em 4 semanas ninguém anexar, ela sai (pergunta 5 do PRD). Por isso a story 4 do plano é isolada atrás da própria flag `foto-cupom`.
 

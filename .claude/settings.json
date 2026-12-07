@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "pipedev": {
+      "source": {
+        "source": "github",
+        "repo": "luisgutobh-dev/pipedev"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "pipedev@pipedev": true
+  }
+}

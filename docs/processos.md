@@ -1,38 +1,55 @@
 # Processo de construção do Ninho
 
-Como o Ninho é construído, do problema ao código e à operação. Vale para pessoas e para agentes: antes de começar qualquer trabalho, o agente lê este arquivo e o `CLAUDE.md`.
+Processo: [pipedev](https://github.com/luisgutobh-dev/pipedev/blob/main/processo/processo.md) · versão 1.0.0
 
-**Princípio:** quanto mais cedo no processo, mais a decisão é humana (o quê, por quê, limites). Quanto mais tarde, mais o agente executa, dentro dos trilhos definidos antes.
+O Ninho segue o pipedev, o processo de construção que fica num repositório próprio para servir a qualquer projeto. Os passos, os portões, as skills e os agentes estão lá; este arquivo guarda só o que é do Ninho: os módulos, as adaptações e onde estamos. **Quando os dois divergem, vale a adaptação daqui.** Antes de qualquer trabalho, o agente lê os dois (skill `pipedev:processo`).
 
-**Regras gerais**
+Quando a prática mudar um passo, uma skill, um artefato ou um portão, a mudança entra aqui como adaptação, no mesmo PR, e vira um PR no repositório do processo. Quando a versão nova do processo sair, a adaptação sai daqui (`/pipedev:atualizar-processo`).
 
-- Fatias pequenas: uma story por vez, um PR por story.
-- Harness antes de escala: nada de agentes em paralelo sem testes, sensores e revisor no CI.
-- Toda decisão que alguém pode questionar vira ADR em `docs/adr/`.
-- Nenhum dado real da família no repositório. Logs mascarados (ver `docs/prd.md`, RNT-15).
-- Este arquivo muda junto com o processo: toda vez que um passo, uma skill, um artefato ou um portão mudar na prática, o mesmo PR (ou um PR logo depois) atualiza este arquivo.
+## Módulos
 
----
+A ordem e as condições de entrada estão no [roadmap do PRD](prd.md#roadmap).
 
-## Visão geral
+| Módulo | Modo | Depende de |
+| --- | --- | --- |
+| Memória de gastos | Produção (já passou pelos passos 5 a 7; é o gabarito dos outros) | Identidade no ar |
+| Rotina | Produção | Identidade no ar |
+| Agenda e lembretes | Produção | Rotina; extrai Notificações como serviço |
+| Consumo | Produção | Notificações (Agenda) |
+| Despensa | Produção | Listas da Rotina |
 
 O processo tem três fases. A fase A acontece uma vez para o produto inteiro. A fase B se repete para cada módulo, na ordem do roadmap: Identidade e família (o primeiro, porque todos dependem dele), Memória de gastos, Rotina, Agenda, Consumo e Despensa. A fase C se repete para cada módulo lançado, e o que ela mostrar volta para o começo.
+**Produção:** o agente `redator-de-passo` escreve o rascunho e o mantenedor decide. Um módulo pode voltar para **estudo** (o mantenedor escreve e o agente pergunta e corrige, indicando o ramo do mind map pela cor) mudando esta tabela.
 
-**A. Produto (uma vez):** 1 Problema e evidência › 2 PRD geral › 3 DDD estratégico › 4 Design system e protótipos
+## Adaptações
 
-**B. Cada módulo:** 5 PRD do módulo › 6 Domínio do módulo › 7 Design doc › 8 ADRs › 9 Shaping › 10 Fundação (só no primeiro módulo) › 11 Cards › 12 Ciclo de cada card
+**Gerais**
 
-**C. Cada lançamento:** 13 Lançamento › 14 Operação › 15 Medição › volta ao 1 ou ao 5
+- **Contexto do projeto:** [`docs/case.md`](case.md). O Ninho é um case de estudo: cada módulo exercita temas do programa, na [ordem de construção do case](case.md#ordem-de-construção).
+- **Dados:** nenhum dado real da família no repositório. Os exemplos usam sempre Responsável A, Responsável B, Dependente, Banco 1 e Banco 2. Logs mascarados (RNT-15). Os nomes reais que o hook deve barrar ficam fora do Git: em `.claude/dados-sensiveis.local.txt` quando o Claude Code roda no computador do mantenedor, e na variável `PIPEDEV_DADOS_SENSIVEIS` do ambiente quando roda na nuvem.
+- **Aprendizados:** vão para o documento de aprendizados do projeto no Claude, fora do repositório.
 
-```mermaid
-flowchart TD
-    CASE([Case: por que e o que estudar]) --> P1
+**Por passo**
 
-    subgraph A["A. Produto (uma vez)"]
-        P1[1. Problema e evidência] --> P2[2. PRD geral]
-        P2 --> P3[3. DDD estratégico]
-        P3 --> P4[4. Design system e protótipos]
-    end
+- **Passo 1:** as conversas são com a família. Os dados que já existem são o software de gestão financeira e o painel de consumo.
+- **Passo 2:** três famílias de requisito: `RF-*` por módulo, `RNF-P-*` (não funcionais de produto, sem tecnologia) e `RNT-*` (técnicos de estudo, que mantêm a tecnologia como exceção).
+- **Passo 3:** o RNT de contextos do PRD fica alinhado ao mapa estratégico.
+- **Passo 4:** os protótipos são feitos no canvas de design do Claude; o link e as fontes (`.dc.html`) estão em [`docs/design/`](design/README.md).
+- **Passo 7:** o estilo é monólito modular, um módulo por bounded context, hexagonal dentro de cada um (RNT-02). Os níveis 1 e 2 do C4 do Ninho inteiro ficam em [`docs/arquitetura.md`](arquitetura.md).
+- **Passo 10:** a fundação do Ninho tem, além do que o processo pede:
+  - constitution do Spec Kit;
+  - CI no GitHub Actions, com fitness functions no dependency-cruiser (RNT-20);
+  - observabilidade com OpenTelemetry e telemetria de tokens do Claude Code;
+  - ambiente local espelhando a nuvem pelo [ADR 0005](adr/0005-ambiente-local-espelha-a-nuvem.md): `compose.yaml`, `supabase/config.toml`, `.env.example` e `scripts/dev-up`;
+  - infraestrutura base por código pelo [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md): contas, Lightsail, Supabase, segredos e deploy por OIDC; bucket de backups e dump semanal pelo [ADR 0004](adr/0004-backups-no-s3.md);
+  - controles de custo de [`docs/infraestrutura.md`](infraestrutura.md): AWS Budgets com alertas e ação em 100%, Cost Anomaly Detection, alertas de cota gratuita e alarmes do CloudWatch;
+  - walking skeleton: login → família → tela inicial vazia, com papéis, já em hexagonal.
+- **Passo 10, etapa em casa ([ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md)):** a Memória de gastos começa rodando no PC do mantenedor, no perfil casa. Nessa etapa, a fundação entrega CI, fitness functions, ambiente local, perfil casa e backup no OneDrive; a infraestrutura de nuvem, o deploy por OIDC e os controles de custo da AWS entram antes da mudança para a nuvem, que acontece quando a fase 2 for começar.
+- **Passo 11:** issues no GitHub e o quadro "Ninho" no GitHub Projects.
+- **Passo 12:** a spec do card, quando precisar, segue o Spec Kit ou o AgileSpec. A ordem de camadas é a do [ADR 0007](adr/0007-ordem-de-desenvolvimento-de-cada-card.md): casos de uso com adaptadores em memória, tela sobre eles, adaptador real com banco de teste, produção.
+- **Passo 13:** as release notes são para a família, e a liberação é pessoa a pessoa.
+- **Passo 14:** os SLOs são os dos RNF-P-01 a 03.
+- **Passo 15:** uso, funil e retenção por módulo no PostHog.
 
     subgraph B["B. Cada módulo"]
         P5[5. PRD do módulo] --> P6[6. Domínio do módulo]
@@ -100,6 +117,7 @@ O primeiro módulo a passar pela fase B é a Identidade e família, e é com ele
 | 9 a 15 | Não começados; o ciclo inclui a fundação e o walking skeleton |
 
 **Memória de gastos**
+## Onde estamos (Memória de gastos, 03/12/2026)
 
 | Passo | Situação |
 | --- | --- |
