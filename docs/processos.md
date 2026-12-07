@@ -202,7 +202,7 @@ Depois, um **walking skeleton**: uma fatia fina de ponta a ponta já no ar (logi
 
 1. **Spec do card:** critérios de aceite (casos normais e de borda) e design, no formato do Spec Kit ou do AgileSpec, quando o card não bastar.
 2. **Testes antes do código**, com DDD tático: agregados, invariantes, eventos de domínio. Pirâmide: muitos testes de domínio, integração com containers reais, contrato entre front e API, poucos E2E.
-3. **O agente implementa**, pedindo esclarecimento quando o card conflitar com os documentos do projeto.
+3. **O agente implementa** na ordem do [ADR 0007](adr/0007-ordem-de-desenvolvimento-de-cada-card.md): casos de uso com adaptadores em memória, tela sobre eles, adaptador real com banco de teste, produção. Pede esclarecimento quando o card conflitar com os documentos do projeto.
 4. **Sensores:** testes, lint, fitness functions, revisor automático e teto de custo. Vermelho em qualquer um é trabalho não terminado.
 5. **Revisão humana** com a rubrica de review, e merge.
 6. **Deploy** atrás de feature flag.
