@@ -6,6 +6,7 @@
   - Case e PRD: `docs/case.md` e `docs/prd.md`
   - Modelo de DDD (estratégico e tático): `docs/ddd/mapa-estrategico.md`
   - Decisões de arquitetura: `docs/adr/`, uma por arquivo
+  - Diagramas C4 do sistema inteiro (níveis 1 e 2): `docs/arquitetura.md`; o nível 3 fica no design doc de cada módulo
   - Infraestrutura geral (desenho único de onde roda cada peça, juntando os design docs): `docs/infraestrutura.md`
   - Design system e protótipos: `docs/design/` (fontes do canvas em `docs/design/prototipos/`; toda mudança no canvas entra aqui por PR)
 - Exceção: os aprendizados das sessões de estudo não ficam no repositório. Eles vão num documento do projeto no Claude, fora do Git. Lições também não entram nos documentos de modelo.

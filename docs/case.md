@@ -156,7 +156,7 @@ Cada tipo de documento é escrito uma vez de verdade no Ninho e fica versionado 
 | Design doc ou RFC | Memória de gastos: anotação, conciliação e captura automática | *Design Docs at Google* |
 | Spec (spec-driven) | Antes de cada feature construída por agente | Spec Kit; *Understanding SDD* (Böckeler) |
 | ADR | Hexagonal, fila, extração de Notificações, versão completa × simplificada, método de detecção de falhas, front | Nygard |
-| Diagramas C4 | Contexto, contêineres e componentes do Ninho, usados também nas entrevistas | Livro Full Cycle (arquitetura) |
+| Diagramas C4 | Contexto e contêineres do Ninho em [arquitetura.md](arquitetura.md); componentes no design doc de cada módulo; implantação em [infraestrutura.md](infraestrutura.md). Usados também nas entrevistas | Livro Full Cycle (arquitetura) |
 | Mapa de contextos e glossário | Bounded contexts e linguagem ubíqua | *Learning DDD* |
 | Modelo de ameaças | Notificações bancárias, dados de saúde e de uma criança: o que proteger e como | OWASP |
 | SLOs e runbook | O que monitorar e o que fazer quando a fila trava ou a DLQ enche | Livro Full Cycle (Resiliência) |

@@ -68,7 +68,7 @@ O portão é o que precisa ser verdade para avançar ao passo seguinte. Toda sa�
 | 4. Design system e protótipos | PRD geral, mapa de DDD | Canvas versionado em `docs/design/` | (canvas de design no projeto) | Cada fluxo principal aprovado pelo mantenedor; o que mudou voltou ao PRD |
 | 5. PRD do módulo | PRD geral, protótipos, conversas | `docs/prd/<modulo>.md` | `prd` (módulo) | Escopo do MVP, não objetivos, critério de parada e perguntas de produto respondidas |
 | 6. Domínio do módulo | PRD do módulo | Event storming, BC Canvas, glossário e mapa de contextos em `docs/dominio/` | `ddd` (event storming, canvas, glossário, mapa de contextos) | Agregados, eventos e invariantes nomeados na linguagem do glossário |
-| 7. Design doc | PRD do módulo, domínio | `docs/design/<modulo>-design-doc.md`; peças do módulo em `docs/infraestrutura.md` | `design-doc` | C4, fluxos e cada RNF com uma decisão ou um ADR pendente; perguntas técnicas respondidas; desenho de infraestrutura atualizado |
+| 7. Design doc | PRD do módulo, domínio | `docs/design/<modulo>-design-doc.md`; contêineres novos em `docs/arquitetura.md`; peças do módulo em `docs/infraestrutura.md` | `design-doc` | C4 (níveis 2 e 3 do módulo em diagrama), fluxos e cada RNF com uma decisão ou um ADR pendente; perguntas técnicas respondidas; desenho de infraestrutura atualizado |
 | 8. ADRs | Decisões pendentes do design doc | `docs/adr/NNNN-*.md` | `adr` | Os ADRs que bloqueiam o primeiro ciclo estão aceitos |
 | 9. Shaping | PRD do módulo, design doc, ADRs, `docs/infraestrutura.md` | Pitch do ciclo (apetite, story map, escopos, spikes, infraestrutura nova do módulo) em `docs/ciclos/` | `shaping` | Apetite definido pelo mantenedor e pitch aprovado, com a infraestrutura nova listada |
 | 10. Fundação | ADRs de base, pitch, `docs/infraestrutura.md` | CI, fitness functions, infraestrutura base por código, controles de custo, walking skeleton no ar | `cards-para-agentes` (cards da fundação) | Deploy automático a cada merge, sensores verdes, alertas de custo ligados, login → família → tela vazia funcionando |
@@ -151,7 +151,7 @@ O portão é o que precisa ser verdade para avançar ao passo seguinte. Toda sa�
 ### 7. Design doc
 
 - **O quê:**
-  - C4 de contexto, contêineres e componentes;
+  - C4 do módulo: o recorte do nível 2 em diagrama e o nível 3 com portas, adaptadores e as relações entre eles (diagrama, além da árvore de pastas). Os níveis 1 e 2 do Ninho inteiro ficam em [`docs/arquitetura.md`](arquitetura.md), atualizado quando o módulo traz contêiner ou sistema externo novo;
   - estilo: monólito modular, um módulo por bounded context, hexagonal dentro de cada um;
   - fluxos principais, modelo de dados e integrações;
   - cada requisito não funcional vira uma decisão (fila, cache, SQL ou NoSQL, tempo real), com estimativa de capacidade;
@@ -159,7 +159,7 @@ O portão é o que precisa ser verdade para avançar ao passo seguinte. Toda sa�
   - decisões com alternativas e perguntas técnicas em aberto.
 - **IA:** propõe alternativas e aponta riscos; a escolha é humana.
 - **Skill:** `design-doc`.
-- **Saída:** `docs/design/<modulo>-design-doc.md`, e as peças do módulo acrescentadas ao desenho único de [`docs/infraestrutura.md`](infraestrutura.md).
+- **Saída:** `docs/design/<modulo>-design-doc.md`; contêineres novos em [`docs/arquitetura.md`](arquitetura.md); as peças do módulo acrescentadas ao desenho de implantação de [`docs/infraestrutura.md`](infraestrutura.md).
 
 ### 8. ADRs
 
