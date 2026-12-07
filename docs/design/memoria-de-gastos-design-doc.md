@@ -1,6 +1,6 @@
 # Design doc: Memória de gastos
 
-28/11/2026 · Proposta, versão 0.2
+28/11/2026 · Proposta, versão 0.3 (07/12/2026: níveis 2 e 3 do C4 em diagrama, com a Captura como módulo próprio)
 
 Como construir o que o [PRD da Memória de gastos](../prd/memoria-de-gastos.md) pede. Parte do que já foi decidido (o [ADR 0002](../adr/0002-hospedagem-e-infraestrutura.md), o [mapa de DDD](../ddd/mapa-estrategico.md) e os protótipos dos fluxos 1, 2, 3 e 10 em [prototipos/](prototipos/)) e, para cada decisão ainda aberta, mostra as alternativas e uma recomendação. A escolha é do mantenedor e cada uma vira ADR (seção 8).
 
@@ -47,31 +47,277 @@ flowchart LR
 
 ### Contêineres envolvidos (C4 nível 2)
 
+Recorte do [nível 2 do Ninho](../arquitetura.md#nível-2-contêineres) com o que a Memória de gastos usa. Mesma notação: borda tracejada é fase 2 ou 3.
+
+```mermaid
+flowchart TB
+  RESP["<b>Responsáveis</b><br/>[Pessoa]"]
+  BANCOS["<b>Apps dos bancos</b><br/>[Sistema externo]"]
+  SGF["<b>Software de Gestão Financeira</b><br/>[Sistema externo]"]
+
+  subgraph NINHO["Ninho · sistema de software"]
+    PWA["<b>PWA</b><br/>[Contêiner: React, service worker, IndexedDB]<br/>Fluxos 1, 2, 3 e 10; banco local e fila de envio offline"]
+    CAPAPP["<b>App de captura</b><br/>[Contêiner: Android]<br/>Lê as notificações, fila local, envio idempotente"]
+
+    subgraph MONO["Monólito modular · [Contêiner: NestJS]"]
+      IDENT["<b>identidade</b><br/>sessão, membro e papel"]
+      CONC["<b>conciliacao</b><br/>anotações, conciliação,<br/>fechamento, perguntas"]
+      CAPT["<b>captura</b><br/>recebe as compras,<br/>guarda o texto bruto"]
+    end
+
+    NOTIF["<b>Notificações</b><br/>[Contêiner: módulo do monólito, depois Go]<br/>Envia o &quot;o que foi isso?&quot;"]
+    PG[("<b>Banco transacional</b><br/>[Contêiner: PostgreSQL]<br/>Anotações, meios de pagamento, fechamentos,<br/>capturas, outbox, auditoria")]
+    OBJ[("<b>Armazenamento de objetos</b><br/>[Contêiner: object storage]<br/>Fotos dos cupons, 30 dias")]
+    MONGO[("<b>Banco de documentos</b><br/>[Contêiner: MongoDB]<br/>Texto bruto, TTL de 90 dias")]
+    REDIS[("<b>Cache</b><br/>[Contêiner: Redis]<br/>Rate limit da captura")]
+    MSG[["<b>Mensageria</b><br/>[Contêiner: SNS e SQS]<br/>Tópico ninho-conciliacao; filas<br/>conciliacao-compras e notificacoes-entregas, com DLQ"]]
+  end
+
+  PUSH["<b>Serviço de push do navegador</b><br/>[Sistema externo]"]
+
+  RESP -- "anotam, conciliam, fecham o mês,<br/>enviam o XLS [HTTPS]" --> PWA
+  RESP -- "exportam o relatório" --> SGF
+  BANCOS -. "notificação de compra" .-> CAPAPP
+  PWA -- "login e sessão<br/>[REST/JSON]" --> IDENT
+  PWA -- "anotações, meses, perguntas<br/>[REST/JSON, /v1]" --> CONC
+  PWA -- "foto do cupom<br/>[HTTPS, URL assinada]" --> OBJ
+  CAPAPP -. "POST /v1/capturas<br/>[REST/JSON, token do aparelho]" .-> CAPT
+  CONC -- "membro e papel<br/>[chamada em processo]" --> IDENT
+  CONC -- "lê e grava [SQL]" --> PG
+  CONC -- "gera URLs assinadas" --> OBJ
+  CAPT -. "captura e outbox [SQL]" .-> PG
+  CAPT -. "texto bruto" .-> MONGO
+  CAPT -. "rate limit" .-> REDIS
+  CAPT -. "CompraCapturada<br/>[outbox, SNS]" .-> MSG
+  MSG -. "fila conciliacao-compras<br/>[SQS]" .-> CONC
+  CONC -. "EnviarAviso<br/>[outbox, SQS]" .-> MSG
+  MSG -. "fila notificacoes-entregas" .-> NOTIF
+  NOTIF -. "Web Push" .-> PUSH
+
+  classDef pessoa fill:#08427B,stroke:#052E56,color:#fff
+  classDef conteiner fill:#438DD5,stroke:#2E6295,color:#fff
+  classDef conteinerDepois fill:#438DD5,stroke:#2E6295,color:#fff,stroke-dasharray:5 5
+  classDef modulo fill:#85BBF0,stroke:#5D82A8,color:#000
+  classDef moduloDepois fill:#85BBF0,stroke:#5D82A8,color:#000,stroke-dasharray:5 5
+  classDef externo fill:#999999,stroke:#6B6B6B,color:#fff
+  class RESP pessoa
+  class PWA,PG,OBJ conteiner
+  class CAPAPP,NOTIF,MONGO,REDIS,MSG conteinerDepois
+  class IDENT,CONC modulo
+  class CAPT moduloDepois
+  class BANCOS,SGF,PUSH externo
+  style NINHO fill:#ffffff,stroke:#444444,stroke-dasharray:6 4
+  style MONO fill:#F4F8FD,stroke:#2E6295
+```
+
 | Contêiner | Papel na Memória de gastos | Fase |
 | --- | --- | --- |
-| PWA (React) | Telas dos fluxos 1, 2, 3 e 10; banco local e fila de envio para o modo offline; atalho "Anotar gasto" no ícone | MVP |
-| Monólito NestJS, módulo `conciliacao` | Domínio, API, regras de permissão, outbox | MVP |
-| Postgres | Anotações, meios de pagamento, fechamentos, outbox, auditoria | MVP |
+| PWA | Telas dos fluxos 1, 2, 3 e 10; banco local e fila de envio para o modo offline; atalho "Anotar gasto" no ícone | MVP |
+| Monólito modular, módulo `conciliacao` | Domínio, API, regras de permissão, outbox | MVP |
+| Monólito modular, módulo `identidade` | Sessão, membro e papel, consultados pela `conciliacao` | MVP (vem da fundação) |
+| Monólito modular, módulo `captura` | Recebe as compras capturadas, guarda o texto bruto, publica `CompraCapturada` e mantém as não lidas (RF-G-08) | Fase 2 |
+| Banco transacional (PostgreSQL) | Anotações, meios de pagamento, fechamentos, capturas, outbox, auditoria | MVP |
 | Armazenamento de objetos | Fotos dos cupons | MVP |
 | App de captura (Android) | Leitura das notificações, fila local, envio idempotente | Fase 2 |
-| MongoDB | Texto bruto das notificações, com expiração em 90 dias | Fase 2 |
-| SNS e SQS | Tópico `ninho-conciliacao` e fila `conciliacao-compras` com DLQ (ADR 0002) | Fase 2 |
-| Redis | Rate limit da API de captura | Fase 2 |
+| Banco de documentos (MongoDB) | Texto bruto das notificações, com expiração em 90 dias | Fase 2 |
+| Mensageria (SNS e SQS) | Tópico `ninho-conciliacao` e filas `conciliacao-compras` e `notificacoes-entregas`, cada uma com DLQ (ADR 0002, ADR 0003) | Fase 2 |
+| Cache (Redis) | Rate limit da API de captura | Fase 2 |
 | Notificações | Envio de "o que foi isso?" por Web Push e e-mail | Fase 2 (módulo do monólito até ser extraído na etapa 5) |
 
-### Componentes do módulo (C4 nível 3, hexagonal)
+### Componentes dos módulos (C4 nível 3, hexagonal)
+
+Desde 30/11 a Captura é um bounded context próprio ([mapa de contextos](../dominio/mapa-de-contextos.md)), então o desenho tem dois módulos: `conciliacao`, no MVP, e `captura`, na fase 2. As setas seguem a convenção do C4 e mostram quem chama quem em tempo de execução: adaptador de entrada → caso de uso → porta → adaptador de saída → contêiner. A dependência de código vai no sentido contrário nas portas de saída: o adaptador importa a porta, e a porta não conhece o adaptador. É isso que deixa o domínio e a aplicação sem nenhuma dependência de fora. Os nomes das portas que não aparecem na seção 9 são proposta deste doc.
+
+#### Módulo `conciliacao`
+
+```mermaid
+flowchart LR
+  subgraph ENT["Adaptadores de entrada"]
+    REST["<b>Controllers REST</b><br/>[Componente: NestJS]<br/>/v1/anotacoes, /meses, /meios-de-pagamento,<br/>/fotos, /perguntas, /importacoes;<br/>conferem sessão e papel"]
+    CONSU["<b>Consumidor de compras</b><br/>[Componente: consumidor SQS]<br/>Fila conciliacao-compras;<br/>descarta mensagem já processada"]
+    JOB["<b>Job diário de retenção</b><br/>[Componente: agendador]<br/>Apaga fotos e exclusões<br/>com mais de 30 dias"]
+  end
+
+  subgraph APP["Aplicação"]
+    UC["<b>Casos de uso</b> · portas de entrada<br/>AnotarGasto, EditarAnotacao, ExcluirAnotacao,<br/>Conciliar, Desconciliar, FecharMes, ReabrirMes,<br/>CadastrarMeioDePagamento, PedirUrlDeFoto,<br/>ResponderPergunta<br/>fase 2: CriarAnotacaoDeCompra<br/>fase 3: ImportarRelatorio"]
+    PREPO["<b>Repositórios</b> · porta<br/>AnotacaoRepositorio, FechamentoRepositorio,<br/>MeioDePagamentoRepositorio"]
+    PPUB["<b>PublicadorDeEventos</b> · porta"]
+    PAVI["<b>Avisos</b> · porta"]
+    PFOTO["<b>ArmazenamentoDeFotos</b> · porta"]
+    PMEM["<b>Membros</b> · porta"]
+    PREL["<b>LeitorDeRelatorio</b> · porta"]
+  end
+
+  subgraph DOM["Domínio · sem NestJS nem ORM"]
+    D1["<b>MVP</b><br/>Anotação e Fechamento do mês (agregados),<br/>Meio de pagamento, Dinheiro, Mês de referência"]
+    D3["<b>Fase 3</b><br/>Lançamento (agregado),<br/>SugestaoDeCasamento (serviço de domínio)"]
+  end
+
+  subgraph SAI["Adaptadores de saída"]
+    APG["<b>Repositórios Postgres</b><br/>[Componente: biblioteca do D3]"]
+    AOUT["<b>Outbox e relay</b><br/>[Componente]<br/>Grava o evento na mesma transação;<br/>o relay publica no SNS"]
+    AAVI["<b>EnviarAviso pela outbox</b><br/>[Componente]<br/>Comando na fila notificacoes-entregas"]
+    AFOTO["<b>Cliente do armazenamento</b><br/>[Componente]<br/>URLs assinadas de 5 min"]
+    AMEM["<b>Cliente da Identidade</b><br/>[Componente: API pública do módulo]"]
+    AXLS["<b>Leitor de XLS</b><br/>[Componente]<br/>Aba Despesas do relatório"]
+  end
+
+  PG[("<b>Banco transacional</b><br/>[Contêiner: PostgreSQL]")]
+  OBJ[("<b>Armazenamento de objetos</b><br/>[Contêiner]")]
+  MSG[["<b>Mensageria</b><br/>[Contêiner: SNS e SQS]"]]
+  IDENT["<b>Módulo identidade</b><br/>[mesmo contêiner]"]
+  MSGIN[["<b>Mensageria</b><br/>[Contêiner: SQS]<br/>fila conciliacao-compras"]]
+
+  REST -- chama --> UC
+  CONSU -. chama .-> UC
+  JOB -- chama --> UC
+  UC -- usa --> D1
+  UC -. usa .-> D3
+  UC -- usa --> PREPO
+  UC -- usa --> PPUB
+  UC -. usa .-> PAVI
+  UC -- usa --> PFOTO
+  UC -- usa --> PMEM
+  UC -. usa .-> PREL
+  PREPO -- "implementada por" --> APG
+  PPUB -- "implementada por" --> AOUT
+  PAVI -. "implementada por" .-> AAVI
+  PFOTO -- "implementada por" --> AFOTO
+  PMEM -- "implementada por" --> AMEM
+  PREL -. "implementada por" .-> AXLS
+  APG -- SQL --> PG
+  AOUT -- "outbox [SQL]" --> PG
+  AOUT -. "relay [HTTPS]" .-> MSG
+  AAVI -. "outbox [SQL]" .-> PG
+  AFOTO -- "assina URLs" --> OBJ
+  AMEM -- "chamada em processo" --> IDENT
+  MSGIN -. "CompraCapturada" .-> CONSU
+
+  classDef comp fill:#85BBF0,stroke:#5D82A8,color:#000
+  classDef compDepois fill:#85BBF0,stroke:#5D82A8,color:#000,stroke-dasharray:5 5
+  classDef porta fill:#ffffff,stroke:#2E6295,color:#000
+  classDef portaDepois fill:#ffffff,stroke:#2E6295,color:#000,stroke-dasharray:5 5
+  classDef dom fill:#FFF4D6,stroke:#B38B00,color:#000
+  classDef domDepois fill:#FFF4D6,stroke:#B38B00,color:#000,stroke-dasharray:5 5
+  classDef conteiner fill:#438DD5,stroke:#2E6295,color:#fff
+  classDef conteinerDepois fill:#438DD5,stroke:#2E6295,color:#fff,stroke-dasharray:5 5
+  class REST,JOB,UC,APG,AOUT,AFOTO,AMEM comp
+  class CONSU,AAVI,AXLS compDepois
+  class PREPO,PPUB,PFOTO,PMEM porta
+  class PAVI,PREL portaDepois
+  class D1 dom
+  class D3 domDepois
+  class PG,OBJ,IDENT conteiner
+  class MSG,MSGIN conteinerDepois
+  style ENT fill:#ffffff,stroke:#999999
+  style APP fill:#ffffff,stroke:#999999
+  style DOM fill:#ffffff,stroke:#999999
+  style SAI fill:#ffffff,stroke:#999999
+```
+
+Uma linha por porta de saída, com as duas versões da seção 9:
+
+| Porta | Adaptador da versão completa | Adaptador da versão simplificada | Fase |
+| --- | --- | --- | --- |
+| Repositórios | Postgres, com a biblioteca de acesso a dados do D3 | O mesmo | MVP |
+| `PublicadorDeEventos` | Outbox no Postgres, relay para o SNS | Outbox lida direto por um worker | MVP (eventos internos); SNS na fase 2 |
+| `ArmazenamentoDeFotos` | URLs assinadas do armazenamento de objetos (D4) | O mesmo | MVP |
+| `Membros` | API pública do módulo `identidade`, no mesmo processo | O mesmo | MVP |
+| `Avisos` | Comando `EnviarAviso` pela outbox, na fila `notificacoes-entregas` (ADR 0003) | Lista de perguntas no PWA, sem push | Fase 2 |
+| `LeitorDeRelatorio` | Leitor do XLS (aba Despesas) | O mesmo | Fase 3 |
+
+#### Módulo `captura` (fase 2)
+
+```mermaid
+flowchart LR
+  CAPAPP["<b>App de captura</b><br/>[Contêiner: Android]"]
+
+  subgraph ENT["Adaptadores de entrada"]
+    CTRL["<b>Controller de captura</b><br/>[Componente: NestJS]<br/>POST /v1/capturas com token do aparelho;<br/>GET e ações das não lidas (RF-G-08)"]
+  end
+
+  subgraph APP["Aplicação"]
+    UC["<b>Casos de uso</b> · portas de entrada<br/>ReceberCaptura, CriarAnotacaoDeNaoLida,<br/>DescartarNaoLida"]
+    PREP["<b>CapturaRepositorio</b> · porta"]
+    PARQ["<b>ArquivoDeNotificacoes</b> · porta"]
+    PLIM["<b>LimiteDeTaxa</b> · porta"]
+    PLEI["<b>LeitorDeNotificacao</b> · porta"]
+    PPUB["<b>PublicadorDeEventos</b> · porta"]
+  end
+
+  subgraph DOM["Domínio · sem NestJS nem ORM"]
+    D["<b>Compra capturada</b><br/>recebida, lida, não lida, descartada;<br/>identidade = chave de idempotência"]
+  end
+
+  subgraph SAI["Adaptadores de saída"]
+    APG["<b>Repositório Postgres</b><br/>[Componente]"]
+    AMON["<b>Documento MongoDB</b><br/>[Componente]<br/>TTL de 90 dias"]
+    ARED["<b>Contador Redis</b><br/>[Componente]<br/>Por aparelho"]
+    ALEI["<b>Leitores por banco</b><br/>[Componente: um por banco, versionado]<br/>Aqui ou no app de captura: D6"]
+    AOUT["<b>Outbox e relay</b><br/>[Componente]"]
+  end
+
+  PG[("<b>Banco transacional</b><br/>[Contêiner: PostgreSQL]")]
+  MONGO[("<b>Banco de documentos</b><br/>[Contêiner: MongoDB]")]
+  REDIS[("<b>Cache</b><br/>[Contêiner: Redis]")]
+  MSG[["<b>Mensageria</b><br/>[Contêiner: SNS e SQS]"]]
+
+  CAPAPP -- "[REST/JSON]" --> CTRL
+  CTRL -- chama --> UC
+  UC -- usa --> D
+  UC -- usa --> PREP
+  UC -- usa --> PARQ
+  UC -- usa --> PLIM
+  UC -- usa --> PLEI
+  UC -- usa --> PPUB
+  PREP -- "implementada por" --> APG
+  PARQ -- "implementada por" --> AMON
+  PLIM -- "implementada por" --> ARED
+  PLEI -- "implementada por" --> ALEI
+  PPUB -- "implementada por" --> AOUT
+  APG -- SQL --> PG
+  AMON --> MONGO
+  ARED --> REDIS
+  AOUT -- "outbox [SQL]" --> PG
+  AOUT -- "CompraCapturada no tópico<br/>ninho-conciliacao" --> MSG
+
+  classDef comp fill:#85BBF0,stroke:#5D82A8,color:#000,stroke-dasharray:5 5
+  classDef porta fill:#ffffff,stroke:#2E6295,color:#000,stroke-dasharray:5 5
+  classDef dom fill:#FFF4D6,stroke:#B38B00,color:#000,stroke-dasharray:5 5
+  classDef conteiner fill:#438DD5,stroke:#2E6295,color:#fff,stroke-dasharray:5 5
+  class CTRL,UC,APG,AMON,ARED,ALEI,AOUT comp
+  class PREP,PARQ,PLIM,PLEI,PPUB porta
+  class D dom
+  class CAPAPP,PG,MONGO,REDIS,MSG conteiner
+  style ENT fill:#ffffff,stroke:#999999
+  style APP fill:#ffffff,stroke:#999999
+  style DOM fill:#ffffff,stroke:#999999
+  style SAI fill:#ffffff,stroke:#999999
+```
+
+A `captura` e a `conciliacao` não se importam: a única ligação entre as duas é o evento `CompraCapturada`, no formato que a Captura publica (a Conciliação é conformista). Se o ADR do D6 puser o leitor no app de captura, o `ALEI` sai do backend e a porta `LeitorDeNotificacao` vira uma validação do formato da `CompraCapturada`.
+
+#### Onde cada peça mora no código
 
 ```
 conciliacao/
-  dominio/          Anotação, Dinheiro, MeioDePagamento, FechamentoDoMes, eventos; sem NestJS nem ORM
-  aplicacao/        casos de uso (AnotarGasto, Conciliar, FecharMes, ReceberCaptura, ResponderPergunta…) e portas
+  dominio/          Anotacao, FechamentoDoMes, MeioDePagamento, Dinheiro, MesDeReferencia, eventos;
+                    fase 3: Lancamento, SugestaoDeCasamento
+  aplicacao/        casos de uso (AnotarGasto, Conciliar, FecharMes, ResponderPergunta…) e portas
+                    (repositórios, PublicadorDeEventos, Avisos, ArmazenamentoDeFotos, Membros, LeitorDeRelatorio)
   adaptadores/
-    entrada/        controllers REST, consumidor SQS, job de expiração
-    saida/          repositórios Postgres, documento MongoDB, armazenamento de fotos, publicador da outbox,
-                    leitores por banco (um adaptador por banco), cliente de Notificações
+    entrada/        controllers REST, consumidor SQS, job de retenção
+    saida/          repositórios Postgres, outbox, cliente do armazenamento, cliente da Identidade, leitor de XLS
+captura/            (fase 2)
+  dominio/          CompraCapturada
+  aplicacao/        ReceberCaptura e portas (CapturaRepositorio, ArquivoDeNotificacoes, LimiteDeTaxa,
+                    LeitorDeNotificacao, PublicadorDeEventos)
+  adaptadores/
+    entrada/        controller de captura e das não lidas
+    saida/          repositório Postgres, documento MongoDB, contador Redis, leitores por banco, outbox
 ```
 
-As fitness functions do RNT-20 garantem que `dominio/` não importa nada de fora e que nenhum outro módulo importa o domínio da Conciliação.
+As fitness functions do RNT-20 garantem que `dominio/` não importa nada de fora, que `adaptadores/` só é importado pela composição do módulo, e que nenhum outro módulo importa o domínio da Conciliação ou da Captura.
 
 ## 4. Modelo de domínio
 
@@ -426,3 +672,4 @@ Fase 2, só se o critério de parada do PRD não disparar: spike de permissão n
 4. ~~Uma notificação atualizada pelo banco (estorno, valor corrigido) deve corrigir a anotação ou criar outra?~~ Decidido em 30/11: cria outra, ligada à original, para dar visibilidade (seção 6.3).
 5. ~~Background Sync só existe no Chrome; no Firefox do computador, a fila local sincroniza ao abrir o app. Basta?~~ Decidido em 30/11: a família usa só o Chrome, no celular e no computador. O Background Sync é o caminho principal, e sincronizar ao abrir o app e ao voltar a conexão fica como rede de segurança, porque o navegador decide quando roda o Background Sync.
 6. ~~O XLS do software de gestão financeira traz a data original da compra no cartão?~~ Respondido em 03/12: não traz. Vale o casamento pelo ciclo da fatura (seção 6.4, passo 6).
+7. O nível 3 (seção 3) separa a Captura da Conciliação, como o mapa de contextos decidiu em 30/11, mas o fluxo 6.3 ainda mostra o leitor do banco rodando no consumidor da Conciliação e a criação da anotação no mesmo passo. Alinhar o 6.3 quando o ADR do D6 decidir onde o leitor roda (no app de captura ou no módulo `captura`).

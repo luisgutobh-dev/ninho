@@ -14,6 +14,7 @@ Os documentos em `docs/` são a fonte da verdade do projeto. Toda mudança neles
 | [PRD](docs/prd.md) | Requisitos funcionais (RF), não funcionais de produto (RNF-P) e técnicos de estudo (RNT), riscos e roadmap |
 | [Mapa de DDD](docs/ddd/mapa-estrategico.md) | Subdomínios, 7 bounded contexts, mapa de contextos e modelo tático |
 | [ADRs](docs/adr/) | Decisões de arquitetura, uma por arquivo |
+| [Arquitetura](docs/arquitetura.md) | Diagramas C4 do Ninho inteiro: contexto (nível 1) e contêineres (nível 2) |
 | [Infraestrutura](docs/infraestrutura.md) | Desenho único de onde roda cada peça, juntando os design docs dos módulos |
 | [PRD da Memória de gastos](docs/prd/memoria-de-gastos.md) | Problema, métricas, requisitos com critérios de aceite, riscos e perguntas em aberto do módulo |
 | [Design](docs/design/) | Design system v0.1, protótipos dos nove fluxos e o [design doc da Memória de gastos](docs/design/memoria-de-gastos-design-doc.md) |
