@@ -1,0 +1,13 @@
+{
+  "extraKnownMarketplaces": {
+    "luisgutobh-processo": {
+      "source": {
+        "source": "github",
+        "repo": "luisgutobh-dev/processo-de-construcao"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "processo@luisgutobh-processo": true
+  }
+}
