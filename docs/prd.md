@@ -1,6 +1,6 @@
 # PRD: Ninho
 
-07/12/2026 · Proposta, versão 0.7
+07/12/2026 · Proposta, versão 0.8
 
 Documento de requisitos do Ninho, o app da família usado como case de system design. O contexto, a arquitetura e a ordem de construção estão no [case](case.md); o jeito de trabalhar (passos, skills, portões, revisão e ciclo de card) está em [processos.md](processos.md). Este PRD fecha só o que o produto faz e o que a engenharia se obriga a usar.
 
@@ -16,6 +16,7 @@ Documento de requisitos do Ninho, o app da família usado como case de system de
 | 0.5 | 04/12/2026 | Processo fora do PRD: roadmap só com o que entra para a família e a condição para entrar; entregas de processo (CLAUDE.md, skills, spec, revisor, documentação) apontam para [processos.md](processos.md) e para o case; numeração das etapas decidida (pergunta 10) e case alinhado |
 | 0.6 | 04/12/2026 | Notificações não lidas e texto bruto do push vistos pelos dois responsáveis; só o dependente não vê (RF-G-08) |
 | 0.7 | 07/12/2026 | Identidade e família vira o 6º módulo, o primeiro a entrar (etapa 1), com métrica própria; o dependente edita o próprio perfil; pergunta 9 aponta para o PRD do módulo (issue #58) |
+| 0.8 | 07/12/2026 | [PRD da Identidade e família](prd/identidade-e-familia.md) criado: critérios de aceite dos RF-I ficam lá, e aqui só o ID e uma linha (issue #60) |
 
 ## Resumo
 
@@ -95,7 +96,7 @@ Nenhum prefixo de ID é criado fora desta tabela.
 
 | Módulo | Problema em uma linha | Prefixo de ID | PRD do módulo | Status | Etapa |
 | --- | --- | --- | --- | --- | --- |
-| Identidade e família (6º módulo) | Cada pessoa entra com o seu papel, e a família nunca fica sem administrador; nenhum outro módulo funciona sem isso | `RF-I` | Ainda não existe; detalhado aqui até nascer (pergunta 9) | Proposta | 1 (entra primeiro) |
+| Identidade e família (6º módulo) | Cada pessoa entra com o seu papel, e a família nunca fica sem administrador; nenhum outro módulo funciona sem isso | `RF-I` / `RNF-I` | [prd/identidade-e-familia.md](prd/identidade-e-familia.md) | Proposta | 1 (entra primeiro) |
 | Memória de gastos | Ninguém lembra o que foi a compra na hora de classificar no software de gestão financeira | `RF-G` / `RNF-G` | [prd/memoria-de-gastos.md](prd/memoria-de-gastos.md) | Proposta em revisão | 3 (MVP) |
 | Rotina | Tarefas e listas de compras ficam na cabeça ou em mensagens | `RF-R` | Ainda não existe | Seção curta aqui | 4 |
 | Agenda e lembretes | A agenda da família não é uma só, e lembretes importantes falham | `RF-A` | Ainda não existe | Seção curta aqui | 5 |
@@ -106,11 +107,11 @@ Nenhum prefixo de ID é criado fora desta tabela.
 
 ## Requisitos funcionais
 
-Os identificadores (RF-G-01 etc.) são estáveis e citados nos outros documentos. Para o módulo com PRD próprio, aqui fica só o ID e uma linha; o texto completo e os critérios de aceite ficam no PRD do módulo. A Identidade e família ainda não tem PRD próprio, e Notificações é transversal; os dois ficam detalhados aqui.
+Os identificadores (RF-G-01 etc.) são estáveis e citados nos outros documentos. Para o módulo com PRD próprio, aqui fica só o ID e uma linha; o texto completo e os critérios de aceite ficam no PRD do módulo. Notificações é transversal e fica detalhado aqui.
 
 ### 6. Identidade e família (entra primeiro, base de todos os módulos)
 
-O número é o do módulo, não a ordem: ele chega na etapa 1, porque login, família e papéis são o que os outros módulos usam para saber quem é a pessoa e o que ela pode ver.
+O número é o do módulo, não a ordem: ele chega na etapa 1, porque login, família e papéis são o que os outros módulos usam para saber quem é a pessoa e o que ela pode ver. Detalhe, critérios de aceite e casos de borda no [PRD do módulo](prd/identidade-e-familia.md).
 
 **MVP, o walking skeleton**
 
@@ -342,7 +343,7 @@ Ordem em que os módulos chegam à família e o que precisa ser verdade para cad
 
 | Etapa | O que entra para a família | Entra quando |
 | --- | --- | --- |
-| 1 | Identidade e família, MVP (RF-I-01 a 06): login, família, membros, papéis e perfil, sobre o walking skeleton | ADR do login decidido (pergunta 7); PRD do módulo com critérios de aceite (pergunta 9) |
+| 1 | Identidade e família, MVP (RF-I-01 a 06): login, família, membros, papéis e perfil, sobre o walking skeleton | ADR do login decidido (pergunta 7); [PRD do módulo](prd/identidade-e-familia.md) aprovado |
 | 2 | Nada novo: documentação e decisões do primeiro módulo | |
 | 3 | Memória de gastos, MVP (RF-G-01 a 04, RF-G-12 a 16) | Identidade e família no ar, com as 3 contas; linha de base de esquecidos medida no fechamento de dezembro |
 | 4 | Rotina, MVP (RF-R-01 a 06); captura automática da Memória de gastos (RF-G-05 a 08, RF-G-17) | Captura: 4 semanas do MVP no ar sem disparar o critério de parada do módulo |
@@ -365,5 +366,5 @@ Regra para todas as etapas: um módulo sem uso por 4 semanas volta para a descob
 6. ~~Onde guardar os backups semanais?~~ Decidido: bucket S3 privado na AWS, com dump criptografado ([ADR 0004](adr/0004-backups-no-s3.md), que substitui o R2 do ADR 0002).
 7. Login: conta Google ou e-mail com link mágico? Decidir em ADR antes do login.
 8. Versão do Android dos três celulares, para fechar a versão mínima do app de captura.
-9. Critérios de aceite dos RF-I e dos RF-N: escrever antes da etapa em que cada um entra. Os RF-I vão para o PRD do módulo Identidade e família, antes da etapa 1; os RF-N ficam aqui, antes da etapa 5 (Notificações como serviço).
+9. Critérios de aceite dos RF-I e dos RF-N: escrever antes da etapa em que cada um entra. Os RF-I já estão no [PRD do módulo Identidade e família](prd/identidade-e-familia.md) (07/12); faltam os RF-N, antes da etapa 5 (Notificações como serviço).
 10. ~~A numeração das etapas diverge do case (10 no PRD, 12 no case). Qual vale?~~ Decidido em 04/12: vale a do PRD, com 10 etapas; o case foi atualizado (as etapas 8, 9 e 10 do case viraram a 8).
