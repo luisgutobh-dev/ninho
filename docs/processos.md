@@ -124,7 +124,7 @@ O primeiro módulo a passar pela fase B é a Identidade e família, e é com ele
 | 1 a 4 | Feitos. Descoberta com 1 de 3 conversas; as outras duas podem esperar |
 | 5 a 7 | Feitos para o MVP (PRD do módulo, domínio e design doc ainda com status de proposta) |
 | 8 | Em andamento: faltam os ADRs de login, front, acesso a dados e fronteira entre módulos; ambiente local no ADR 0005 e MVP no PC de casa no ADR 0006 (propostas) |
-| 9 | Próximo: aguarda o apetite do módulo, depois o pitch |
+| 9 | Em andamento: pitch em rascunho ([ciclo 1](ciclos/memoria-de-gastos-ciclo-1.md)), com três opções de corte; aguarda o apetite |
 | 10 a 15 | Não começados |
 
 ---
