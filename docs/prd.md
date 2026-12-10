@@ -1,6 +1,6 @@
 # PRD: Ninho
 
-07/12/2026 · Proposta, versão 0.8
+09/12/2026 · Proposta, versão 0.9
 
 Documento de requisitos do Ninho, o app da família usado como case de system design. O contexto, a arquitetura e a ordem de construção estão no [case](case.md); o jeito de trabalhar (passos, skills, portões, revisão e ciclo de card) está em [processos.md](processos.md). Este PRD fecha só o que o produto faz e o que a engenharia se obriga a usar.
 
@@ -17,6 +17,7 @@ Documento de requisitos do Ninho, o app da família usado como case de system de
 | 0.6 | 04/12/2026 | Notificações não lidas e texto bruto do push vistos pelos dois responsáveis; só o dependente não vê (RF-G-08) |
 | 0.7 | 07/12/2026 | Identidade e família vira o 6º módulo, o primeiro a entrar (etapa 1), com métrica própria; o dependente edita o próprio perfil; pergunta 9 aponta para o PRD do módulo (issue #58) |
 | 0.8 | 07/12/2026 | [PRD da Identidade e família](prd/identidade-e-familia.md) criado: critérios de aceite dos RF-I ficam lá, e aqui só o ID e uma linha (issue #60) |
+| 0.9 | 09/12/2026 | Login por link mágico no e-mail (pergunta 7); preferências de aviso do RF-I-06 na fase 2, com as Notificações |
 
 ## Resumo
 
@@ -119,8 +120,8 @@ O número é o do módulo, não a ordem: ele chega na etapa 1, porque login, fam
 - **RF-I-02** Convidar um membro por link, já com o papel definido; o convite vale 7 dias e serve uma vez só.
 - **RF-I-03** Trocar o papel de um membro (só o administrador); a família nunca fica sem administrador.
 - **RF-I-04** Remover um membro: o acesso acaba na hora, e o que ele criou continua na família.
-- **RF-I-05** Login e recuperação de acesso, com o método decidido em ADR (ver Perguntas em aberto).
-- **RF-I-06** Perfil de cada pessoa: nome, cor (usada na Agenda) e preferências de notificação (RF-N-02).
+- **RF-I-05** Login e recuperação de acesso por link mágico no e-mail (pergunta 7); detalhes técnicos no ADR do login.
+- **RF-I-06** Perfil de cada pessoa: nome, cor (usada na Agenda) e preferências de notificação (RF-N-02), estas na fase 2, com as Notificações.
 
 ### 1. Memória de gastos
 
@@ -343,7 +344,7 @@ Ordem em que os módulos chegam à família e o que precisa ser verdade para cad
 
 | Etapa | O que entra para a família | Entra quando |
 | --- | --- | --- |
-| 1 | Identidade e família, MVP (RF-I-01 a 06): login, família, membros, papéis e perfil, sobre o walking skeleton | ADR do login decidido (pergunta 7); [PRD do módulo](prd/identidade-e-familia.md) aprovado |
+| 1 | Identidade e família, MVP (RF-I-01 a 06; preferências de aviso do RF-I-06 só na etapa 5): login, família, membros, papéis e perfil, sobre o walking skeleton | ADR do login aceito (método decidido na pergunta 7); [PRD do módulo](prd/identidade-e-familia.md) aprovado |
 | 2 | Nada novo: documentação e decisões do primeiro módulo | |
 | 3 | Memória de gastos, MVP (RF-G-01 a 04, RF-G-12 a 16) | Identidade e família no ar, com as 3 contas; linha de base de esquecidos medida no fechamento de dezembro |
 | 4 | Rotina, MVP (RF-R-01 a 06); captura automática da Memória de gastos (RF-G-05 a 08, RF-G-17) | Captura: 4 semanas do MVP no ar sem disparar o critério de parada do módulo |
@@ -364,7 +365,7 @@ Regra para todas as etapas: um módulo sem uso por 4 semanas volta para a descob
 4. Provedor de e-mail com plano gratuito para os lembretes: Resend ou Brevo. Escolha final ao construir a Agenda.
 5. ~~Formato do relatório do software de gestão financeira para a importação da fase 3.~~ Respondido em 03/12: relatório "Receitas e Despesas" em XLS (detalhes no RF-G-09 do PRD do módulo). O XLS não traz a data original da compra no cartão, só a da fatura.
 6. ~~Onde guardar os backups semanais?~~ Decidido: bucket S3 privado na AWS, com dump criptografado ([ADR 0004](adr/0004-backups-no-s3.md), que substitui o R2 do ADR 0002).
-7. Login: conta Google ou e-mail com link mágico? Decidir em ADR antes do login.
+7. ~~Login: conta Google ou e-mail com link mágico?~~ Decidido em 09/12: e-mail com link mágico. O ADR do login registra as alternativas e como implementar.
 8. Versão do Android dos três celulares, para fechar a versão mínima do app de captura.
 9. Critérios de aceite dos RF-I e dos RF-N: escrever antes da etapa em que cada um entra. Os RF-I já estão no [PRD do módulo Identidade e família](prd/identidade-e-familia.md) (07/12); faltam os RF-N, antes da etapa 5 (Notificações como serviço).
 10. ~~A numeração das etapas diverge do case (10 no PRD, 12 no case). Qual vale?~~ Decidido em 04/12: vale a do PRD, com 10 etapas; o case foi atualizado (as etapas 8, 9 e 10 do case viraram a 8).

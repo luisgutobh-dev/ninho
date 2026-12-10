@@ -1,6 +1,6 @@
 # PRD: Identidade e família
 
-07/12/2026 · Proposta, versão 0.1
+09/12/2026 · Proposta, versão 0.2
 
 PRD do 6º módulo do Ninho, o primeiro a chegar à família (etapa 1 do [roadmap](../prd.md#roadmap)). O [PRD geral](../prd.md) continua valendo para tudo o que é comum (papéis, privacidade, requisitos não funcionais comuns); este documento detalha só a Identidade e família. O método de login e as outras decisões de tecnologia ficam no design doc do módulo e nos ADRs, não aqui.
 
@@ -10,6 +10,7 @@ PRD do 6º módulo do Ninho, o primeiro a chegar à família (etapa 1 do [roadma
 | Versão | Data | O que mudou |
 | --- | --- | --- |
 | 0.1 | 07/12/2026 | Proposta inicial, a partir do PRD geral 0.7, do mapa estratégico, do protótipo `Familia` e dos estados em `FamiliaEstados` |
+| 0.2 | 09/12/2026 | Respostas do mantenedor: login por link mágico no e-mail, o dependente entra sozinho, preferências de aviso numa segunda fase com as Notificações, apetite definido no shaping, sessão de 30 dias aceita |
 
 ## Resumo
 
@@ -38,8 +39,9 @@ Este é um módulo habilitador: o problema dele é o de todos os outros módulos
 | [Conversa 1](../discovery/conversas-familia.md) | Os compromissos do filho são esquecidos porque dependem de ele avisar; a conta própria só ajuda se ele registrar | Fato |
 | PRD da Memória de gastos, RF-G-08 (04/12) | Notificações de banco: os dois responsáveis veem, o dependente não vê nem pela API | Fato (decisão do mantenedor) |
 | Família | Três pessoas, todas com Android | Fato |
+| Mantenedor (09/12) | O dependente consegue entrar sozinho com link mágico no e-mail | Estimativa do mantenedor; confirmar no primeiro uso |
 
-**Ainda falta saber:** se o dependente consegue entrar sozinho pelo método de login que o ADR escolher (conversa 2 ou 3, ou o primeiro uso).
+**Ainda falta saber:** nada que bloqueie o MVP. Que o dependente entra sozinho foi respondido pelo mantenedor em 09/12 e é confirmado no primeiro uso (ver Riscos).
 
 ## Objetivos e não objetivos
 
@@ -89,13 +91,13 @@ Família, membro, papel (responsável administrador, responsável, dependente), 
 
 ## Escopo por fase
 
-**Apetite:** a definir pelo mantenedor no shaping (passo 9 do [processo](../processos.md)). Proposta: 2 semanas, sem contar a fundação, porque o módulo é generic e o login vem pronto.
+**Apetite:** definido pelo mantenedor no shaping (passo 9 do [processo](../processos.md)), não aqui (decisão de 09/12).
 
 | Fase | Requisitos | Entra quando |
 | --- | --- | --- |
 | Walking skeleton (primeira fatia) | RF-I-01, RF-I-05 e o papel aplicado numa rota de cada tipo | ADR do login aceito; fundação com CI e fitness functions |
 | MVP | RF-I-02, RF-I-03, RF-I-04, RF-I-06 (nome e cor) | Walking skeleton no ar |
-| Com as Notificações | RF-I-06 (preferências de aviso e horário de silêncio, RF-N-02 e RF-N-04) | Primeiro módulo que envia aviso (Memória de gastos, fase 2) |
+| Fase 2, com as Notificações | RF-I-06 (preferências de aviso e horário de silêncio, RF-N-02 e RF-N-04) | Notificações no ar (decisão de 09/12) |
 
 ## Requisitos funcionais
 
@@ -107,8 +109,8 @@ Família, membro, papel (responsável administrador, responsável, dependente), 
 | RF-I-02 | Convidar um membro por link, já com o papel definido; o convite vale 7 dias e serve uma vez só | Deve |
 | RF-I-03 | Trocar o papel de um membro (só o administrador); a família nunca fica sem administrador | Deve |
 | RF-I-04 | Remover um membro: o acesso acaba na hora, e o que ele criou continua na família | Deve |
-| RF-I-05 | Login e recuperação de acesso, com o método decidido em ADR | Deve |
-| RF-I-06 | Perfil de cada pessoa: nome, cor (usada na Agenda) e preferências de aviso (RF-N-02) | Deve (nome e cor); preferências com as Notificações |
+| RF-I-05 | Login e recuperação de acesso por link mágico enviado ao e-mail da pessoa (decisão de 09/12; os detalhes técnicos ficam no ADR do login) | Deve |
+| RF-I-06 | Perfil de cada pessoa: nome, cor (usada na Agenda) e preferências de aviso (RF-N-02) | Deve (nome e cor); preferências na fase 2, com as Notificações |
 
 **Critérios de aceite de RF-I-01**
 
@@ -138,9 +140,10 @@ Família, membro, papel (responsável administrador, responsável, dependente), 
 
 **Critérios de aceite de RF-I-05**
 
-- Dado uma pessoa convidada, quando faz o primeiro login pelo método do ADR, então entra sem precisar de ajuda do mantenedor.
+- Dado uma pessoa convidada, quando informa o e-mail e abre o link mágico que chegou, então entra sem precisar de ajuda do mantenedor.
+- Dado um link mágico já usado ou vencido, quando alguém o abre, então o Ninho recusa e oferece mandar um novo.
 - Dado uma pessoa logada no celular, quando volta ao Ninho nos dias seguintes, então continua logada até a sessão expirar (RNF-I-02).
-- Dado uma pessoa que perdeu o acesso (celular novo, sessão expirada), quando pede para recuperar, então recupera sozinha pelo método do ADR.
+- Dado uma pessoa que perdeu o acesso (celular novo, sessão expirada), quando pede um novo link no e-mail dela, então recupera o acesso sozinha.
 - Dado um pedido sem sessão válida, quando chega a qualquer rota que não seja de login ou convite, então é negado.
 
 **Critérios de aceite de RF-I-06**
@@ -148,7 +151,7 @@ Família, membro, papel (responsável administrador, responsável, dependente), 
 - Dado qualquer membro, quando muda o próprio nome ou a cor, então a mudança aparece para toda a família.
 - Dado uma cor já usada por outra pessoa da família, quando alguém tenta escolhê-la, então ela aparece desativada.
 - Dado qualquer membro, quando tenta mudar o perfil de outra pessoa, então o pedido é negado, inclusive para o administrador.
-- Dado o dependente, quando abre as preferências de aviso (fase com as Notificações), então só vê os avisos dos módulos dele: lembrete e item que acabou.
+- Dado o dependente, quando abre as preferências de aviso (fase 2, com as Notificações), então só vê os avisos dos módulos dele: lembrete e item que acabou.
 
 ## Requisitos não funcionais
 
@@ -157,7 +160,7 @@ Sem tecnologia: o como fica no design doc. Os comuns do PRD geral continuam vale
 | ID | Requisito | Meta |
 | --- | --- | --- |
 | RNF-I-01 | Papel aplicado no servidor | Toda rota de todos os módulos tem teste de autorização para os três papéis e para pedido sem sessão; o CI falha se uma rota não tiver (refina RNF-P-09) |
-| RNF-I-02 | Sessão no celular | A pessoa não precisa entrar de novo por pelo menos 30 dias no mesmo aparelho, a não ser que saia ou seja removida |
+| RNF-I-02 | Sessão no celular | A pessoa não precisa entrar de novo por pelo menos 30 dias no mesmo aparelho, a não ser que saia ou seja removida (aceito em 09/12) |
 | RNF-I-03 | Remoção imediata | Membro removido tem o próximo pedido negado, sem esperar a sessão expirar |
 | RNF-I-04 | Convite seguro | O link não é adivinhável, serve uma vez e expira em 7 dias; abrir um link inválido não revela se a família existe |
 
@@ -174,7 +177,7 @@ Sem tecnologia: o como fica no design doc. Os comuns do PRD geral continuam vale
 
 | Depende de | Para quê | Se falhar |
 | --- | --- | --- |
-| Provedor de login (se o ADR escolher um) | Autenticar e recuperar o acesso | Ninguém entra; quem já tem sessão continua até ela expirar |
+| Envio do e-mail com o link mágico | Entrar e recuperar o acesso | Ninguém novo entra; quem já tem sessão continua até ela expirar |
 | Notificações (etapa 4 ou 5) | Guardar as preferências de aviso mostradas no perfil | O perfil mostra só nome e cor |
 | Todos os módulos | Recebem membro e papel (OHS) e guardam só o id | Sem a Identidade, nenhum módulo responde |
 
@@ -188,13 +191,13 @@ Sem tecnologia: o como fica no design doc. Os comuns do PRD geral continuam vale
 
 | Risco | Premissa | Como testar | Se for falsa |
 | --- | --- | --- | --- |
-| Usabilidade | O dependente entra sozinho pelo método escolhido | Primeiro login dele, acompanhado | Trocar o método no ADR antes da etapa 3 |
+| Usabilidade | O dependente entra sozinho pelo link mágico (o mantenedor acredita que sim, 09/12) | Primeiro login dele, acompanhado | Trocar o método no ADR antes da etapa 3 |
 | Viabilidade técnica | Uma solução pronta de login cabe no plano gratuito e no monólito em hexagonal | Spike no shaping | Login próprio, mais simples, com ADR |
 | Viabilidade de negócio (privacidade) | Papel no servidor impede o dependente de ver finanças | Testes de autorização (RNF-I-01) | Nenhum módulo financeiro entra antes de corrigir |
 
 ## Perguntas em aberto
 
-1. Método de login: conta Google ou e-mail com link mágico? É a pergunta 7 do PRD geral; decidir no ADR do login.
-2. As preferências de aviso e o horário de silêncio do RF-I-06 ficam para quando as Notificações existirem, como proposto em Escopo por fase?
-3. O apetite de 2 semanas proposto vale, ou o mantenedor define outro no shaping?
-4. A sessão de 30 dias (RNF-I-02) é o que a família quer, ou prefere entrar de novo com mais frequência?
+1. ~~Método de login: conta Google ou e-mail com link mágico?~~ Decidido em 09/12: link mágico no e-mail. O ADR do login registra a decisão e as alternativas, e escolhe como implementar.
+2. ~~As preferências de aviso e o horário de silêncio do RF-I-06 ficam para quando as Notificações existirem?~~ Decidido em 09/12: sim, numa segunda fase, junto com as Notificações.
+3. ~~O apetite de 2 semanas proposto vale?~~ Decidido em 09/12: o apetite é definido no shaping.
+4. ~~A sessão de 30 dias (RNF-I-02) é o que a família quer?~~ Decidido em 09/12: sim.
