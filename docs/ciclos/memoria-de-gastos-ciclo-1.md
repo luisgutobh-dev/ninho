@@ -1,10 +1,10 @@
 # Memória de gastos: pitch do ciclo 1
 
-10/12/2026 · formato Shape Up · status: rascunho, **apetite em aberto** (decisão do mantenedor)
+10/12/2026 · formato Shape Up · status: rascunho, aguardando aprovação do pitch · apetite decidido em 10/12/2026: **3 semanas, corte B**
 
 Fontes: [PRD do módulo](../prd/memoria-de-gastos.md) · [design doc](../design/memoria-de-gastos-design-doc.md) · [infraestrutura](../infraestrutura.md#memória-de-gastos) · ADRs [0002](../adr/0002-hospedagem-e-infraestrutura.md), [0005](../adr/0005-ambiente-local-espelha-a-nuvem.md), [0006](../adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md), [0007](../adr/0007-ordem-de-desenvolvimento-de-cada-card.md)
 
-Este pitch responde à pergunta 10 do PRD do módulo (apetite). Enquanto o apetite não for decidido, ele traz três opções de corte e para antes dos cards.
+Este pitch responde à pergunta 10 do PRD do módulo (apetite). As três opções de corte ficam registradas na seção 10; o mantenedor escolheu a B.
 
 ## 1. Problema
 
@@ -12,7 +12,7 @@ No fechamento do mês no software de gestão financeira, o administrador não le
 
 ## 2. Apetite
 
-**Em aberto.** Opções na seção 10.
+**3 semanas, num ciclo só, com o corte B** (decidido pelo mantenedor em 10/12/2026). Datas definidas quando a etapa 1 estiver no ar.
 
 - **Capacidade:** 15 horas por semana (informada pelo mantenedor em 10/12/2026). Com IA gerando o código, o gargalo é revisar e testar: cada PR deve ser revisável em 20 a 30 minutos (seção 14 do design doc). Cerca de 3 dessas horas ficam para ADRs, spike, documentação e estudo; sobram 12 para os cards.
 - **Ritmo de referência:** primeiro ciclo de código, sem histórico. Hipótese: **6 cards por semana**. Cada card passa pelos 4 passos do ADR 0007 e costuma virar 2 PRs; com uns 2 h por card entre revisar, testar no celular e corrigir, 12 h dão 6 cards. O ciclo da etapa 1 (Identidade e família) vai medir o ritmo real; recalibrar a conta antes de começar este.
@@ -29,7 +29,7 @@ Jornada da família, da compra ao mês fechado. As linhas de corte das opções 
 | **— corte A (2 semanas) —** | | | | |
 | | Anotar sem internet e sincronizar (RNF-G-01, D2) | | | |
 | | Editar anotação (RF-G-13) | Filtros por pessoa e meio, busca por valor (RF-G-02) | | |
-| **— corte B (3 semanas) —** | | | | |
+| **— corte B (3 semanas): corte escolhido para este ciclo —** | | | | |
 | | Aviso de anotação parecida (RF-G-15) | | | |
 | | Foto do cupom (RF-G-01, D4) | | | |
 | **— corte C (4 semanas): o MVP inteiro do PRD —** | | | | |
@@ -66,10 +66,12 @@ Valem para os três cortes:
 - Nuvem (ADR 0002): o ciclo entrega no PC de casa (ADR 0006).
 - Versão simplificada e ADR comparativo (design doc, seção 9): outro ciclo.
 
-Cortados conforme a opção escolhida, com destino no ciclo 2 da Memória de gastos ou no cooldown:
+Cortados pelo apetite escolhido (corte B), com destino num ciclo 2 da Memória de gastos, decidido depois das primeiras semanas de uso:
 
-- Corte A deixa de fora: offline (RNF-G-01), editar (RF-G-13), filtros e busca (RF-G-02), parecida (RF-G-15), foto (RF-G-01).
-- Corte B deixa de fora: parecida (RF-G-15) e foto (RF-G-01). A foto é um teste de 4 semanas que pode sair do produto (PRD, pergunta 5); é a primeira a cortar.
+- Aviso de anotação parecida (RF-G-15), escopo 6.
+- Foto do cupom (RF-G-01, D4), escopo 7. A foto é um teste de 4 semanas que pode sair do produto (PRD, pergunta 5); é a primeira a cortar.
+
+Com isso, o bucket `cupons` (seção 9) também sai deste ciclo.
 
 ## 7. Escopos
 
@@ -86,7 +88,7 @@ Walking skeleton primeiro; depois, do mais incerto para o menos incerto.
 | 7 | Foto do cupom | RF-G-01 (foto), D4 | Anexa a foto, abre pela URL assinada; some em 30 dias | 3 | C |
 | 8 | Liberar para a família e medir | Métricas do PRD, flag `memoria-de-gastos` | Administrador e depois o outro responsável usando; eventos das métricas chegando | 1 | A |
 
-Ordem no corte A: 1, 3, 4, 8. No corte B: 1, 2, 3, 4, 5, 8 (o 2 logo depois do esqueleto, por ser o mais incerto). No C: todos, com 6 e 7 no fim.
+Ordem neste ciclo (corte B): 1, 2, 3, 4, 5, 8. O 2 vem logo depois do esqueleto, por ser o mais incerto. Os escopos 6 e 7 ficam fora (seção 6).
 
 ## 8. Spikes
 
@@ -101,11 +103,11 @@ Ordem no corte A: 1, 3, 4, 8. No corte B: 1, 2, 3, 4, 5, 8 (o 2 logo depois do e
 - [ ] ADR do front, D1 (mantenedor, antes do ciclo)
 - [ ] ADR de acesso a dados, D3 (mantenedor, antes do ciclo)
 - [ ] ADR de fronteira entre módulos: um schema por contexto e teste de arquitetura (mantenedor, antes do ciclo)
-- [ ] ADR do offline, D2 (mantenedor, antes do escopo 2; só nos cortes B e C)
+- [ ] ADR do offline, D2 (mantenedor, antes do escopo 2)
 - [ ] Linha de base de esquecidos medida no fechamento de dezembro (mantenedor, janeiro de 2027)
 - [ ] Métrica de proteção decidida (PRD, pergunta 9) (mantenedor, antes do escopo 8)
 
-**Infraestrutura nova do módulo** ([infraestrutura.md](../infraestrutura.md#o-que-está-onde)): o Postgres e a pilha de casa vêm da etapa 1. Novo neste ciclo: só o bucket `cupons` no Storage, no corte C (escopo 7). Se a etapa 1 não montar o perfil casa (Tailscale, Caddy, pilha `ninho-casa`, backup diário), ele vira um escopo de infraestrutura no início deste ciclo, com mais 2 cards.
+**Infraestrutura nova do módulo** ([infraestrutura.md](../infraestrutura.md#o-que-está-onde)): o Postgres e a pilha de casa vêm da etapa 1. Novo neste ciclo: nada. O bucket `cupons` no Storage fica para o ciclo da foto (escopo 7). Se a etapa 1 não montar o perfil casa (Tailscale, Caddy, pilha `ninho-casa`, backup diário), ele vira um escopo de infraestrutura no início deste ciclo, com mais 2 cards: 16 no total, ~2,7 semanas, ainda dentro das 3.
 
 ## 10. Conta do apetite
 
@@ -117,7 +119,7 @@ Ritmo hipotético de 6 cards por semana (seção 2).
 | B. Jornada com offline (recomendada) | 1, 2, 3, 4, 5, 8 | 14 | ~2,3 → apetite de **3 semanas** | A, mais anotar sem internet, editar, filtros e busca. Cobre a meta "anotar em segundos, com ou sem internet" |
 | C. MVP inteiro do PRD | 1 a 8 | 19 | ~3,2 → apetite de **4 semanas** | B, mais aviso de parecida e foto do cupom |
 
-**Recomendação: B, num ciclo só de 3 semanas.** Com o MVP no PC de casa, o offline deixa de ser luxo: é ele que impede o PC desligado de virar anotação esquecida, que é exatamente a métrica que o módulo quer baixar. A folga de ~0,7 semana absorve o spike S1 e o erro da hipótese de ritmo. A parecida e a foto são as peças com menos evidência de valor (a foto já nasceu como teste): ficam para um ciclo 2, decidido depois das primeiras semanas de uso, e não para este só porque a capacidade permite.
+**Escolhida: B, num ciclo só de 3 semanas** (mantenedor, 10/12/2026). Motivo da recomendação: Com o MVP no PC de casa, o offline deixa de ser luxo: é ele que impede o PC desligado de virar anotação esquecida, que é exatamente a métrica que o módulo quer baixar. A folga de ~0,7 semana absorve o spike S1 e o erro da hipótese de ritmo. A parecida e a foto são as peças com menos evidência de valor (a foto já nasceu como teste): ficam para um ciclo 2, decidido depois das primeiras semanas de uso, e não para este só porque a capacidade permite.
 
 A capacidade cabe em ciclos de 1 a 3 semanas, como a skill recomenda para uma pessoa só. Por isso B é um ciclo único. C passa de 3 semanas e só vale se for dividido em dois ciclos, com circuit breaker entre eles.
 
