@@ -14,8 +14,8 @@ No fechamento do mês no software de gestão financeira, o administrador não le
 
 **Em aberto.** Opções na seção 10.
 
-- **Capacidade (a confirmar):** 3 a 4 horas por semana ([PRD geral, riscos](../prd.md)). Com IA gerando o código, o gargalo é revisar e testar: cada PR deve ser revisável em 20 a 30 minutos (seção 14 do design doc).
-- **Ritmo de referência:** primeiro ciclo de código, sem histórico. Hipótese: **2 cards por semana**. Cada card passa pelos 4 passos do ADR 0007 e costuma virar 2 PRs, o que dá uns 4 PRs revisados e testados por semana. O ciclo da etapa 1 (Identidade e família) vai medir o ritmo real; recalibrar a conta antes de começar este.
+- **Capacidade:** 15 horas por semana (informada pelo mantenedor em 10/12/2026). Com IA gerando o código, o gargalo é revisar e testar: cada PR deve ser revisável em 20 a 30 minutos (seção 14 do design doc). Cerca de 3 dessas horas ficam para ADRs, spike, documentação e estudo; sobram 12 para os cards.
+- **Ritmo de referência:** primeiro ciclo de código, sem histórico. Hipótese: **6 cards por semana**. Cada card passa pelos 4 passos do ADR 0007 e costuma virar 2 PRs; com uns 2 h por card entre revisar, testar no celular e corrigir, 12 h dão 6 cards. O ciclo da etapa 1 (Identidade e família) vai medir o ritmo real; recalibrar a conta antes de começar este.
 - **Início:** depois da etapa 1 no ar com as 3 contas, e da linha de base de esquecidos medida no fechamento de dezembro (roadmap do PRD geral).
 
 ## 3. Story map
@@ -26,13 +26,13 @@ Jornada da família, da compra ao mês fechado. As linhas de corte das opções 
 | --- | --- | --- | --- | --- |
 | Cadastrar meios de pagamento (RF-G-12) | Anotar online, com padrões e desfazer (RF-G-01) | Lista do mês com pendentes e conciliadas (RF-G-02, sem filtros) | Conciliar e voltar para pendente (RF-G-03) | Fechar só com zero pendentes, com registro (RF-G-04, RF-G-16) |
 | | Excluir anotação (RF-G-13, parte) | | | Reabrir o mês (RF-G-14) |
-| **— corte A (3 semanas) —** | | | | |
+| **— corte A (2 semanas) —** | | | | |
 | | Anotar sem internet e sincronizar (RNF-G-01, D2) | | | |
 | | Editar anotação (RF-G-13) | Filtros por pessoa e meio, busca por valor (RF-G-02) | | |
-| **— corte B (6 semanas) —** | | | | |
+| **— corte B (3 semanas) —** | | | | |
 | | Aviso de anotação parecida (RF-G-15) | | | |
 | | Foto do cupom (RF-G-01, D4) | | | |
-| **— corte C (9 a 10 semanas): o MVP inteiro do PRD —** | | | | |
+| **— corte C (4 semanas): o MVP inteiro do PRD —** | | | | |
 
 O excluir sobe para o corte A porque o mês só fecha com zero pendentes, e a anotação que não casa com nenhum lançamento é excluída antes de fechar (PRD, pergunta 2). Sem ele, a jornada trava no fechamento.
 
@@ -109,17 +109,17 @@ Ordem no corte A: 1, 3, 4, 8. No corte B: 1, 2, 3, 4, 5, 8 (o 2 logo depois do e
 
 ## 10. Conta do apetite
 
-Ritmo hipotético de 2 cards por semana.
+Ritmo hipotético de 6 cards por semana (seção 2).
 
 | Opção | Escopos | Cards | Semanas | O que a família ganha |
 | --- | --- | --- | --- | --- |
-| A. Jornada fina | 1, 3, 4, 8 | 9 | ~4,5 → apetite de **4 a 5 semanas** | Anotar online, conciliar e fechar o mês. Só anota com o PC de casa ligado |
-| B. Jornada com offline (recomendada) | 1, 2, 3, 4, 5, 8 | 14 | ~7 → apetite de **6 a 7 semanas, em 2 ciclos de 3 a 4** | A, mais anotar sem internet, editar, filtros e busca. Cobre a meta "anotar em segundos, com ou sem internet" |
-| C. MVP inteiro do PRD | 1 a 8 | 19 | ~9,5 → apetite de **9 a 10 semanas, em 3 ciclos** | B, mais aviso de parecida e foto do cupom |
+| A. Jornada fina | 1, 3, 4, 8 | 9 | ~1,5 → apetite de **2 semanas** | Anotar online, conciliar e fechar o mês. Só anota com o PC de casa ligado |
+| B. Jornada com offline (recomendada) | 1, 2, 3, 4, 5, 8 | 14 | ~2,3 → apetite de **3 semanas** | A, mais anotar sem internet, editar, filtros e busca. Cobre a meta "anotar em segundos, com ou sem internet" |
+| C. MVP inteiro do PRD | 1 a 8 | 19 | ~3,2 → apetite de **4 semanas** | B, mais aviso de parecida e foto do cupom |
 
-**Recomendação: B.** Com o MVP no PC de casa, o offline deixa de ser luxo: é ele que impede o PC desligado de virar anotação esquecida, que é exatamente a métrica que o módulo quer baixar. A parecida e a foto são as peças com menos evidência de valor (a foto já nasceu como teste) e entram num ciclo seguinte se o uso pedir.
+**Recomendação: B, num ciclo só de 3 semanas.** Com o MVP no PC de casa, o offline deixa de ser luxo: é ele que impede o PC desligado de virar anotação esquecida, que é exatamente a métrica que o módulo quer baixar. A folga de ~0,7 semana absorve o spike S1 e o erro da hipótese de ritmo. A parecida e a foto são as peças com menos evidência de valor (a foto já nasceu como teste): ficam para um ciclo 2, decidido depois das primeiras semanas de uso, e não para este só porque a capacidade permite.
 
-Para uma pessoa em tempo parcial, a skill recomenda ciclos de 1 a 3 semanas. Por isso B e C viram mais de um ciclo, cada um com circuit breaker no fim: o ciclo 1 de B seria escopos 1, 2 e 3; o ciclo 2, escopos 4, 5 e 8.
+A capacidade cabe em ciclos de 1 a 3 semanas, como a skill recomenda para uma pessoa só. Por isso B é um ciclo único. C passa de 3 semanas e só vale se for dividido em dois ciclos, com circuit breaker entre eles.
 
 ## 11. Hill chart
 

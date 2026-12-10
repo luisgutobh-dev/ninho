@@ -333,7 +333,7 @@ Estes requisitos não vêm do volume do Ninho: uma família de três cabe num Po
 | Conta da AWS passa do orçamento | Viabilidade de negócio (custo) | Custo inesperado | Alerta no AWS Budgets em 50%, 80% e 100% de US$ 10 |
 | Sem backup no plano gratuito do Supabase | Viabilidade técnica | Perda de dados | Dump semanal criptografado pelo GitHub Actions para um bucket S3 privado na AWS (RNF-P-10, [ADR 0004](adr/0004-backups-no-s3.md)) |
 | Limites do app OAuth do Google em modo de teste | Viabilidade técnica | Sincronização para depois de alguns dias | Verificar, ao construir a Agenda, o estado de publicação e a validade do token; ADR com a escolha |
-| Excesso de engenharia para 3 a 4 horas por semana | Viabilidade do projeto | O módulo não fica pronto e a família não usa | A versão simplificada de cada requisito técnico é o plano B; o MVP funcional vem antes da peça extra |
+| Excesso de engenharia para 15 horas por semana | Viabilidade do projeto | O módulo não fica pronto e a família não usa | A versão simplificada de cada requisito técnico é o plano B; o MVP funcional vem antes da peça extra |
 | Dados reais num repositório público | Viabilidade de negócio (privacidade) | Vazamento | Seeds e fixtures fictícios; segredos no ambiente; revisão no modelo de ameaças |
 
 ## Roadmap
