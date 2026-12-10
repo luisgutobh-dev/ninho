@@ -1,6 +1,6 @@
 # Ninho: mapa de contextos
 
-30/11/2026 · Formato do [Context Mapping do DDD Crew](https://github.com/ddd-crew/context-mapping) · Rascunho em revisão
+30/11/2026, revisado em 10/12/2026 · Formato do [Context Mapping do DDD Crew](https://github.com/ddd-crew/context-mapping) · Rascunho em revisão
 
 Como os 8 bounded contexts do [mapa estratégico](../ddd/mapa-estrategico.md) se relacionam entre si e com os sistemas externos. Migrado do mapa estratégico em 30/11/2026, quando a Captura virou um bounded context próprio.
 
@@ -12,6 +12,7 @@ flowchart LR
     BANCOS[Bancos]
     SGF[Software de gestão financeira]
     GCAL[Google Calendar]
+    LOGIN[Provedor de login]
   end
   BANCOS -- ACL --> CAP[Captura]
   CAP -- Conformista --> CONC[Conciliação de gastos]
@@ -22,10 +23,11 @@ flowchart LR
   NOTIF -- OHS + PL --> CONS[Consumo]
   NOTIF -- OHS + PL --> CONC
   NOTIF -- OHS + PL --> DESP
+  LOGIN -- ACL --> IDENT
   IDENT[Identidade] -- OHS + PL --> TODOS((todos os contextos))
 ```
 
-Identidade e Notificações ficam embaixo porque não conhecem ninguém e servem todos. A Rotina é upstream da Despensa porque não precisa saber que ela existe.
+Identidade e Notificações ficam embaixo porque não conhecem nenhum outro contexto do Ninho e servem todos. A Rotina é upstream da Despensa porque não precisa saber que ela existe.
 
 | Upstream | Downstream | Padrão | Por quê |
 | --- | --- | --- | --- |
@@ -35,7 +37,8 @@ Identidade e Notificações ficam embaixo porque não conhecem ninguém e servem
 | Google Calendar | Agenda e lembretes | Conformista | Contexto supporting e modelo de evento que é quase um padrão da indústria. Vira ACL se a Agenda ganhar regra que o Google não representa. |
 | Rotina | Despensa | Conformista | A Despensa chama "adicionar à lista" e escuta "item comprado" como a Rotina publica, ignorando o que não é dela. Cliente-fornecedor não se aplica pelo mesmo motivo da linha Captura → Conciliação: é padrão de negociação entre times, e o Ninho tem uma equipe só. |
 | Notificações | Agenda, Consumo, Conciliação, Despensa | OHS + Published Language | Um contrato estável (destinatário, canal, texto, quando) para quatro consumidores. |
-| Identidade | Todos | OHS + Published Language | Publica membro e papel; os outros guardam só o id. |
+| Provedor de login | Identidade | ACL | Link mágico e sessão vêm prontos (RF-I-05, RNF-I-02). A Identidade traduz "conta autenticada" em membro, e trocar de provedor (critério de parada do [PRD do módulo](../prd/identidade-e-familia.md#métricas)) mexe só na ACL. Decidido em 10/12/2026; o provedor sai do ADR do login. |
+| Identidade | Todos | OHS + Published Language | Cada pedido consulta a Identidade (quem é o membro, papel, família), o que garante a remoção imediata (RNF-I-03). Os eventos públicos `MembroAdicionado`, `PerfilAlterado` e `MembroRemovido` servem para mostrar nome e cor, não para autorizar. Os outros guardam só o id; o membro removido continua resolvível (decidido em 10/12/2026). |
 
 Nenhum Shared Kernel: cada contexto modela "pessoa" e "item" do seu jeito.
 
