@@ -4,7 +4,7 @@ Data: 04/12/2026
 
 ## Status
 
-Proposta. Não substitui o [ADR 0005](0005-ambiente-local-espelha-a-nuvem.md): o ambiente local continua rodando os mesmos adaptadores de produção. Os adaptadores em memória deste ADR são dublês de desenvolvimento e de teste, não um ambiente.
+Aceita em 10/12/2026. Não substitui o [ADR 0005](0005-ambiente-local-espelha-a-nuvem.md): o ambiente local continua rodando os mesmos adaptadores de produção. Os adaptadores em memória deste ADR são dublês de desenvolvimento e de teste, não um ambiente.
 
 ## Contexto
 
