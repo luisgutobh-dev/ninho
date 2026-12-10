@@ -58,12 +58,12 @@ As preferências de aviso (RF-I-06, fase 2) não aparecem aqui: o dado é das No
 
 ## Decisões da sessão
 
-- **O login é do provedor, a família é do Ninho.** Link mágico, sessão e recuperação de acesso (RF-I-05, RNF-I-02) são do provedor de login, um sistema externo. A Identidade recebe só "esta conta foi autenticada" e decide, por conta própria, se ela é membro e com que papel.
+- **O login é do provedor, a família é do Ninho.** Link mágico, sessão e recuperação de acesso (RF-I-05, RNF-I-02) são do provedor de login, um sistema externo, atrás de uma ACL (decidido em 10/12). A Identidade recebe só "esta conta foi autenticada" e decide, por conta própria, se ela é membro e com que papel.
 - **Conta não é membro.** Conta é quem se autentica (e-mail); membro é a conta dentro da família, com papel e perfil. Uma conta autenticada sem família só pode criar uma família ou aceitar um convite.
-- **Um agregado, a Família.** Membros e convites ficam dentro dela, porque as invariantes que importam (pelo menos um administrador, cor única, convite que serve uma vez) olham para a família inteira, e a família tem três pessoas: não há disputa de escrita.
+- **Um agregado, a Família.** Membros e convites ficam dentro dela, porque as invariantes que importam (pelo menos um administrador, cor única, convite que serve uma vez) olham para a família inteira, e a família tem três pessoas: não há disputa de escrita. Aceitar o convite e adicionar o membro ficam numa transação só (decidido em 10/12).
 - **Sair é remover a si mesmo.** `SairDaFamilia` publica o mesmo `MembroRemovido` que `RemoverMembro`, com o motivo diferente (RF-I-04).
-- **Membro removido continua na família, como removido.** Perde o acesso na hora, mas o nome continua resolvível pelo id, para o que ele criou aparecer "com o nome dele" nos outros módulos (RF-I-04).
-- **O papel é conferido na Identidade a cada pedido.** É o que garante a remoção imediata (RNF-I-03) e a troca de papel "a partir do próximo pedido" (RF-I-03). Os eventos públicos servem a quem precisa mostrar nome e cor, não para autorizar.
+- **Membro removido continua na família, como removido.** Perde o acesso na hora, mas o nome continua resolvível pelo id, para o que ele criou aparecer "com o nome dele" nos outros módulos, que guardam só o id (RF-I-04, decidido em 10/12).
+- **O papel é conferido na Identidade a cada pedido.** É o que garante a remoção imediata (RNF-I-03) e a troca de papel "a partir do próximo pedido" (RF-I-03). Os eventos públicos servem a quem precisa mostrar nome e cor, não para autorizar (decidido em 10/12; corrige a cópia local por evento que o mapa estratégico previa).
 - **Papel tem três valores.** Administrador, responsável e dependente. "Administrador é sempre responsável" (RF-I-03) sai de graça: não existe dependente administrador.
 - **O evento pivô do módulo é `MembroAdicionado`.** É ele que leva cada pessoa da família para dentro do Ninho, e é a métrica do PRD.
 
