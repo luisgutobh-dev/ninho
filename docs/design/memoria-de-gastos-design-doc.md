@@ -317,6 +317,8 @@ captura/            (fase 2)
     saida/          repositório Postgres, documento MongoDB, contador Redis, leitores por banco, outbox
 ```
 
+Pela fronteira do [ADR 0011](../adr/0011-fronteira-entre-modulos.md) (proposta), cada módulo tem ainda uma pasta `publica/` e um esquema Postgres próprio (`conciliacao`, `captura`), onde ficam também a outbox e as mensagens processadas dele. A `conciliacao/publica/` começa vazia: no MVP ninguém consulta a Conciliação, e o comando `EnviarAviso` segue o contrato de Notificações (ADR 0003). A `captura/publica/eventos/` declara a `CompraCapturada`.
+
 As fitness functions do RNT-20 garantem que `dominio/` não importa nada de fora, que `adaptadores/` só é importado pela composição do módulo, e que nenhum outro módulo importa o domínio da Conciliação ou da Captura.
 
 ## 4. Modelo de domínio
@@ -515,6 +517,8 @@ Cada linha marcada com ADR é uma decisão a registrar antes da etapa em que ela
 
 **Recomendação:** PWA com Vite e Workbox, app de captura em Kotlin. O app único em Expo é a alternativa forte se a pergunta pelo Web Push não bater a meta de 10 min (ver D7). Antecipa parte do "ADR do front" do roadmap, que precisa estar decidido antes da etapa 3.
 
+**ADR:** [0009](../adr/0009-front-pwa-em-react-com-vite.md) (proposta, 10/12/2026): o PWA; o app de captura ganha um ADR próprio antes da fase 2.
+
 ### D2. Offline e sincronização da anotação (ADR do conflito offline, antes da etapa 3)
 
 | Opção | Prós | Contras |
@@ -536,6 +540,8 @@ Cada linha marcada com ADR é uma decisão a registrar antes da etapa em que ela
 | TypeORM | O mais comum em projetos NestJS | Active Record e decorators puxam o domínio para o ORM, contra o Domain Model |
 
 **Recomendação:** Prisma ou Drizzle, sempre atrás do repositório, com o domínio sem nenhum tipo do ORM. A fitness function do RNT-20 pega o vazamento.
+
+**ADR:** [0010](../adr/0010-acesso-a-dados-com-prisma.md) (proposta, 10/12/2026).
 
 ### D4. Fotos dos cupons (ADR curto, antes da etapa 3)
 
@@ -583,6 +589,8 @@ A foto entra no MVP como teste: se em 4 semanas ninguém anexar, ela sai (pergun
 ### D8. Autenticação (ADR do login, já previsto no PRD geral)
 
 O módulo só precisa de uma sessão que diga família, membro e papel. As opções (Supabase Auth, login com Google, e-mail com link mágico, ou próprio) ficam no ADR do RF-I-05. O token do aparelho de captura (6.3) é separado da sessão do usuário em qualquer opção, porque tem escopo de uma rota só e é revogável.
+
+**ADR:** [0008](../adr/0008-login-com-supabase-auth-atras-da-acl.md) (proposta, 10/12/2026). A fronteira entre os módulos, inclusive a consulta à Identidade, está no [ADR 0011](../adr/0011-fronteira-entre-modulos.md).
 
 ### Já decidido, sem alternativa aberta
 
