@@ -17,7 +17,7 @@ Forças em jogo:
 - **Eventos** saem pela outbox, com formato versionado (`tipo`, `versao`, `id`, `ocorridoEm`, `dados`), e o contrato fica no repositório ([ADR 0002](0002-hospedagem-e-infraestrutura.md), RNT-07). Notificações recebe só comandos ([ADR 0003](0003-notificacoes-recebe-so-comandos.md)) e vai virar serviço em Go (RNT-11): o contrato dela já precisa ser independente do código NestJS.
 - **Ferramenta já prevista:** fitness functions no dependency-cruiser (adaptação do passo 10 em [processos.md](../processos.md)).
 - **Agentes escrevem a maior parte do código** e tendem a importar o que estiver à mão. A fronteira precisa ser verificada no CI, não só descrita.
-- **Acesso a dados:** o [ADR 0010](0010-acesso-a-dados-com-drizzle.md) põe o esquema de cada módulo nos adaptadores dele.
+- **Acesso a dados:** o [ADR 0010](0010-acesso-a-dados-com-prisma.md) usa o Prisma, com um arquivo de esquema por módulo e um cliente único.
 
 ## Alternativas consideradas
 
@@ -31,7 +31,7 @@ Forças em jogo:
 
 ## Decisão
 
-**Cada módulo expõe aos outros só a sua pasta `publica/`. Entre módulos há duas formas de conversa: consulta síncrona a uma interface da `publica/`, ou evento pela outbox. Cada módulo é dono das suas tabelas, num esquema Postgres próprio. O dependency-cruiser verifica as regras no CI.**
+**Cada módulo expõe aos outros só a sua pasta `publica/`. Entre módulos há duas formas de conversa: consulta síncrona a uma interface da `publica/`, ou evento pela outbox. Cada módulo é dono das suas tabelas, num esquema Postgres próprio. O dependency-cruiser verifica as regras no CI.** (Escolha do mantenedor em 10/12/2026.)
 
 ### Estrutura
 
@@ -62,7 +62,7 @@ src/
 | Domínio limpo | `dominio/` importar framework, ORM, `plataforma/` ou outro módulo |
 | Aplicação sem adaptador | `aplicacao/` importar `adaptadores/` ([ADR 0007](0007-ordem-de-desenvolvimento-de-cada-card.md)) |
 | Plataforma neutra | `plataforma/` importar qualquer módulo (os módulos usam a plataforma, nunca o contrário) |
-| ORM contido | `drizzle-orm` fora de `adaptadores/saida/` e de `plataforma/postgres/` ([ADR 0010](0010-acesso-a-dados-com-drizzle.md)) |
+| ORM contido | O cliente do Prisma fora de `adaptadores/saida/` e de `plataforma/postgres/` ([ADR 0010](0010-acesso-a-dados-com-prisma.md)) |
 
 ### Como os módulos conversam
 
@@ -83,7 +83,7 @@ src/
 - Extrair um módulo (como Notificações, RNT-11) é trocar a implementação da `publica/` por um cliente HTTP ou por mensagens; quem consome não muda.
 - A consulta à Identidade em todo pedido é uma chamada em processo, sem rede. O custo é o acoplamento em tempo de execução: se a Identidade falhar, nenhum módulo atende. Isso é aceito, porque sem saber o papel nenhum pedido pode ser atendido mesmo.
 - Sem chave estrangeira entre esquemas, o banco não impede um id de membro inexistente. A remoção não apaga o membro (o removido continua resolvível, decisão de 10/12/2026), então o id guardado continua válido. O apagamento a pedido (RNF-P-15) ainda é pergunta aberta no [canvas da Identidade](../dominio/canvas-identidade.md) e, quando for decidido, precisa dizer o que acontece com esses ids.
-- Passa a ser obrigatório: as seis regras no `.dependency-cruiser.cjs` desde a fundação, com um teste que prova que cada uma falha quando violada; o esquema Drizzle de cada módulo restrito ao esquema Postgres dele; e o design doc de cada módulo listando o que vai na `publica/` dele.
-- Risco aceito: uma consulta SQL escrita à mão pode atravessar esquemas sem o dependency-cruiser ver. A revisão do PR e um teste que dá a cada módulo um usuário do banco só com acesso ao próprio esquema ficam como reforço a avaliar na fundação.
+- Passa a ser obrigatório: as seis regras no `.dependency-cruiser.cjs` desde a fundação, com um teste que prova que cada uma falha quando violada; os modelos do Prisma de cada módulo restritos ao esquema Postgres dele; e o design doc de cada módulo listando o que vai na `publica/` dele.
+- Risco aceito: uma consulta SQL escrita à mão, ou um repositório usando um modelo de outro módulo no cliente único do Prisma, pode atravessar esquemas sem o dependency-cruiser ver. A revisão do PR e um teste que dá a cada módulo um usuário do banco só com acesso ao próprio esquema ficam como reforço a avaliar na fundação.
 
 **Revisar quando:** algum módulo precisar de uma consulta síncrona a outro que não seja a Identidade (é sinal de fronteira errada ou de que falta um evento); a configuração do dependency-cruiser ficar maior que o ganho; ou um segundo serviço além de Notificações for extraído.

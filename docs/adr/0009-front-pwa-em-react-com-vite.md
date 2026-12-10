@@ -32,7 +32,7 @@ Forças em jogo:
 
 ## Decisão
 
-**Fazer o front como um PWA em React e TypeScript, com build do Vite e service worker do vite-plugin-pwa no modo `injectManifest`. O app de captura da fase 2 é decidido num ADR próprio, antes da fase 2.**
+**Fazer o front como um PWA em React e TypeScript, com build do Vite e service worker do vite-plugin-pwa no modo `injectManifest`. O app de captura da fase 2 é decidido num ADR próprio, antes da fase 2.** (Escolha do mantenedor em 10/12/2026.)
 
 - **Service worker próprio** (`injectManifest`): o Workbox faz o precache do build, e o código nosso cuida da fila de envio offline (forma decidida no ADR do D2), do Background Sync e do Web Push.
 - **Manifest:** nome, ícones, `display: standalone`, `start_url` e o atalho "Anotar gasto" em `shortcuts`.

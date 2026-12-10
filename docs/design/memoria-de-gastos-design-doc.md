@@ -541,7 +541,7 @@ Cada linha marcada com ADR é uma decisão a registrar antes da etapa em que ela
 
 **Recomendação:** Prisma ou Drizzle, sempre atrás do repositório, com o domínio sem nenhum tipo do ORM. A fitness function do RNT-20 pega o vazamento.
 
-**ADR:** [0010](../adr/0010-acesso-a-dados-com-drizzle.md) (proposta, 10/12/2026).
+**ADR:** [0010](../adr/0010-acesso-a-dados-com-prisma.md) (proposta, 10/12/2026).
 
 ### D4. Fotos dos cupons (ADR curto, antes da etapa 3)
 

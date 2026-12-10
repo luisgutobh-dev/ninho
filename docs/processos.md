@@ -72,6 +72,6 @@ O primeiro módulo a passar pela fase B é a Identidade e família, e é com ele
 | --- | --- |
 | 1 a 4 | Feitos. Descoberta com 1 de 3 conversas; as outras duas podem esperar |
 | 5 a 7 | Feitos para o MVP (PRD do módulo, domínio e design doc ainda com status de proposta) |
-| 8 | Em revisão (10/12): ADRs [0008](adr/0008-login-com-supabase-auth-atras-da-acl.md) (login), [0009](adr/0009-front-pwa-em-react-com-vite.md) (front), [0010](adr/0010-acesso-a-dados-com-drizzle.md) (acesso a dados) e [0011](adr/0011-fronteira-entre-modulos.md) (fronteira entre módulos), issue #70; ADRs 0005, 0006 e 0007 aceitos |
+| 8 | Em revisão (10/12): ADRs [0008](adr/0008-login-com-supabase-auth-atras-da-acl.md) (login), [0009](adr/0009-front-pwa-em-react-com-vite.md) (front), [0010](adr/0010-acesso-a-dados-com-prisma.md) (acesso a dados) e [0011](adr/0011-fronteira-entre-modulos.md) (fronteira entre módulos), issue #70; ADRs 0005, 0006 e 0007 aceitos |
 | 9 | Em andamento: apetite decidido em 10/12 (3 semanas, corte B); pitch do [ciclo 1](ciclos/memoria-de-gastos-ciclo-1.md) aguarda aprovação |
 | 10 a 15 | Não começados |

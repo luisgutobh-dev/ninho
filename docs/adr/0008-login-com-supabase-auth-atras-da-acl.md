@@ -39,7 +39,7 @@ Para o envio do e-mail, que qualquer uma das opções acima precisa:
 
 ## Decisão
 
-**Usar o Supabase Auth para o link mágico e a sessão, com e-mail enviado pelo SMTP de uma conta Gmail dedicada ao Ninho. O Auth fica atrás da ACL da Identidade, e o resto do Ninho só conhece membro, papel e família.**
+**Usar o Supabase Auth para o link mágico e a sessão, com e-mail enviado pelo SMTP de uma conta Gmail dedicada ao Ninho. O Auth fica atrás da ACL da Identidade, e o resto do Ninho só conhece membro, papel e família.** (Escolhas do mantenedor em 10/12/2026: provedor e SMTP.)
 
 | Peça | Como fica |
 | --- | --- |
