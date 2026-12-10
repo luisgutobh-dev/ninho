@@ -4,7 +4,7 @@ Data: 04/12/2026
 
 ## Status
 
-Proposta. Substitui em parte o [ADR 0002](0002-hospedagem-e-infraestrutura.md): a menção ao LocalStack como emulador local de SNS e SQS (regra "Hexagonal"). O resto do ADR 0002 continua valendo.
+Aceita em 10/12/2026. Substitui em parte o [ADR 0002](0002-hospedagem-e-infraestrutura.md): a menção ao LocalStack como emulador local de SNS e SQS (regra "Hexagonal"). O resto do ADR 0002 continua valendo.
 
 ## Contexto
 
@@ -73,7 +73,7 @@ Regras:
 - **Serviços que não usamos ficam desligados** no `supabase/config.toml` (por exemplo Realtime, Edge Functions e Analytics), para caber na memória.
 - **CI igual ao local.** Os testes de integração usam as mesmas imagens pelo Testcontainers no GitHub Actions.
 - **Windows.** Docker Desktop com WSL 2, e o repositório clonado dentro do sistema de arquivos do WSL, não em `C:\`, para os volumes não ficarem lentos.
-- **Spike antes da fase 2:** confirmar no Floci a filter policy por tipo de evento, o redrive da DLQ e o `maxReceiveCount`. Se algum falhar, o emulador passa a ser o LocalStack com conta gratuita, e isso entra como atualização deste ADR enquanto ele for proposta, ou como ADR novo depois de aceito.
+- **Spike antes da fase 2:** confirmar no Floci a filter policy por tipo de evento, o redrive da DLQ e o `maxReceiveCount`. Se algum falhar, o emulador passa a ser o LocalStack com conta gratuita, e isso entra como ADR novo, que substitui esta parte.
 
 ## Consequências
 
