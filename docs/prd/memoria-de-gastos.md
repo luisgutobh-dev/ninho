@@ -93,7 +93,7 @@ Os termos usados na interface, no código e nas issues estão no [glossário](..
 
 ## Escopo por fase
 
-**Apetite:** a definir (pergunta 10).
+**Apetite:** 3 semanas para o MVP, num ciclo só, sem o aviso de anotação parecida (RF-G-15) e sem a foto do cupom, que ficam para um ciclo seguinte (decidido em 10/12; [pitch do ciclo 1](../ciclos/memoria-de-gastos-ciclo-1.md)).
 
 | Fase | Requisitos | Entra quando |
 | --- | --- | --- |
@@ -290,4 +290,4 @@ O dependente não vê nenhum desses dados, nem pela API (RNF-G-07).
 7. ~~O PWA aguenta o atalho de anotação na tela inicial, ou um widget do app de captura seria o atalho de verdade?~~ Decidido em 28/11: começa pelo atalho do PWA (segurar o ícone e escolher "Anotar gasto"). O widget do app de captura só entra se a meta de até 3 toques não se cumprir no uso.
 8. ~~Na exportação em XLS, o software de gestão financeira traz a data original da compra no cartão?~~ Respondido em 03/12: não traz, só a data da fatura. O casamento de compras no cartão usa o ciclo da fatura (RF-G-09).
 9. Métrica de proteção: o que não pode piorar com o módulo? Uma candidata é o tempo total do fechamento no software de gestão financeira, que não deveria subir por causa da conciliação.
-10. Apetite: quanto tempo o MVP merece, dentro do ritmo semanal do projeto, antes de cortar escopo?
+10. ~~Apetite: quanto tempo o MVP merece, dentro do ritmo semanal do projeto, antes de cortar escopo?~~ Decidido em 10/12: 3 semanas, com o corte B do [pitch do ciclo 1](../ciclos/memoria-de-gastos-ciclo-1.md).

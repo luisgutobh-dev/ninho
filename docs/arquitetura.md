@@ -78,7 +78,7 @@ flowchart TB
 | Provedor de e-mail | Reserva do push; Resend ou Brevo, a decidir | Notificações | Etapa 5 | RF-N-05, ADR 0002 |
 | Provedor de modelo de IA | Cupom, voz, leitura do medidor e assistente de cardápio | Memória de gastos, Consumo, Despensa | Etapa 10 | RNT-22 |
 
-O login pode trazer mais um sistema externo (Google, se o ADR do login escolher a conta Google). Ele entra aqui quando o ADR do RF-I-05 for aceito.
+O login é por link mágico no e-mail (decisão de 09/12, pergunta 7 do PRD). Se o ADR do login escolher um serviço externo para enviar o e-mail ou autenticar, ele entra aqui quando o ADR for aceito.
 
 ## Nível 2: contêineres
 
