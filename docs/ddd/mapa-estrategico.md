@@ -1,12 +1,12 @@
 # Ninho: mapa estratégico de DDD
 
-24/11/2026 · Conceitos de Evans e Khononov · Aprovado, com as revisões de 26/11, 30/11, 03/12 e 07/12
+24/11/2026 · Conceitos de Evans e Khononov · Aprovado, com as revisões de 26/11, 30/11, 03/12, 07/12 e 10/12
 
 Fontes: [PRD geral](../prd.md), [PRD da Memória de gastos](../prd/memoria-de-gastos.md) e os ADRs em [adr/](../adr/). O mapa de contextos, os canvas, o event storming e o glossário ficam em [dominio/](../dominio/).
 
 ## Resumo
 
-O domínio do Ninho é a gestão do dia a dia da família. Ele se divide em 9 subdomínios (2 core), desenhados como 8 bounded contexts que se integram com 3 sistemas externos (os bancos, o software de gestão financeira e o Google Calendar).
+O domínio do Ninho é a gestão do dia a dia da família. Ele se divide em 9 subdomínios (2 core), desenhados como 8 bounded contexts que se integram com 4 sistemas externos (os bancos, o software de gestão financeira, o Google Calendar e o provedor de login).
 
 Os dois cores são a conciliação de gastos e a detecção de falhas de consumo. É neles que vale o melhor esforço de modelagem e de teste. Todo o resto é supporting ou generic.
 
@@ -40,7 +40,7 @@ Um bounded context é a fronteira dentro da qual cada termo tem um só significa
 | Despensa | Despensa | item da casa (tem, acabou, categoria), perfil alimentar |
 | Agenda e lembretes | Agenda | evento, recorrência, categoria, lembrete, "feito" |
 | Notificações | Notificações | mensagem, canal, destinatário, tentativa, entregue |
-| Identidade | Identidade, família e papéis | família, membro, papel, sessão |
+| Identidade | Identidade, família e papéis | conta, família, membro, papel, convite, perfil, sessão |
 
 **Módulo não é bounded context.** Módulo é como o produto se divide para a família (o que tem tela e entra no roadmap); bounded context é a fronteira de linguagem no código. Desde 07/12 o Ninho tem seis módulos e continua com 8 contextos: a Memória de gastos usa dois (Conciliação de gastos e Captura), a Identidade e família usa a Identidade, Rotina, Agenda, Consumo e Despensa usam um cada, e Notificações não é módulo, porque serve todos sem tela própria. As preferências de aviso aparecem na tela da Identidade e família, mas o dado é das Notificações (ver Modelo tático); a tela junta, o modelo não.
 
@@ -70,7 +70,7 @@ Só os dois contextos core ganham Domain Model; o resto fica com padrões mais s
 | Despensa | Active Record | Regra simples, supporting. Nunca é agregado de algo da Rotina: agregado não cruza bounded context. |
 | Agenda e lembretes | Active Record | Supporting. A sincronia com o Google é integração, não muda o padrão. |
 | Notificações | Transaction Script | Fluxo procedural: receber, enviar, tentar de novo. |
-| Identidade | Active Record, se não for comprado | Generic: primeiro avaliar solução pronta, como o Supabase Auth. |
+| Identidade | Active Record | Generic. Login, link mágico e sessão são comprados de um provedor de login, atrás de uma ACL (o provedor sai do ADR do login); família, convite e papéis são pouca regra, feita no Ninho (10/12, [canvas](../dominio/canvas-identidade.md)). |
 
 No Active Record a regra fica fora do objeto, num serviço que mexe nos campos. No Domain Model a regra mora dentro do objeto, que recusa estados inválidos e não sabe que existe banco.
 
@@ -155,7 +155,7 @@ Rascunho escrito a partir do PRD, sem rodada de perguntas. Como são Active Reco
 | Agenda | Lembrete | EventoId, horário, exige confirmação, estado (pendente, enviado, feito), tentativas | Repete até alguém marcar "feito" (RF-A-05); depois de feito, para. Separado do Evento porque o agendador mexe nele enquanto pessoas editam o evento. |
 | Notificações | Envio | Destinatário (MembroId), canal, conteúdo, chave de idempotência, tentativas, estado | Mesma chave não envia duas vezes (RNT-08). Falha esgotada vai para a DLQ (RNF-P-05). |
 | Notificações | Preferências de canal | Por MembroId: push e e-mail ligados ou desligados | Cada pessoa liga e desliga cada canal (RF-A-04). Fica aqui, e não na Agenda, porque vale para as mensagens de todos os contextos. |
-| Identidade | Família | Membros (entidade: nome, papel), Papel (VO: administrador, responsável, dependente) | Papel aplicado no backend de cada contexto (RNF-P-09). A família sempre tem pelo menos um administrador. |
+| Identidade | Família | Membros (entidade: ContaId, Papel, Perfil, ativo ou removido), Convites (entidade: token, Papel, vence em, estado), Papel (VO: administrador, responsável, dependente), Perfil (VO: nome, cor) | A família sempre tem pelo menos um administrador; cor única entre os ativos; convite serve uma vez e vence em 7 dias. Papel conferido na Identidade a cada pedido (RNF-P-09, RNF-I-03). Detalhe no [canvas da Identidade](../dominio/canvas-identidade.md) (10/12). |
 
 Serviços de domínio previstos fora do Consumo: a sugestão de casamento entre anotação e lançamento (RF-G-09) e a memória por estabelecimento (RF-G-10), os dois na Conciliação. Repositórios: um por agregado, como porta da arquitetura hexagonal (RNT-02).
 
@@ -179,6 +179,7 @@ As mensagens públicas são contrato e se versionam; as internas mudam livrement
 | Agenda | Lembrete confirmado | Evento | O próprio Lembrete, que para de repetir (RF-A-05) | Interno |
 | Agenda | Evento alterado | Evento | ACL do Google Calendar, para a sincronia (RF-A-02) | Interno |
 | Notificações | Envio falhou | Evento | DLQ e administrador (RNF-P-05) | Público, opcional |
-| Identidade | Membro adicionado, Papel alterado | Evento, ECST | Todos os contextos, que guardam uma cópia local de membro e papel | Público, versionado |
+| Identidade | `MembroAdicionado`, `PerfilAlterado`, `MembroRemovido`, `PapelAlterado` | Evento | Os contextos que mostram nome e cor de pessoas. Não servem para autorizar: o papel é consultado na Identidade a cada pedido (decidido em 10/12) | Público, versionado |
+| Identidade | `QuemEOMembro` | Consulta síncrona | Qualquer contexto, a cada pedido: membro, papel e família, ou negado (RNF-I-01, RNF-I-03) | Público |
 
 Decidido em 26/11: não há lembrete semanal da leitura de água, então o Consumo não envia nenhuma mensagem de lembrete.
