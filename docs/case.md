@@ -196,7 +196,7 @@ O progresso do Ninho fica no GitHub Issues com um quadro no GitHub Projects.
 
 ## Restrições
 
-- Ritmo de 3 a 4 horas por semana.
+- Ritmo de 15 horas por semana (atualizado em 10/12/2026; antes, 3 a 4).
 - Stack em Node, React e NestJS, mais o app Android de captura e o serviço de Notificações em Go; as peças extras só onde exercitam um conceito.
 - Tudo em planos gratuitos; a AWS só onde não houver opção gratuita (hoje, só o backend, até US$ 10 por mês). O deploy entra no escopo, porque a família vai usar.
 - Repositório público sem dados reais da família; segredos fora do código.
