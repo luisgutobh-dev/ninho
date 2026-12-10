@@ -1,6 +1,6 @@
 # PRD: Ninho
 
-09/12/2026 · Proposta, versão 0.9
+10/12/2026 · Proposta, versão 0.10
 
 Documento de requisitos do Ninho, o app da família usado como case de system design. O contexto, a arquitetura e a ordem de construção estão no [case](case.md); o jeito de trabalhar (passos, skills, portões, revisão e ciclo de card) está em [processos.md](processos.md). Este PRD fecha só o que o produto faz e o que a engenharia se obriga a usar.
 
@@ -18,6 +18,7 @@ Documento de requisitos do Ninho, o app da família usado como case de system de
 | 0.7 | 07/12/2026 | Identidade e família vira o 6º módulo, o primeiro a entrar (etapa 1), com métrica própria; o dependente edita o próprio perfil; pergunta 9 aponta para o PRD do módulo (issue #58) |
 | 0.8 | 07/12/2026 | [PRD da Identidade e família](prd/identidade-e-familia.md) criado: critérios de aceite dos RF-I ficam lá, e aqui só o ID e uma linha (issue #60) |
 | 0.9 | 09/12/2026 | Login por link mágico no e-mail (pergunta 7); preferências de aviso do RF-I-06 na fase 2, com as Notificações |
+| 0.10 | 10/12/2026 | Provedor de login entra como contexto externo no RNT-01, atrás de uma ACL da Identidade (domínio da Identidade e família, issue #66) |
 
 ## Resumo
 
@@ -267,7 +268,7 @@ Estes requisitos não vêm do volume do Ninho: uma família de três cabe num Po
 
 | ID e requisito | Onde aparece no Ninho | O que exercita | Versão simplificada |
 | --- | --- | --- | --- |
-| RNT-01 Monólito modular com 8 bounded contexts | Conciliação de gastos, Captura, Consumo, Rotina, Despensa, Agenda e lembretes, Notificações e Identidade como módulos NestJS isolados, falando por eventos. A Captura (app Android de coleta e módulo no backend) é upstream da Conciliação (conformista) e traduz os bancos; os bancos, o software de gestão financeira e o Google Calendar são contextos externos. Mapa em [dominio/mapa-de-contextos.md](dominio/mapa-de-contextos.md) | DDD estratégico, fronteiras, mapa de contextos | A mesma, é a base das duas versões |
+| RNT-01 Monólito modular com 8 bounded contexts | Conciliação de gastos, Captura, Consumo, Rotina, Despensa, Agenda e lembretes, Notificações e Identidade como módulos NestJS isolados, falando por eventos. A Captura (app Android de coleta e módulo no backend) é upstream da Conciliação (conformista) e traduz os bancos; os bancos, o software de gestão financeira, o Google Calendar e o provedor de login (atrás de uma ACL da Identidade) são contextos externos. Mapa em [dominio/mapa-de-contextos.md](dominio/mapa-de-contextos.md) | DDD estratégico, fronteiras, mapa de contextos | A mesma, é a base das duas versões |
 | RNT-02 Arquitetura hexagonal | Domínio sem framework; portas para banco, fila, cache, notificações e leitores de banco (um adaptador por banco) | Inversão de dependência, testabilidade, troca de infraestrutura | É o mecanismo da simplificação |
 | RNT-03 PostgreSQL como banco transacional | Família, membros, anotações, tarefas, eventos, itens | Modelagem relacional, transações, constraints, índices, migrações | A mesma |
 | RNT-04 MongoDB como banco de documentos | Notificações brutas do banco, mural, auditoria, séries de consumo | Quando usar documento em vez de tabela, esquema flexível, coleções de série temporal | Tabelas com JSONB no Postgres |

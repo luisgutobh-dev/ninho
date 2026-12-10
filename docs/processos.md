@@ -51,7 +51,7 @@ A ordem e as condições de entrada estão no [roadmap do PRD](prd.md#roadmap).
 - **Passo 14:** os SLOs são os dos RNF-P-01 a 03.
 - **Passo 15:** uso, funil e retenção por módulo no PostHog.
 
-## Onde estamos (07/12/2026)
+## Onde estamos (10/12/2026)
 
 O primeiro módulo a passar pela fase B é a Identidade e família, e é com ele que a fundação (passo 10) acontece. A Memória de gastos, que já andou até o passo 8, espera a Identidade e família estar no ar para entrar nos cards.
 
@@ -61,7 +61,8 @@ O primeiro módulo a passar pela fase B é a Identidade e família, e é com ele
 | --- | --- |
 | 1 a 4 | Cobertos pelo produto: papéis no PRD geral, contexto Identidade no mapa estratégico, protótipo `Familia` |
 | 5 | Em revisão: [PRD do módulo](prd/identidade-e-familia.md), com os critérios de aceite dos RF-I-01 a 06 |
-| 6 e 7 | Próximos: domínio (contexto generic, modelo simples) e design doc, com o nível 3 em hexagonal |
+| 6 | Em revisão (10/12): [event storming](dominio/event-storming-identidade-e-familia.md), [canvas da Identidade](dominio/canvas-identidade.md), glossário e mapa de contextos (issue #66) |
+| 7 | Próximo: design doc, com o nível 3 em hexagonal |
 | 8 | Falta o ADR do login: o método já foi decidido (link mágico no e-mail, 09/12); o ADR registra as alternativas e como implementar |
 | 9 a 15 | Não começados; o ciclo inclui a fundação e o walking skeleton |
 

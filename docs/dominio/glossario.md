@@ -1,8 +1,8 @@
 # Ninho: glossário
 
-30/11/2026 · Linguagem ubíqua dos bounded contexts, a mesma na interface, no código e nas issues · Rascunho em revisão
+30/11/2026, revisado em 10/12/2026 · Linguagem ubíqua dos bounded contexts, a mesma na interface, no código e nas issues · Rascunho em revisão
 
-Por enquanto cobre a Memória de gastos (Conciliação de gastos e Captura). Migrado do [PRD do módulo](../prd/memoria-de-gastos.md) em 30/11/2026.
+Cobre a Memória de gastos (Conciliação de gastos e Captura) e a Identidade e família (Identidade, desde 10/12/2026). Migrado do [PRD do módulo](../prd/memoria-de-gastos.md) em 30/11/2026.
 
 Cada termo vale dentro do seu contexto. O mesmo nome em outro contexto pode ter outro sentido (ver "Três palavras testaram as fronteiras" no [mapa estratégico](../ddd/mapa-estrategico.md)).
 
@@ -40,3 +40,25 @@ Evitar: "lançar" para anotação (é o Lançamento do software de gestão finan
 | Aparelho pareado | O celular com o app de captura ligado à família por QR code. | |
 
 Evitar: "notificada" para compra (Notificações é outro contexto) e "registrada" (é o que o banco faz, fora do Ninho).
+
+## Identidade
+
+Termos do [event storming](event-storming-identidade-e-familia.md) e do [canvas](canvas-identidade.md) da Identidade, de 10/12/2026.
+
+| Termo | Significado | No código |
+| --- | --- | --- |
+| Conta | Quem se autentica no provedor de login, pelo e-mail. Ainda não é membro: uma conta sem família só pode criar uma família ou aceitar um convite. | `ContaId`, `ContaAutenticada` |
+| Link mágico | O link de entrada que o provedor de login manda para o e-mail da pessoa. Serve para entrar e para recuperar o acesso (RF-I-05). | `PedirLinkMagico` |
+| Sessão | O tempo em que a pessoa continua entrada no mesmo aparelho sem pedir outro link (RNF-I-02). É do provedor de login. | |
+| Família | A casa que usa o Ninho. Uma conta é membro de uma família só. | `Familia`, `CriarFamilia` → `FamiliaCriada` |
+| Membro | Uma conta dentro da família, com papel e perfil. Ativo ou removido. | `Membro`, `MembroId` |
+| Papel | O que o membro pode fazer: administrador, responsável ou dependente. O administrador é sempre um responsável. | `Papel`, `AlterarPapel` → `PapelAlterado` |
+| Administrador | O responsável que cuida dos membros. A família tem sempre pelo menos um. | |
+| Convite | O link que o administrador manda para alguém entrar na família, já com o papel. Pendente, usado, cancelado ou vencido (7 dias). | `Convite`, `Convidar` → `ConviteCriado`, `CancelarConvite` → `ConviteCancelado`, `AceitarConvite` → `MembroAdicionado` |
+| Removido | O membro que saiu ou foi removido. Perde o acesso na hora, mas continua na família para o nome aparecer no que ele criou. | `RemoverMembro` ou `SairDaFamilia` → `MembroRemovido` |
+| Perfil | Nome e cor de um membro. Cada um muda só o próprio. | `Perfil`, `AlterarPerfil` → `PerfilAlterado` |
+| Cor | A cor da pessoa na paleta do design system, usada na Agenda. Dois membros ativos não têm a mesma cor. | `Cor` |
+| Quem é o membro | A pergunta que cada contexto faz à Identidade a cada pedido: que membro é esse, com que papel e de que família. A resposta pode ser "negado". | `QuemEOMembro` |
+| Acesso negado | Pedido recusado por falta de sessão, por membro removido ou por papel. Vai para a auditoria. | `AcessoNegado` |
+
+Evitar: "usuário" (é a conta ou o membro; diga qual), "admin" (é administrador) e "sair" para encerrar a sessão (sair é sair da família; encerrar a sessão é "sair do aparelho").
