@@ -1,6 +1,6 @@
 # Infraestrutura do Ninho
 
-03/12/2026 · Versão 0.2, com a Memória de gastos (07/12/2026: desenhos na notação de implantação do C4)
+03/12/2026 · Versão 0.2, com a Memória de gastos (07/12/2026: desenhos na notação de implantação do C4; 24/12/2026: peças comparadas nos três ambientes)
 
 Um desenho único de onde roda cada peça do Ninho, montado a partir dos design docs dos módulos e dos ADRs. É a visão de implantação do C4: um diagrama por ambiente (nuvem, local e casa), com os mesmos contêineres dos níveis 1 e 2 em [`arquitetura.md`](arquitetura.md). Este arquivo não decide nada: ele junta o que os design docs e os ADRs já decidiram. Quando os dois divergirem, valem o ADR e o design doc, e este arquivo é corrigido.
 
@@ -102,24 +102,29 @@ O banco próprio de Notificações (RNT-11) entra aqui quando o ADR da extraçã
 
 ### Peças
 
-| Peça | Nó (onde roda) | Papel | Módulos que usam |
-| --- | --- | --- | --- |
-| PWA | Vercel (grátis) | Telas, banco local e fila de envio offline | Memória de gastos |
-| App de captura | Celular Android, fora da loja | Lê notificações de compra e envia à API | Memória de gastos |
-| Monólito NestJS | AWS Lightsail (pago) | Um módulo por bounded context, outbox, jobs | Memória de gastos |
-| Notificações | AWS Lightsail (módulo do monólito, depois container Go) | Entrega de avisos por Web Push e e-mail | Memória de gastos |
-| SNS | AWS (cota grátis) | Eventos públicos entre contextos | Memória de gastos |
-| SQS + DLQ | AWS (cota grátis) | Uma fila por consumidor e comandos para Notificações | Memória de gastos |
-| S3 | AWS (pago, centavos) | Backups criptografados | Todos |
-| Postgres | Supabase (grátis) | Banco transacional e outbox | Memória de gastos |
-| Storage | Supabase (grátis) | Arquivos dos usuários (fotos) | Memória de gastos |
-| MongoDB Atlas | Grátis | Documentos com expiração | Memória de gastos |
-| Upstash Redis | Grátis | Cache, placar e rate limit | Memória de gastos |
-| GitHub Actions | Grátis | CI, deploy e dump semanal | Todos |
-| Observabilidade | Grafana Cloud, Sentry, PostHog (grátis) | Traces, métricas, erros e eventos de produto | Todos |
-| Ambiente local | CLI do Supabase e Docker Compose com perfis; detalhe em "Ambiente local" | Desenvolvimento e testes de integração | Todos |
+Cada linha é uma peça e cada coluna de ambiente diz como ela roda ali. O código e os adaptadores da aplicação são os mesmos nos três; mudam endereços, chaves e flags.
 
-A coluna "Módulos que usam" cresce a cada design doc novo. Um componente novo só entra no desenho global se nenhum dos que já existem servir.
+- **Nuvem:** a produção a partir da fase 2 ([ADR 0002](adr/0002-hospedagem-e-infraestrutura.md)).
+- **Desenvolvimento:** a máquina do mantenedor, com dados fictícios ([ADR 0005](adr/0005-ambiente-local-espelha-a-nuvem.md)). Detalhe em [Ambiente local](#ambiente-local).
+- **Casa:** o PC do mantenedor com os dados reais da família, só no MVP, até a mudança para a nuvem ([ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md)). Detalhe em [Perfil casa](#perfil-casa-a-família-usa-o-mvp-no-pc-antes-da-nuvem).
+
+| Peça | Papel | Nuvem (produção) | Desenvolvimento | Casa | Módulos que usam |
+| --- | --- | --- | --- | --- | --- |
+| PWA | Telas, banco local e fila de envio offline | Vercel (grátis) | Vite em `localhost`, com recarga | Build do Vite servido pelo Caddy, em HTTPS pelo `tailscale serve` | Memória de gastos |
+| App de captura | Lê notificações de compra e envia à API | Celular Android, fora da loja (fase 2) | Ainda sem definição: o ADR 0005 não cobre | Não roda: a captura começa na nuvem | Memória de gastos |
+| Monólito NestJS | Um módulo por bounded context, outbox, jobs | AWS Lightsail (pago) | `npm run start:dev` na máquina; a mesma imagem Docker do Lightsail no perfil `app` | A mesma imagem Docker do Lightsail, sempre ligada, com HTTPS pelo `tailscale serve` | Memória de gastos |
+| Notificações | Entrega de avisos por Web Push e e-mail | AWS Lightsail (módulo do monólito, depois container Go; fase 2) | Dentro do monólito; o Web Push funciona em `localhost` e o e-mail cai no Mailpit, perfil `fase2` | Não roda (fase 2) | Memória de gastos |
+| SNS | Eventos públicos entre contextos | AWS (cota grátis; fase 2) | Floci (emulador), perfil `fase2` | Não roda (fase 2) | Memória de gastos |
+| SQS + DLQ | Uma fila por consumidor e comandos para Notificações | AWS (cota grátis; fase 2) | Floci (emulador), perfil `fase2` | Não roda (fase 2) | Memória de gastos |
+| S3 | Backups criptografados | AWS (pago, centavos) | Não roda: o dump semanal é só da produção | Pasta do OneDrive no lugar do S3: dump diário criptografado, 8 semanas | Todos |
+| Postgres | Banco transacional e outbox | Supabase (grátis) | CLI do Supabase, mesma versão da nuvem | Segunda pilha da CLI do Supabase (`ninho-casa`), com os dados da família e sem reset | Memória de gastos |
+| Storage | Arquivos dos usuários (fotos) | Supabase (grátis) | CLI do Supabase, mesma API da nuvem | Pilha `ninho-casa`; a URL assinada usa o endereço do Tailscale | Memória de gastos |
+| MongoDB Atlas | Documentos com expiração | Atlas (grátis; fase 2) | Imagem `mongo`, perfil `fase2` | Não roda (fase 2) | Memória de gastos |
+| Upstash Redis | Cache, placar e rate limit | Upstash (grátis; fase 2) | Imagem `redis`, perfil `fase2` | Não roda (fase 2) | Memória de gastos |
+| GitHub Actions | CI, deploy e dump semanal | GitHub (grátis) | Não roda; os testes de integração usam na máquina as mesmas imagens do CI, pelo Testcontainers | Só o CI, no GitHub; `scripts/casa-up` sobe a pilha e o Agendador de Tarefas do Windows faz o backup | Todos |
+| Observabilidade | Traces, métricas, erros e eventos de produto | Grafana Cloud, Sentry, PostHog (grátis) | `grafana/otel-lgtm` no lugar do Grafana Cloud, perfil `obs` (opcional); Sentry e PostHog desligados | Desligada; logs no Docker. O PostHog entra se a medição do MVP precisar | Todos |
+
+A coluna "Módulos que usam" cresce a cada design doc novo. Um componente novo só entra no desenho global se nenhum dos que já existem servir, e entra na tabela com os três ambientes preenchidos.
 
 ## Infraestrutura por módulo
 
