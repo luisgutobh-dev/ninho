@@ -526,6 +526,8 @@ Cada linha marcada com ADR é uma decisão a registrar antes da etapa em que ela
 
 **Recomendação:** fila própria com PUT idempotente e "última escrita vence por campo" com versão. O mesmo ADR decide as listas da Rotina, onde o conflito é real e o CRDT pode valer a pena.
 
+**ADR:** [0012](../adr/0012-anotacao-offline-com-fila-propria.md) (proposta, 24/12/2026). Só a anotação: as listas da Rotina ficam para um ADR próprio, antes da etapa 4.
+
 ### D3. Acesso a dados no NestJS (ADR, antes da etapa 3)
 
 | Opção | Prós | Contras |
