@@ -63,7 +63,7 @@ O primeiro módulo a passar pela fase B é a Identidade e família, e é no pitc
 | --- | --- |
 | 1 a 4 | Cobertos pelo produto: papéis no PRD geral, contexto Identidade no mapa estratégico, protótipo `Familia` |
 | 5 | Feito (24/12): [PRD do módulo](prd/identidade-e-familia.md) aceito, com os critérios de aceite dos RF-I-01 a 06 |
-| 6 | Em revisão (10/12): [event storming](dominio/event-storming-identidade-e-familia.md), [canvas da Identidade](dominio/canvas-identidade.md), glossário e mapa de contextos (issue #66) |
+| 6 | Feito (24/12): [event storming](dominio/event-storming-identidade-e-familia.md), [canvas da Identidade](dominio/canvas-identidade.md), glossário e mapa de contextos aprovados pelo mantenedor (issue #66, PR #68) |
 | 7 | Feito (24/12): [design doc](design/identidade-e-familia-design-doc.md) aceito, com o nível 3 em hexagonal e as decisões D3 a D6 do mantenedor (issue #69) |
 | 8 | Feito (24/12): [ADR 0008](adr/0008-login-com-supabase-auth-atras-da-acl.md) aceito, provedor do link mágico (issue #70); [ADR 0013](adr/0013-dependente-entra-no-tailscale-da-casa.md), dependente no Tailscale do perfil casa |
 | 9 a 14 | Não começados; o pitch do ciclo 1 inclui o escopo de fundação, e o walking skeleton é a primeira fatia do módulo |
