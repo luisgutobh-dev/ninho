@@ -1,6 +1,6 @@
 # Infraestrutura do Ninho
 
-03/12/2026 · Versão 0.2, com a Memória de gastos (07/12/2026: desenhos na notação de implantação do C4; 24/12/2026: peças comparadas nos três ambientes)
+03/12/2026 · Versão 0.3, com a Memória de gastos (07/12/2026: desenhos na notação de implantação do C4; 24/12/2026: Identidade e família, e peças comparadas nos três ambientes)
 
 Um desenho único de onde roda cada peça do Ninho, montado a partir dos design docs dos módulos e dos ADRs. É a visão de implantação do C4: um diagrama por ambiente (nuvem, local e casa), com os mesmos contêineres dos níveis 1 e 2 em [`arquitetura.md`](arquitetura.md). Este arquivo não decide nada: ele junta o que os design docs e os ADRs já decidiram. Quando os dois divergirem, valem o ADR e o design doc, e este arquivo é corrigido.
 
@@ -8,7 +8,7 @@ Um desenho único de onde roda cada peça do Ninho, montado a partir dos design 
 
 | Módulo | Design doc | Neste desenho |
 | --- | --- | --- |
-| Identidade e família | Ainda não tem; é o próximo design doc | As peças compartilhadas abaixo já cobrem o que ele usa (monólito, banco transacional, Auth se o ADR do login escolher) |
+| Identidade e família | [identidade-e-familia-design-doc.md](design/identidade-e-familia-design-doc.md) | Sim |
 | Memória de gastos | [memoria-de-gastos-design-doc.md](design/memoria-de-gastos-design-doc.md) | Sim |
 | Rotina | Ainda não tem | Entra quando o design doc existir |
 | Agenda e lembretes | Ainda não tem | Entra quando o design doc existir |
@@ -17,7 +17,7 @@ Um desenho único de onde roda cada peça do Ninho, montado a partir dos design 
 
 As peças compartilhadas (Identidade, Notificações, observabilidade, CI/CD, backup) aparecem desde já, porque a Memória de gastos depende delas. A Identidade e família é o primeiro módulo a subir, junto com a fundação.
 
-**Fontes:** [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md) (hospedagem e mensageria), [ADR 0003](adr/0003-notificacoes-recebe-so-comandos.md) (Notificações recebe só comandos), [ADR 0004](adr/0004-backups-no-s3.md) (backups no S3) [ADR 0005](adr/0005-ambiente-local-espelha-a-nuvem.md) (ambiente local), [ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md) (MVP no PC de casa) e a D4 do design doc da Memória de gastos (fotos no Supabase Storage).
+**Fontes:** [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md) (hospedagem e mensageria), [ADR 0003](adr/0003-notificacoes-recebe-so-comandos.md) (Notificações recebe só comandos), [ADR 0004](adr/0004-backups-no-s3.md) (backups no S3) [ADR 0005](adr/0005-ambiente-local-espelha-a-nuvem.md) (ambiente local), [ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md) (MVP no PC de casa), [ADR 0008](adr/0008-login-com-supabase-auth-atras-da-acl.md) (login), [ADR 0013](adr/0013-dependente-entra-no-tailscale-da-casa.md) (dependente no Tailscale) e a D4 do design doc da Memória de gastos (fotos no Supabase Storage).
 
 ## Desenho global
 
@@ -110,14 +110,15 @@ Cada linha é uma peça e cada coluna de ambiente diz como ela roda ali. O códi
 
 | Peça | Papel | Nuvem (produção) | Desenvolvimento | Casa | Módulos que usam |
 | --- | --- | --- | --- | --- | --- |
-| PWA | Telas, banco local e fila de envio offline | Vercel (grátis) | Vite em `localhost`, com recarga | Build do Vite servido pelo Caddy, em HTTPS pelo `tailscale serve` | Memória de gastos |
+| PWA | Telas, banco local e fila de envio offline | Vercel (grátis) | Vite em `localhost`, com recarga | Build do Vite servido pelo Caddy, em HTTPS pelo `tailscale serve` | Identidade e família, Memória de gastos |
 | App de captura | Lê notificações de compra e envia à API | Celular Android, fora da loja (fase 2) | Ainda sem definição: o ADR 0005 não cobre | Não roda: a captura começa na nuvem | Memória de gastos |
-| Monólito NestJS | Um módulo por bounded context, outbox, jobs | AWS Lightsail (pago) | `npm run start:dev` na máquina; a mesma imagem Docker do Lightsail no perfil `app` | A mesma imagem Docker do Lightsail, sempre ligada, com HTTPS pelo `tailscale serve` | Memória de gastos |
+| Monólito NestJS | Um módulo por bounded context, outbox, jobs | AWS Lightsail (pago) | `npm run start:dev` na máquina; a mesma imagem Docker do Lightsail no perfil `app` | A mesma imagem Docker do Lightsail, sempre ligada, com HTTPS pelo `tailscale serve` | Identidade e família, Memória de gastos |
 | Notificações | Entrega de avisos por Web Push e e-mail | AWS Lightsail (módulo do monólito, depois container Go; fase 2) | Dentro do monólito; o Web Push funciona em `localhost` e o e-mail cai no Mailpit, perfil `fase2` | Não roda (fase 2) | Memória de gastos |
 | SNS | Eventos públicos entre contextos | AWS (cota grátis; fase 2) | Floci (emulador), perfil `fase2` | Não roda (fase 2) | Memória de gastos |
 | SQS + DLQ | Uma fila por consumidor e comandos para Notificações | AWS (cota grátis; fase 2) | Floci (emulador), perfil `fase2` | Não roda (fase 2) | Memória de gastos |
 | S3 | Backups criptografados | AWS (pago, centavos) | Não roda: o dump semanal é só da produção | Pasta do OneDrive no lugar do S3: dump diário criptografado, 8 semanas | Todos |
-| Postgres | Banco transacional e outbox | Supabase (grátis) | CLI do Supabase, mesma versão da nuvem | Segunda pilha da CLI do Supabase (`ninho-casa`), com os dados da família e sem reset | Memória de gastos |
+| Postgres | Banco transacional e outbox | Supabase (grátis) | CLI do Supabase, mesma versão da nuvem | Segunda pilha da CLI do Supabase (`ninho-casa`), com os dados da família e sem reset | Identidade e família, Memória de gastos |
+| Auth (provedor de login) | Contas, link mágico e código, sessão | Supabase (grátis), com o SMTP de uma conta Gmail dedicada | Auth da CLI do Supabase; os e-mails caem na caixa de teste da CLI | Auth da pilha `ninho-casa`, com o mesmo SMTP do Gmail e a URL de retorno no endereço do Tailscale | Identidade e família |
 | Storage | Arquivos dos usuários (fotos) | Supabase (grátis) | CLI do Supabase, mesma API da nuvem | Pilha `ninho-casa`; a URL assinada usa o endereço do Tailscale | Memória de gastos |
 | MongoDB Atlas | Documentos com expiração | Atlas (grátis; fase 2) | Imagem `mongo`, perfil `fase2` | Não roda (fase 2) | Memória de gastos |
 | Upstash Redis | Cache, placar e rate limit | Upstash (grátis; fase 2) | Imagem `redis`, perfil `fase2` | Não roda (fase 2) | Memória de gastos |
@@ -232,6 +233,69 @@ Borda tracejada e "fase 2" entram com a captura automática; o MVP usa só PWA, 
 | Grafana Cloud, Sentry, PostHog (grátis) | Traces e métricas, erros, eventos de produto | Todos | MVP | ADR 0002 |
 | Local | CLI do Supabase (Postgres, Storage) e Docker Compose; fase 2 com Floci (SNS e SQS), MongoDB, Redis e Mailpit | Memória de gastos | Desenvolvimento | ADR 0005 |
 
+### Identidade e família
+
+Fonte: [design doc da Identidade e família](design/identidade-e-familia-design-doc.md). O módulo não traz contêiner novo: usa o PWA, o monólito e o Postgres da fundação. O que ele acrescenta é o provedor de login e o SMTP do e-mail de entrada, os dois decididos no [ADR 0008](adr/0008-login-com-supabase-auth-atras-da-acl.md).
+
+#### Desenho
+
+Diagrama de implantação do recorte da Identidade e família, na nuvem. No perfil casa, o mesmo desenho roda no PC, como em "Perfil casa" abaixo.
+
+```mermaid
+flowchart LR
+  subgraph NAV["Chrome dos três membros · [Nó: navegador]"]
+    PWA["<b>PWA</b><br/>[Contêiner: React]<br/>guarda a sessão do provedor"]
+  end
+  subgraph VERCEL["Vercel · [Nó: hospedagem estática, grátis]"]
+    EST["<b>Build do PWA</b><br/>[arquivos estáticos]"]
+  end
+  subgraph AWS["AWS · [Nó]"]
+    subgraph LS["Lightsail 1 GB · [Nó: Linux com Docker]"]
+      MONO["<b>Monólito modular</b><br/>[Contêiner: NestJS]<br/>módulo identidade, guarda global,<br/>job diário de limpeza"]
+    end
+  end
+  subgraph SUPA["Supabase · [Nó: grátis]"]
+    PG[("<b>Banco transacional</b><br/>[Contêiner: PostgreSQL]<br/>esquema identidade")]
+    AUTH["<b>Provedor de login</b><br/>[Supabase Auth]<br/>contas, link mágico, código, sessão"]
+  end
+  SMTP["<b>SMTP do e-mail de entrada</b><br/>[Conta Gmail dedicada]"]
+  MAIL["<b>Caixa de e-mail de cada pessoa</b><br/>[Sistema externo]"]
+
+  NAV -- "baixa o PWA [HTTPS]" --> EST
+  PWA -- "REST com o token [HTTPS]" --> MONO
+  PWA -- "pede link ou código, renova a sessão [HTTPS]" --> AUTH
+  MONO -- "SQL [TLS]" --> PG
+  MONO -- "chaves públicas; API admin [HTTPS]" --> AUTH
+  AUTH -- "envia [SMTP, TLS]" --> SMTP
+  SMTP --> MAIL
+
+  classDef conteiner fill:#438DD5,stroke:#2E6295,color:#fff
+  classDef infra fill:#ffffff,stroke:#666666,color:#000
+  classDef externo fill:#999999,stroke:#6B6B6B,color:#fff
+  class PWA,MONO,PG conteiner
+  class EST,AUTH,SMTP infra
+  class MAIL externo
+  style NAV fill:#ffffff,stroke:#888888
+  style VERCEL fill:#ffffff,stroke:#888888
+  style AWS fill:#ffffff,stroke:#888888
+  style LS fill:#ffffff,stroke:#888888
+  style SUPA fill:#ffffff,stroke:#888888
+```
+
+#### O que está onde
+
+| Ambiente | Peça | Fase | Fonte |
+| --- | --- | --- | --- |
+| Vercel (grátis) | Telas Entrar, Criar família, Família, Convidar e Meu perfil | Walking skeleton | ADR 0002 |
+| AWS Lightsail (pago) | Módulo `identidade`, guarda global de autorização, job diário (convites encerrados, contas sem família há 7 dias) | Walking skeleton | Design doc, seções 3 e 5 |
+| Supabase (grátis) | Postgres: esquema `identidade` (famílias, membros, convites, histórico, acessos negados) | Walking skeleton | Design doc, seção 5 |
+| Supabase (grátis) | Auth: contas, link mágico e código, sessão; chave de serviço só no Lightsail | Walking skeleton | ADR 0008 |
+| Gmail (grátis) | Conta dedicada como SMTP do Auth, com senha de app como segredo | Walking skeleton | ADR 0008 |
+| Local | Auth da CLI do Supabase; os e-mails caem na caixa de teste da CLI | Desenvolvimento | ADR 0005 |
+| Casa | Auth da pilha `ninho-casa`, com o mesmo SMTP do Gmail e a URL de retorno no endereço `*.ts.net`; os três membros no Tailscale, inclusive o dependente | MVP | ADR 0006, ADR 0013 |
+
+Custo do módulo: US$ 0.
+
 ### Rotina, Agenda e lembretes, Consumo e Despensa
 
 Entram aqui, cada um com a sua seção, quando tiverem design doc.
@@ -252,7 +316,7 @@ flowchart LR
     subgraph SUPA["CLI do Supabase · [Nó: supabase start]"]
       PG[("<b>Banco transacional</b><br/>[Contêiner: PostgreSQL]")]
       ST[("<b>Armazenamento de objetos</b><br/>[Contêiner: Supabase Storage]<br/>bucket cupons")]
-      AUTH["<b>Auth</b><br/>[se o ADR do login escolher]"]
+      AUTH["<b>Auth</b><br/>[provedor de login]"]
     end
 
     subgraph COMPOSE["Docker Compose · [Nó: perfis]"]
@@ -348,10 +412,10 @@ flowchart LR
 
 | Peça | No PC, perfil casa | Custo |
 | --- | --- | --- |
-| Postgres, Storage, Auth | Segunda pilha da CLI do Supabase (`ninho-casa`), sem reset | US$ 0 |
+| Postgres, Storage, Auth | Segunda pilha da CLI do Supabase (`ninho-casa`), sem reset; o Auth envia pelo SMTP do Gmail (ADR 0008) | US$ 0 |
 | Monólito | Imagem do Lightsail, `restart: unless-stopped` | US$ 0 |
 | PWA | Build do Vite servido pelo Caddy | US$ 0 |
-| Entrada HTTPS | Tailscale Personal (`tailscale serve`), só os responsáveis | US$ 0 |
+| Entrada HTTPS | Tailscale Personal (`tailscale serve`), para os três membros da família, só nas portas publicadas ([ADR 0013](adr/0013-dependente-entra-no-tailscale-da-casa.md)) | US$ 0 |
 | Backup | Dump diário criptografado numa pasta do OneDrive, 8 semanas | US$ 0 |
 | Fase 2 | Não roda na casa; começa na nuvem | |
 

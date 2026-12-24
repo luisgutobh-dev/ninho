@@ -49,6 +49,7 @@ Termos do [event storming](event-storming-identidade-e-familia.md) e do [canvas]
 | --- | --- | --- |
 | Conta | Quem se autentica no provedor de login, pelo e-mail. Ainda não é membro: uma conta sem família só pode criar uma família ou aceitar um convite. | `ContaId`, `ContaAutenticada` |
 | Link mágico | O link de entrada que o provedor de login manda para o e-mail da pessoa. Serve para entrar e para recuperar o acesso (RF-I-05). | `PedirLinkMagico` |
+| Código de entrada | Os 6 dígitos que chegam no mesmo e-mail do link mágico, para digitar no Ninho quando o link abre fora dele (RF-I-05, 10/12/2026). | |
 | Sessão | O tempo em que a pessoa continua entrada no mesmo aparelho sem pedir outro link (RNF-I-02). É do provedor de login. | |
 | Família | A casa que usa o Ninho. Uma conta é membro de uma família só. | `Familia`, `CriarFamilia` → `FamiliaCriada` |
 | Membro | Uma conta dentro da família, com papel e perfil. Ativo ou removido. | `Membro`, `MembroId` |
@@ -56,6 +57,7 @@ Termos do [event storming](event-storming-identidade-e-familia.md) e do [canvas]
 | Administrador | O responsável que cuida dos membros. A família tem sempre pelo menos um. | |
 | Convite | O link que o administrador manda para alguém entrar na família, já com o papel. Pendente, usado, cancelado ou vencido (7 dias). | `Convite`, `Convidar` → `ConviteCriado`, `CancelarConvite` → `ConviteCancelado`, `AceitarConvite` → `MembroAdicionado` |
 | Removido | O membro que saiu ou foi removido. Perde o acesso na hora, mas continua na família para o nome aparecer no que ele criou. | `RemoverMembro` ou `SairDaFamilia` → `MembroRemovido` |
+| Ex-membro | O nome que fica no lugar do membro apagado a pedido (RNF-P-15): e-mail, cor e conta somem, e o que ele criou continua com esse nome (23/12/2026). | `ApagarMembro` → `MembroApagado` |
 | Perfil | Nome e cor de um membro. Cada um muda só o próprio. | `Perfil`, `AlterarPerfil` → `PerfilAlterado` |
 | Cor | A cor da pessoa na paleta do design system, usada na Agenda. Dois membros ativos não têm a mesma cor. | `Cor` |
 | Quem é o membro | A pergunta que cada contexto faz à Identidade a cada pedido: que membro é esse, com que papel e de que família. A resposta pode ser "negado". | `QuemEOMembro` |

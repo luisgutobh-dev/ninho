@@ -69,7 +69,7 @@ As preferências de aviso (RF-I-06, fase 2) não aparecem aqui: o dado é das No
 
 ## Pontos quentes
 
-1. **Apagamento a pedido versus "com o nome dele" (aberto).** O RNF-P-15 apaga o membro a pedido; o RF-I-04 mantém o nome no que ele criou. O rascunho assume que o apagamento troca o nome por "Ex-membro" e apaga e-mail e cor, e que os outros contextos não guardam o nome. Confirmar no design doc.
+1. **Apagamento a pedido versus "com o nome dele" (decidido em 23/12 no [design doc](../design/identidade-e-familia-design-doc.md), D6: o nome vira "Ex-membro").** O RNF-P-15 apaga o membro a pedido; o RF-I-04 mantém o nome no que ele criou. O rascunho assume que o apagamento troca o nome por "Ex-membro" e apaga e-mail e cor, e que os outros contextos não guardam o nome. Confirmar no design doc.
 2. **Link de convite repassado (risco aceito pelo PRD).** O convite não é preso a um e-mail: quem abrir primeiro entra com o papel do convite (RF-I-02, "o administrador manda o link por onde quiser"). A proteção é servir uma vez, vencer em 7 dias e o administrador ver quem entrou.
-3. **Conta que já é membro abre um convite (aberto).** O rascunho recusa e mostra a família dela, como o RF-I-01 faz com "criar outra família".
+3. **Conta que já é membro abre um convite (proposto no design doc, 6.3).** O rascunho recusa e mostra a família dela, como o RF-I-01 faz com "criar outra família".
 4. **Sessões encerradas na remoção.** A política 1 é reforço; quem garante o RNF-I-03 é a conferência a cada pedido. Se o provedor não encerrar sessões, nada quebra.

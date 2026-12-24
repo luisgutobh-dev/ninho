@@ -1,6 +1,6 @@
 # Arquitetura do Ninho: diagramas C4
 
-07/12/2026 · Versão 0.1 (issue #54)
+07/12/2026 · Versão 0.2 (issue #54; 24/12/2026: provedor de login e nível 3 da Identidade, issue #69)
 
 Os níveis 1 (contexto) e 2 (contêineres) do [modelo C4](https://c4model.com/) para o Ninho inteiro: os seis módulos (Identidade e família, Memória de gastos, Rotina, Agenda e lembretes, Consumo e Despensa), a Captura, as Notificações e os sistemas externos. Este arquivo não decide nada: ele desenha o que o [case](case.md#arquitetura-da-versão-completa), o [PRD](prd.md), o [mapa de contextos](dominio/mapa-de-contextos.md) e os [ADRs](adr/) já decidiram. Quando divergirem, valem o ADR e o design doc, e este arquivo é corrigido.
 
@@ -22,7 +22,7 @@ O nome de cada contêiner é o mesmo nos três lugares (aqui, no design doc e na
 | --- | --- |
 | Conciliação de gastos e Captura | [Design doc da Memória de gastos](design/memoria-de-gastos-design-doc.md#componentes-dos-módulos-c4-nível-3-hexagonal), seção 3 |
 | Rotina, Agenda e lembretes, Consumo, Despensa | Entram com o design doc de cada módulo |
-| Identidade (módulo Identidade e família) | Entra com o design doc do módulo, o primeiro a ser escrito, junto com a fundação |
+| Identidade (módulo Identidade e família) | [Design doc da Identidade e família](design/identidade-e-familia-design-doc.md#componentes-do-módulo-c4-nível-3-hexagonal), seção 3 |
 | Notificações | Entra com o ADR de extração |
 
 ## Notação
@@ -49,6 +49,7 @@ flowchart TB
   PUSH["<b>Serviço de push do navegador</b><br/>[Sistema externo]<br/>Entrega Web Push no celular e no computador"]
   EMAIL["<b>Provedor de e-mail</b><br/>[Sistema externo]<br/>Reserva do push"]
   IA["<b>Provedor de modelo de IA</b><br/>[Sistema externo]<br/>Cupom, voz, medidor e cardápio"]
+  LOGIN["<b>Provedor de login</b><br/>[Sistema externo]<br/>Supabase Auth: link mágico,<br/>código e sessão"]
 
   RESP -- "anotam e conciliam gastos, cuidam da rotina,<br/>da agenda, do consumo e da despensa;<br/>enviam o relatório exportado" --> NINHO
   DEP -- "vê e marca tarefas, agenda e despensa" --> NINHO
@@ -58,6 +59,7 @@ flowchart TB
   NINHO -- "lembretes, perguntas e alertas<br/>para os celulares da família" --> PUSH
   NINHO -- "os mesmos avisos,<br/>quando o push falha" --> EMAIL
   NINHO -. "foto, áudio ou pergunta<br/>para interpretar" .-> IA
+  NINHO -- "pede o link e confere a sessão<br/>de cada pessoa" --> LOGIN
 
   classDef pessoa fill:#08427B,stroke:#052E56,color:#fff
   classDef sistema fill:#1168BD,stroke:#0B4884,color:#fff
@@ -65,7 +67,7 @@ flowchart TB
   classDef externoDepois fill:#999999,stroke:#6B6B6B,color:#fff,stroke-dasharray:5 5
   class RESP,DEP pessoa
   class NINHO sistema
-  class BANCOS,SGF externo
+  class BANCOS,SGF,LOGIN externo
   class GCAL,PUSH,EMAIL,IA externoDepois
 ```
 
@@ -77,8 +79,9 @@ flowchart TB
 | Serviço de push do navegador | Entrega do Web Push ao PWA | Notificações | Etapa 4 | RF-N-01, ADR 0003 |
 | Provedor de e-mail | Reserva do push; Resend ou Brevo, a decidir | Notificações | Etapa 5 | RF-N-05, ADR 0002 |
 | Provedor de modelo de IA | Cupom, voz, leitura do medidor e assistente de cardápio | Memória de gastos, Consumo, Despensa | Etapa 10 | RNT-22 |
+| Provedor de login (Supabase Auth) | Conta, link mágico e código por e-mail, sessão; o monólito confere o token dele a cada pedido, atrás de uma ACL da Identidade | Identidade e família | Etapa 1 | RF-I-05, mapa de contextos (ACL), [ADR 0008](adr/0008-login-com-supabase-auth-atras-da-acl.md) |
 
-O login é por link mágico no e-mail (decisão de 09/12, pergunta 7 do PRD). Se o ADR do login escolher um serviço externo para enviar o e-mail ou autenticar, ele entra aqui quando o ADR for aceito.
+O login é por link mágico ou código no e-mail (decisões de 09/12 e 10/12). O provedor de login é um sistema externo desde o mapa de contextos de 10/12; o [ADR 0008](adr/0008-login-com-supabase-auth-atras-da-acl.md) escolheu o Supabase Auth, com o e-mail enviado pelo SMTP de uma conta Gmail dedicada.
 
 ## Nível 2: contêineres
 
@@ -93,7 +96,7 @@ flowchart TB
     CAPAPP["<b>App de captura</b><br/>[Contêiner: Android]<br/>Lê as notificações dos bancos cadastrados;<br/>fila local e envio idempotente"]
 
     subgraph MONO["Monólito modular · [Contêiner: NestJS] · um módulo por bounded context, outbox e jobs"]
-      IDENT["<b>Identidade</b><br/>módulo Identidade e família:<br/>família, membros, papéis, perfil, sessão"]
+      IDENT["<b>Identidade</b><br/>módulo Identidade e família:<br/>família, membros, papéis, perfil;<br/>guarda de autorização de todas as rotas"]
       CONC["<b>Conciliação de gastos</b><br/>anotações, conciliação, fechamento"]
       CAPT["<b>Captura</b><br/>recebe e traduz as compras capturadas"]
       ROT["<b>Rotina</b><br/>tarefas, placar, listas de compras"]
@@ -116,6 +119,7 @@ flowchart TB
   PUSH["<b>Serviço de push do navegador</b><br/>[Sistema externo]"]
   EMAIL["<b>Provedor de e-mail</b><br/>[Sistema externo]"]
   IA["<b>Provedor de modelo de IA</b><br/>[Sistema externo]"]
+  LOGIN["<b>Provedor de login</b><br/>[Sistema externo]"]
 
   RESP -- "usam<br/>[HTTPS]" --> PWA
   DEP -- "usa<br/>[HTTPS]" --> PWA
@@ -134,6 +138,8 @@ flowchart TB
   NOTIF -. "envia<br/>[HTTPS ou SMTP]" .-> EMAIL
   AGE <-. "sincroniza<br/>[Google Calendar API, webhooks]" .-> GCAL
   MONO -. "interpreta foto, voz, pergunta<br/>[HTTPS]" .-> IA
+  PWA -- "pede link ou código e guarda a sessão<br/>[HTTPS]" --> LOGIN
+  IDENT -- "confere o token, encerra sessões<br/>[HTTPS]" --> LOGIN
 
   classDef pessoa fill:#08427B,stroke:#052E56,color:#fff
   classDef conteiner fill:#438DD5,stroke:#2E6295,color:#fff
@@ -146,7 +152,7 @@ flowchart TB
   class CAPAPP,NOTIF,NOTIFDB,MONGO,REDIS,MSG conteinerDepois
   class IDENT,CONC modulo
   class CAPT,ROT,AGE,CONS,DESP moduloDepois
-  class BANCOS,GCAL,PUSH,EMAIL,IA externo
+  class BANCOS,GCAL,PUSH,EMAIL,IA,LOGIN externo
   style NINHO fill:#ffffff,stroke:#444444,stroke-dasharray:6 4
   style MONO fill:#F4F8FD,stroke:#2E6295
 ```

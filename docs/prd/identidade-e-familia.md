@@ -1,16 +1,18 @@
 # PRD: Identidade e família
 
-09/12/2026 · Proposta, versão 0.2
+24/12/2026 · Aceito, versão 1.0
 
 PRD do 6º módulo do Ninho, o primeiro a chegar à família (etapa 1 do [roadmap](../prd.md#roadmap)). O [PRD geral](../prd.md) continua valendo para tudo o que é comum (papéis, privacidade, requisitos não funcionais comuns); este documento detalha só a Identidade e família. O método de login e as outras decisões de tecnologia ficam no design doc do módulo e nos ADRs, não aqui.
 
-**Status:** proposta em revisão (issue #60).
+**Status:** aceito com o merge do PR #76 (issue #60).
 **Para quem e que decisão apoia:** o mantenedor, para fechar o escopo do MVP da etapa 1 (o walking skeleton e o resto do módulo) e os critérios de aceite que os cards vão citar.
 
 | Versão | Data | O que mudou |
 | --- | --- | --- |
 | 0.1 | 07/12/2026 | Proposta inicial, a partir do PRD geral 0.7, do mapa estratégico, do protótipo `Familia` e dos estados em `FamiliaEstados` |
 | 0.2 | 09/12/2026 | Respostas do mantenedor: login por link mágico no e-mail, o dependente entra sozinho, preferências de aviso numa segunda fase com as Notificações, apetite definido no shaping, sessão de 30 dias aceita |
+| 0.3 | 24/12/2026 | Decisões do [design doc](../design/identidade-e-familia-design-doc.md) (issue #69): o e-mail leva o link mágico e um código (RF-I-05, D3, 10/12); só a primeira família pode ser criada (RF-I-01, D5, 23/12) |
+| 1.0 | 24/12/2026 | Aceito; histórico de papéis e remoções e acessos negados guardados por 12 meses (23/12) |
 
 ## Resumo
 
@@ -109,7 +111,7 @@ Família, membro, papel (responsável administrador, responsável, dependente), 
 | RF-I-02 | Convidar um membro por link, já com o papel definido; o convite vale 7 dias e serve uma vez só | Deve |
 | RF-I-03 | Trocar o papel de um membro (só o administrador); a família nunca fica sem administrador | Deve |
 | RF-I-04 | Remover um membro: o acesso acaba na hora, e o que ele criou continua na família | Deve |
-| RF-I-05 | Login e recuperação de acesso por link mágico enviado ao e-mail da pessoa (decisão de 09/12; os detalhes técnicos ficam no ADR do login) | Deve |
+| RF-I-05 | Login e recuperação de acesso por link mágico ou código enviados ao e-mail da pessoa (link mágico decidido em 09/12, código junto em 10/12; os detalhes técnicos ficam no ADR do login) | Deve |
 | RF-I-06 | Perfil de cada pessoa: nome, cor (usada na Agenda) e preferências de aviso (RF-N-02) | Deve (nome e cor); preferências na fase 2, com as Notificações |
 
 **Critérios de aceite de RF-I-01**
@@ -117,6 +119,7 @@ Família, membro, papel (responsável administrador, responsável, dependente), 
 - Dado uma pessoa logada sem família, quando ela informa o nome e cria a família, então a família existe e ela é responsável administrador.
 - Dado uma pessoa que já é membro de uma família, quando tenta criar outra, então o Ninho recusa e mostra a família dela.
 - Dado o nome da família vazio, quando a pessoa tenta criar, então nada é criado e o campo é apontado.
+- Dado que já existe uma família no Ninho, quando uma conta sem família tenta criar outra, então o Ninho recusa e diz que só se entra por convite (decisão de 23/12).
 
 **Critérios de aceite de RF-I-02**
 
@@ -141,7 +144,8 @@ Família, membro, papel (responsável administrador, responsável, dependente), 
 **Critérios de aceite de RF-I-05**
 
 - Dado uma pessoa convidada, quando informa o e-mail e abre o link mágico que chegou, então entra sem precisar de ajuda do mantenedor.
-- Dado um link mágico já usado ou vencido, quando alguém o abre, então o Ninho recusa e oferece mandar um novo.
+- Dado o link mágico aberto fora do Ninho instalado, quando a pessoa digita no Ninho o código que veio no mesmo e-mail, então entra (decisão de 10/12).
+- Dado um link mágico ou código já usado ou vencido, quando alguém o usa, então o Ninho recusa e oferece mandar um novo.
 - Dado uma pessoa logada no celular, quando volta ao Ninho nos dias seguintes, então continua logada até a sessão expirar (RNF-I-02).
 - Dado uma pessoa que perdeu o acesso (celular novo, sessão expirada), quando pede um novo link no e-mail dela, então recupera o acesso sozinha.
 - Dado um pedido sem sessão válida, quando chega a qualquer rota que não seja de login ou convite, então é negado.
@@ -171,7 +175,7 @@ Sem tecnologia: o como fica no design doc. Os comuns do PRD geral continuam vale
 | Família (nome) | A família | Enquanto a família usar o Ninho; some no apagamento da família (RNF-P-15) |
 | Conta e perfil (nome, e-mail, cor) | A família; o e-mail, só o próprio e o administrador | Enquanto a pessoa for membro; a pedido, apagado (RNF-P-15) |
 | Convites | O administrador | Apagados depois de usados ou expirados |
-| Histórico de papéis e remoções | O administrador | Mesmo prazo da auditoria |
+| Histórico de papéis e remoções, e acessos negados | O administrador | 12 meses (decisão de 23/12) |
 
 ## Dependências e integrações
 

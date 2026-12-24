@@ -98,7 +98,7 @@ Nenhum prefixo de ID é criado fora desta tabela.
 
 | Módulo | Problema em uma linha | Prefixo de ID | PRD do módulo | Status | Etapa |
 | --- | --- | --- | --- | --- | --- |
-| Identidade e família (6º módulo) | Cada pessoa entra com o seu papel, e a família nunca fica sem administrador; nenhum outro módulo funciona sem isso | `RF-I` / `RNF-I` | [prd/identidade-e-familia.md](prd/identidade-e-familia.md) | Proposta | 1 (entra primeiro) |
+| Identidade e família (6º módulo) | Cada pessoa entra com o seu papel, e a família nunca fica sem administrador; nenhum outro módulo funciona sem isso | `RF-I` / `RNF-I` | [prd/identidade-e-familia.md](prd/identidade-e-familia.md) | Aceito | 1 (entra primeiro) |
 | Memória de gastos | Ninguém lembra o que foi a compra na hora de classificar no software de gestão financeira | `RF-G` / `RNF-G` | [prd/memoria-de-gastos.md](prd/memoria-de-gastos.md) | Proposta em revisão | 3 (MVP) |
 | Rotina | Tarefas e listas de compras ficam na cabeça ou em mensagens | `RF-R` | Ainda não existe | Seção curta aqui | 4 |
 | Agenda e lembretes | A agenda da família não é uma só, e lembretes importantes falham | `RF-A` | Ainda não existe | Seção curta aqui | 5 |

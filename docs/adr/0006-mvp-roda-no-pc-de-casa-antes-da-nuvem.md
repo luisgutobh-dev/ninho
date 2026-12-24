@@ -4,7 +4,7 @@ Data: 04/12/2026
 
 ## Status
 
-Aceita em 10/12/2026. Não substitui o [ADR 0002](0002-hospedagem-e-infraestrutura.md): a hospedagem de produção continua a mesma. Este ADR cria uma etapa anterior a ela.
+Aceita em 10/12/2026. Não substitui o [ADR 0002](0002-hospedagem-e-infraestrutura.md): a hospedagem de produção continua a mesma. Este ADR cria uma etapa anterior a ela. Substituída em parte pelo [ADR 0013](0013-dependente-entra-no-tailscale-da-casa.md): a regra "Usuários do Tailscale".
 
 ## Contexto
 
