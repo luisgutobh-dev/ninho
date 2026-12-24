@@ -1,6 +1,6 @@
 # Processo de construção do Ninho
 
-Processo: [pipedev](https://github.com/luisgutobh-dev/pipedev/blob/main/processo/processo.md) · versão 1.0.0
+Processo: [pipedev](https://github.com/luisgutobh-dev/pipedev/blob/main/processo/processo.md) · versão 2.0.0
 
 O Ninho segue o pipedev, o processo de construção que fica num repositório próprio para servir a qualquer projeto. Os passos, os portões, as skills e os agentes estão lá; este arquivo guarda só o que é do Ninho: os módulos, as adaptações e onde estamos. **Quando os dois divergem, vale a adaptação daqui.** Antes de qualquer trabalho, o agente lê os dois (skill `pipedev:processo`).
 
@@ -36,24 +36,26 @@ A ordem e as condições de entrada estão no [roadmap do PRD](prd.md#roadmap).
 - **Passo 3:** o RNT de contextos do PRD fica alinhado ao mapa estratégico.
 - **Passo 4:** os protótipos são feitos no canvas de design do Claude; o link e as fontes (`.dc.html`) estão em [`docs/design/`](design/README.md).
 - **Passo 7:** o estilo é monólito modular, um módulo por bounded context, hexagonal dentro de cada um (RNT-02). Os níveis 1 e 2 do C4 do Ninho inteiro ficam em [`docs/arquitetura.md`](arquitetura.md).
-- **Passo 10:** a fundação do Ninho tem, além do que o processo pede:
+- **Escopo de fundação (passo 9, no pitch do primeiro ciclo da Identidade e família):** a fundação do Ninho tem, além do que o processo pede:
   - constitution do Spec Kit;
   - CI no GitHub Actions, com fitness functions no dependency-cruiser (RNT-20);
   - observabilidade com OpenTelemetry e telemetria de tokens do Claude Code;
   - ambiente local espelhando a nuvem pelo [ADR 0005](adr/0005-ambiente-local-espelha-a-nuvem.md): `compose.yaml`, `supabase/config.toml`, `.env.example` e `scripts/dev-up`;
   - infraestrutura base por código pelo [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md): contas, Lightsail, Supabase, segredos e deploy por OIDC; bucket de backups e dump semanal pelo [ADR 0004](adr/0004-backups-no-s3.md);
   - controles de custo de [`docs/infraestrutura.md`](infraestrutura.md): AWS Budgets com alertas e ação em 100%, Cost Anomaly Detection, alertas de cota gratuita e alarmes do CloudWatch;
+  - revisor de PR no CI rodando a skill `pipedev:revisao-seguranca-pr` (OWASP: modelo de ameaças com STRIDE e Top 10:2025), que chega pelo plugin a partir da versão 2.1.0 do pipedev ([pipedev#4](https://github.com/luisgutobh-dev/pipedev/pull/4)). A GitHub Action só enxerga o repositório, então o plugin precisa estar habilitado também no CI;
   - walking skeleton: login → família → tela inicial vazia, com papéis, já em hexagonal. Ele é a primeira fatia da Identidade e família, e não uma tela descartável; as fatias seguintes do módulo (convite, troca de papel, remoção, perfil) completam o MVP dele.
-- **Passo 10, etapa em casa ([ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md)):** a Identidade e família e, em seguida, a Memória de gastos começam rodando no PC do mantenedor, no perfil casa. Nessa etapa, a fundação entrega CI, fitness functions, ambiente local, perfil casa e backup no OneDrive; a infraestrutura de nuvem, o deploy por OIDC e os controles de custo da AWS entram antes da mudança para a nuvem, que acontece quando a fase 2 for começar.
-- **Passo 11:** issues no GitHub e o quadro "Ninho" no GitHub Projects.
-- **Passo 12:** a spec do card, quando precisar, segue o Spec Kit ou o AgileSpec. A ordem de camadas é a do [ADR 0007](adr/0007-ordem-de-desenvolvimento-de-cada-card.md): casos de uso com adaptadores em memória, tela sobre eles, adaptador real com banco de teste, produção.
-- **Passo 13:** as release notes são para a família, e a liberação é pessoa a pessoa.
-- **Passo 14:** os SLOs são os dos RNF-P-01 a 03.
-- **Passo 15:** uso, funil e retenção por módulo no PostHog.
+- **Escopo de fundação, etapa em casa ([ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md)):** a Identidade e família e, em seguida, a Memória de gastos começam rodando no PC do mantenedor, no perfil casa. Nessa etapa, a fundação entrega CI, fitness functions, ambiente local, perfil casa e backup no OneDrive; a infraestrutura de nuvem, o deploy por OIDC e os controles de custo da AWS entram antes da mudança para a nuvem, que acontece quando a fase 2 for começar.
+- **Numeração:** desde a versão 2.0.0 do pipedev (24/12/2026), a fundação deixou de ser o passo 10 e os passos seguintes desceram um número. Os ADRs aceitos antes disso (0005, 0006, 0007 e 0011) não mudam e citam a numeração antiga: neles, "passo 10" é o escopo de fundação, "passo 11" são os cards e "passo 14" é a operação.
+- **Passo 10:** issues no GitHub e o quadro "Ninho" no GitHub Projects.
+- **Passo 11:** a spec do card, quando precisar, segue o Spec Kit ou o AgileSpec. A ordem de camadas é a do [ADR 0007](adr/0007-ordem-de-desenvolvimento-de-cada-card.md): casos de uso com adaptadores em memória, tela sobre eles, adaptador real com banco de teste, produção. Na revisão, todo PR que cruza uma fronteira de confiança (rota nova, papel, dado da família, integração externa, chamada a LLM) passa pela skill `pipedev:revisao-seguranca-pr`, que lê o modelo de ameaças do Ninho; se o PR muda o modelo de ameaças, a atualização entra no mesmo PR.
+- **Passo 12:** as release notes são para a família, e a liberação é pessoa a pessoa.
+- **Passo 13:** os SLOs são os dos RNF-P-01 a 03.
+- **Passo 14:** uso, funil e retenção por módulo no PostHog.
 
 ## Onde estamos (24/12/2026)
 
-O primeiro módulo a passar pela fase B é a Identidade e família, e é com ele que a fundação (passo 10) acontece. A Memória de gastos, que já andou até o passo 8, espera a Identidade e família estar no ar para entrar nos cards.
+O primeiro módulo a passar pela fase B é a Identidade e família, e é no pitch do primeiro ciclo dele (passo 9) que entra o escopo de fundação. A Memória de gastos, que já andou até o passo 8, espera a Identidade e família estar no ar para entrar nos cards.
 
 **Identidade e família**
 
@@ -64,7 +66,7 @@ O primeiro módulo a passar pela fase B é a Identidade e família, e é com ele
 | 6 | Em revisão (10/12): [event storming](dominio/event-storming-identidade-e-familia.md), [canvas da Identidade](dominio/canvas-identidade.md), glossário e mapa de contextos (issue #66) |
 | 7 | Feito (24/12): [design doc](design/identidade-e-familia-design-doc.md) aceito, com o nível 3 em hexagonal e as decisões D3 a D6 do mantenedor (issue #69) |
 | 8 | Feito (24/12): [ADR 0008](adr/0008-login-com-supabase-auth-atras-da-acl.md) aceito, provedor do link mágico (issue #70); [ADR 0013](adr/0013-dependente-entra-no-tailscale-da-casa.md), dependente no Tailscale do perfil casa |
-| 9 a 15 | Não começados; o ciclo inclui a fundação e o walking skeleton |
+| 9 a 14 | Não começados; o pitch do ciclo 1 inclui o escopo de fundação, e o walking skeleton é a primeira fatia do módulo |
 
 **Memória de gastos (03/12/2026)**
 
@@ -74,4 +76,4 @@ O primeiro módulo a passar pela fase B é a Identidade e família, e é com ele
 | 5 a 7 | Feitos para o MVP (PRD do módulo, domínio e design doc ainda com status de proposta) |
 | 8 | Feito (24/12): ADRs [0008](adr/0008-login-com-supabase-auth-atras-da-acl.md) (login), [0009](adr/0009-front-pwa-em-react-com-vite.md) (front), [0010](adr/0010-acesso-a-dados-com-prisma.md) (acesso a dados), [0011](adr/0011-fronteira-entre-modulos.md) (fronteira entre módulos) e [0012](adr/0012-anotacao-offline-com-fila-propria.md) (offline da anotação) aceitos; 0005, 0006 e 0007 aceitos antes |
 | 9 | Em andamento: apetite decidido em 10/12 (3 semanas, corte B); pitch do [ciclo 1](ciclos/memoria-de-gastos-ciclo-1.md) aguarda aprovação |
-| 10 a 15 | Não começados |
+| 10 a 14 | Não começados |

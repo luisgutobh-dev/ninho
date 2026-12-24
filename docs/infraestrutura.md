@@ -449,7 +449,7 @@ O desenho de custo depende de duas coisas: a AWS é o único ambiente com cartã
 | Risco | Como acontece | Impacto | Mitigação |
 | --- | --- | --- | --- |
 | Credencial da AWS vazada | Chave de acesso no repositório público, num log ou no `.env` de um agente; alguém sobe máquinas para mineração | Alto: centenas ou milhares de dólares em horas | Nenhuma chave de longa duração: GitHub Actions entra por OIDC, e o Lightsail usa papel próprio. Conta raiz com MFA e sem chave de acesso. Usuário IAM do dia a dia com permissão mínima. Varredura de segredos ligada no GitHub. Ação do AWS Budgets em 100% que aplica uma política de negação para criar recursos |
-| Recurso esquecido ligado | Instância, snapshot, IP fixo ou bucket criado num teste e não apagado | Médio: alguns dólares por mês, acumulando | Toda a AWS criada por infraestrutura como código (ADR 0002), sem nada criado à mão. Tag `projeto=ninho` em tudo. Revisão mensal do Cost Explorer no passo 14 (Operação) do processo |
+| Recurso esquecido ligado | Instância, snapshot, IP fixo ou bucket criado num teste e não apagado | Médio: alguns dólares por mês, acumulando | Toda a AWS criada por infraestrutura como código (ADR 0002), sem nada criado à mão. Tag `projeto=ninho` em tudo. Revisão mensal do Cost Explorer no passo 13 (Operação) do processo |
 | Loop de polling ou de retry | Consumidor sem long polling (polling curto em laço), ou mensagem envenenada que volta para a fila sem parar | Baixo a médio: estoura a cota da SQS; 1 milhão de requisições a mais custa cerca de US$ 0,40 | Long polling de 20 s obrigatório nos adaptadores. `maxReceiveCount` de 5 manda a mensagem envenenada para a DLQ. Alarme do CloudWatch no número de requisições por fila |
 | Loop entre SNS e SQS | Um consumidor publica um evento que volta para a própria fila | Baixo a médio: mensagens multiplicando | Regra de desenho do ADR 0003: consumidor não republica o mesmo tipo de evento; filter policy por tipo. Teste de integração no emulador local (ADR 0005) para cada assinatura nova |
 | Backups crescendo sem limite | Regra de ciclo de vida ausente ou apagada | Baixo: centavos por mês, crescendo | Regra de 8 semanas no código de infraestrutura (ADR 0004), com teste que confere a regra |
@@ -464,7 +464,7 @@ O desenho de custo depende de duas coisas: a AWS é o único ambiente com cartã
 - **AWS Cost Anomaly Detection:** ligado, com aviso por e-mail para qualquer anomalia acima de US$ 2.
 - **Alertas de cota gratuita da AWS:** ligados, com aviso quando o uso de SQS ou SNS passar de 85% da cota.
 - **Alarmes no CloudWatch:** requisições por fila SQS acima de 50 mil por dia; mensagem na DLQ; tráfego do Lightsail acima de 80% da cota do plano.
-- **Revisão mensal:** no passo 14 (Operação), o mantenedor olha o Cost Explorer e a lista de recursos com a tag `projeto=ninho`. Qualquer recurso sem fonte no código de infraestrutura é apagado ou entra no código.
+- **Revisão mensal:** no passo 13 (Operação), o mantenedor olha o Cost Explorer e a lista de recursos com a tag `projeto=ninho`. Qualquer recurso sem fonte no código de infraestrutura é apagado ou entra no código.
 
 ## Como este arquivo cresce
 
