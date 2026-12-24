@@ -4,7 +4,7 @@ Data: 10/12/2026
 
 ## Status
 
-Proposta (issue #70)
+Aceita em 24/12/2026 (issue #70)
 
 ## Contexto
 
