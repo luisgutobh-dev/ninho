@@ -88,4 +88,4 @@ As do [PRD do módulo](../prd/identidade-e-familia.md#métricas): as 3 pessoas c
 ## Perguntas em aberto
 
 - ~~Apagamento a pedido (RNF-P-15) de um membro que criou coisas nos outros módulos: o nome vira "Ex-membro"?~~ Decidido em 23/12: sim, com e-mail, cor e conta apagados (D6 do [design doc](../design/identidade-e-familia-design-doc.md)).
-- Qual provedor de login: decide o ADR 0008 (passo 8, PR #71).
+- ~~Qual provedor de login?~~ Decidido em 24/12: Supabase Auth ([ADR 0008](../adr/0008-login-com-supabase-auth-atras-da-acl.md)).
