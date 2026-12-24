@@ -79,10 +79,10 @@ Walking skeleton primeiro; depois, do mais incerto para o menos incerto.
 
 | # | Escopo | Requisitos | Mostra funcionando | Cards (estim.) | Corte |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Walking skeleton: anotar um gasto online num meio de pagamento da família | RF-G-12, RF-G-01 (sem padrões nem desfazer) | No celular, pelo Tailscale, a Flávia anota "R$ 45,90, padaria, Nubank" e a anotação aparece no Postgres da pilha de casa | 3 | A |
+| 1 | Walking skeleton: anotar um gasto online num meio de pagamento da família | RF-G-12, RF-G-01 (sem padrões nem desfazer) | No celular, pelo Tailscale, a Responsável B anota "R$ 45,90, padaria, Banco 1" e a anotação aparece no Postgres da pilha de casa | 3 | A |
 | 2 | Anotar sem internet | RNF-G-01, RNF-G-06, RF-G-01 (padrões e desfazer) | Modo avião, anota, liga a rede: a anotação sincroniza uma vez só | 3 | B |
 | 3 | Conciliar o mês | RF-G-02 (sem filtros), RF-G-03 | Lista de novembro com pendentes; marca conciliada e volta para pendente com confirmação | 2 | A |
-| 4 | Fechar e reabrir o mês | RF-G-04, RF-G-13 (excluir), RF-G-14, RF-G-16 | Fecha só sem pendentes, registra esquecidos e minutos; o administrador reabre; a Flávia recebe a recusa | 3 | A |
+| 4 | Fechar e reabrir o mês | RF-G-04, RF-G-13 (excluir), RF-G-14, RF-G-16 | Fecha só sem pendentes, registra esquecidos e minutos; o administrador reabre; a Responsável B recebe a recusa | 3 | A |
 | 5 | Achar e corrigir anotação | RF-G-02 (filtros e busca), RF-G-13 (editar) | Busca "45,90" e acha; edita uma conciliada e ela continua conciliada | 2 | B |
 | 6 | Avisar anotação parecida | RF-G-15 | Duas pessoas anotam a mesma compra e a segunda vê o aviso | 2 | C |
 | 7 | Foto do cupom | RF-G-01 (foto), D4 | Anexa a foto, abre pela URL assinada; some em 30 dias | 3 | C |
