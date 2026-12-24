@@ -103,7 +103,7 @@ Ordem neste ciclo (corte B): 1, 2, 3, 4, 5, 8. O 2 vem logo depois do esqueleto,
 - [ ] ADR do front, D1 (mantenedor, antes do ciclo)
 - [ ] ADR de acesso a dados, D3 (mantenedor, antes do ciclo)
 - [ ] ADR de fronteira entre módulos: um schema por contexto e teste de arquitetura (mantenedor, antes do ciclo)
-- [ ] ADR do offline, D2 (mantenedor, antes do escopo 2)
+- [ ] ADR do offline, D2 (mantenedor, antes do escopo 2): proposta no [ADR 0012](../adr/0012-anotacao-offline-com-fila-propria.md)
 - [ ] Linha de base de esquecidos medida no fechamento de dezembro (mantenedor, janeiro de 2027)
 - [ ] Métrica de proteção decidida (PRD, pergunta 9) (mantenedor, antes do escopo 8)
 
