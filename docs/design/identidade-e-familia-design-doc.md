@@ -522,7 +522,7 @@ O SMTP padrão do Supabase só entrega para membros do time do projeto e a 2 e-m
 
 ### D4. O dependente no perfil casa (decidido, ADR 0013)
 
-O [ADR 0006](../adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md) põe só os responsáveis no Tailscale, porque a Memória de gastos não tem tela para o dependente. A Identidade e família também começa no PC de casa ([processos.md](../processos.md), passo 10), e a métrica do PRD pede as 3 pessoas com conta antes de a Memória de gastos entrar.
+O [ADR 0006](../adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md) põe só os responsáveis no Tailscale, porque a Memória de gastos não tem tela para o dependente. A Identidade e família também começa no PC de casa ([processos.md](../processos.md), escopo de fundação), e a métrica do PRD pede as 3 pessoas com conta antes de a Memória de gastos entrar.
 
 | Opção | Prós | Contras |
 | --- | --- | --- |
@@ -665,7 +665,7 @@ Conclusão: a escala pressiona primeiro o envio de e-mail (troca para o provedor
 
 Stories na ordem, cada uma atrás da feature flag `identidade-e-familia` (RNT-19), seguindo o [ADR 0007](../adr/0007-ordem-de-desenvolvimento-de-cada-card.md). Cada PR revisável em 20 a 30 minutos.
 
-1. **Walking skeleton:** entrar por link ou código, `GET /v1/eu`, criar a família, tela Hoje vazia; guarda global com `@Permite` e o teste de matriz no CI; uma rota de cada tipo protegida (RF-I-01, RF-I-05, RNF-I-01, RNF-I-02). Faz parte da fundação (passo 10).
+1. **Walking skeleton:** entrar por link ou código, `GET /v1/eu`, criar a família, tela Hoje vazia; guarda global com `@Permite` e o teste de matriz no CI; uma rota de cada tipo protegida (RF-I-01, RF-I-05, RNF-I-01, RNF-I-02). Faz parte do escopo de fundação (passo 9 do processo).
 2. Tela Família: membros, papéis e cores (RF-I-02 e RF-I-06, só leitura).
 3. Convidar, cancelar e aceitar, com a rota pública e o 404 único (RF-I-02, RNF-I-04).
 4. Trocar papel (RF-I-03).
