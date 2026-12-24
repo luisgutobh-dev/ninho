@@ -63,7 +63,7 @@ O primeiro módulo a passar pela fase B é a Identidade e família, e é com ele
 | 5 | Em revisão: [PRD do módulo](prd/identidade-e-familia.md), com os critérios de aceite dos RF-I-01 a 06 |
 | 6 | Em revisão (10/12): [event storming](dominio/event-storming-identidade-e-familia.md), [canvas da Identidade](dominio/canvas-identidade.md), glossário e mapa de contextos (issue #66) |
 | 7 | Próximo: design doc, com o nível 3 em hexagonal |
-| 8 | Falta o ADR do login: o método já foi decidido (link mágico no e-mail, 09/12); o ADR registra as alternativas e como implementar |
+| 8 | Em revisão (10/12): [ADR 0008](adr/0008-login-com-supabase-auth-atras-da-acl.md), provedor do link mágico (issue #70) |
 | 9 a 15 | Não começados; o ciclo inclui a fundação e o walking skeleton |
 
 **Memória de gastos (03/12/2026)**
@@ -72,6 +72,6 @@ O primeiro módulo a passar pela fase B é a Identidade e família, e é com ele
 | --- | --- |
 | 1 a 4 | Feitos. Descoberta com 1 de 3 conversas; as outras duas podem esperar |
 | 5 a 7 | Feitos para o MVP (PRD do módulo, domínio e design doc ainda com status de proposta) |
-| 8 | Em andamento: faltam os ADRs de login, front, acesso a dados e fronteira entre módulos; ambiente local no ADR 0005 e MVP no PC de casa no ADR 0006 (propostas) |
+| 8 | Em revisão (10/12): ADRs [0008](adr/0008-login-com-supabase-auth-atras-da-acl.md) (login), [0009](adr/0009-front-pwa-em-react-com-vite.md) (front), [0010](adr/0010-acesso-a-dados-com-prisma.md) (acesso a dados) e [0011](adr/0011-fronteira-entre-modulos.md) (fronteira entre módulos), issue #70; ADRs 0005, 0006 e 0007 aceitos |
 | 9 | Em andamento: apetite decidido em 10/12 (3 semanas, corte B); pitch do [ciclo 1](ciclos/memoria-de-gastos-ciclo-1.md) aguarda aprovação |
 | 10 a 15 | Não começados |
