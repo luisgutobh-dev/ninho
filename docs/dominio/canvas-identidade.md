@@ -87,5 +87,5 @@ As do [PRD do módulo](../prd/identidade-e-familia.md#métricas): as 3 pessoas c
 
 ## Perguntas em aberto
 
-- Apagamento a pedido (RNF-P-15) de um membro que criou coisas nos outros módulos: o nome vira "Ex-membro"? Ver o ponto quente 1 do [event storming](event-storming-identidade-e-familia.md#pontos-quentes).
-- Qual provedor de login: decide o ADR do login (passo 8).
+- ~~Apagamento a pedido (RNF-P-15) de um membro que criou coisas nos outros módulos: o nome vira "Ex-membro"?~~ Decidido em 23/12: sim, com e-mail, cor e conta apagados (D6 do [design doc](../design/identidade-e-familia-design-doc.md)).
+- Qual provedor de login: decide o ADR 0008 (passo 8, PR #71).

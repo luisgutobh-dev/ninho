@@ -1,6 +1,6 @@
 # Infraestrutura do Ninho
 
-03/12/2026 · Versão 0.2, com a Memória de gastos (07/12/2026: desenhos na notação de implantação do C4)
+03/12/2026 · Versão 0.3, com a Memória de gastos (07/12/2026: desenhos na notação de implantação do C4; 24/12/2026: Identidade e família)
 
 Um desenho único de onde roda cada peça do Ninho, montado a partir dos design docs dos módulos e dos ADRs. É a visão de implantação do C4: um diagrama por ambiente (nuvem, local e casa), com os mesmos contêineres dos níveis 1 e 2 em [`arquitetura.md`](arquitetura.md). Este arquivo não decide nada: ele junta o que os design docs e os ADRs já decidiram. Quando os dois divergirem, valem o ADR e o design doc, e este arquivo é corrigido.
 
@@ -8,7 +8,7 @@ Um desenho único de onde roda cada peça do Ninho, montado a partir dos design 
 
 | Módulo | Design doc | Neste desenho |
 | --- | --- | --- |
-| Identidade e família | Ainda não tem; é o próximo design doc | As peças compartilhadas abaixo já cobrem o que ele usa (monólito, banco transacional, Auth se o ADR do login escolher) |
+| Identidade e família | [identidade-e-familia-design-doc.md](design/identidade-e-familia-design-doc.md) | Sim |
 | Memória de gastos | [memoria-de-gastos-design-doc.md](design/memoria-de-gastos-design-doc.md) | Sim |
 | Rotina | Ainda não tem | Entra quando o design doc existir |
 | Agenda e lembretes | Ainda não tem | Entra quando o design doc existir |
@@ -104,14 +104,15 @@ O banco próprio de Notificações (RNT-11) entra aqui quando o ADR da extraçã
 
 | Peça | Nó (onde roda) | Papel | Módulos que usam |
 | --- | --- | --- | --- |
-| PWA | Vercel (grátis) | Telas, banco local e fila de envio offline | Memória de gastos |
+| PWA | Vercel (grátis) | Telas, banco local e fila de envio offline | Identidade e família, Memória de gastos |
 | App de captura | Celular Android, fora da loja | Lê notificações de compra e envia à API | Memória de gastos |
-| Monólito NestJS | AWS Lightsail (pago) | Um módulo por bounded context, outbox, jobs | Memória de gastos |
+| Monólito NestJS | AWS Lightsail (pago) | Um módulo por bounded context, outbox, jobs | Identidade e família, Memória de gastos |
 | Notificações | AWS Lightsail (módulo do monólito, depois container Go) | Entrega de avisos por Web Push e e-mail | Memória de gastos |
 | SNS | AWS (cota grátis) | Eventos públicos entre contextos | Memória de gastos |
 | SQS + DLQ | AWS (cota grátis) | Uma fila por consumidor e comandos para Notificações | Memória de gastos |
 | S3 | AWS (pago, centavos) | Backups criptografados | Todos |
-| Postgres | Supabase (grátis) | Banco transacional e outbox | Memória de gastos |
+| Postgres | Supabase (grátis) | Banco transacional e outbox | Identidade e família, Memória de gastos |
+| Auth (provedor de login) | Supabase (grátis), proposta do ADR 0008 | Contas, link mágico e código, sessão | Identidade e família |
 | Storage | Supabase (grátis) | Arquivos dos usuários (fotos) | Memória de gastos |
 | MongoDB Atlas | Grátis | Documentos com expiração | Memória de gastos |
 | Upstash Redis | Grátis | Cache, placar e rate limit | Memória de gastos |
@@ -227,6 +228,73 @@ Borda tracejada e "fase 2" entram com a captura automática; o MVP usa só PWA, 
 | Grafana Cloud, Sentry, PostHog (grátis) | Traces e métricas, erros, eventos de produto | Todos | MVP | ADR 0002 |
 | Local | CLI do Supabase (Postgres, Storage) e Docker Compose; fase 2 com Floci (SNS e SQS), MongoDB, Redis e Mailpit | Memória de gastos | Desenvolvimento | ADR 0005 |
 
+### Identidade e família
+
+Fonte: [design doc da Identidade e família](design/identidade-e-familia-design-doc.md). O módulo não traz contêiner novo: usa o PWA, o monólito e o Postgres da fundação. O que ele acrescenta é o provedor de login e o SMTP do e-mail de entrada, os dois pendentes no ADR 0008 (a recomendação do design doc está marcada como proposta abaixo).
+
+#### Desenho
+
+Diagrama de implantação do recorte da Identidade e família, na nuvem. No perfil casa, o mesmo desenho roda no PC, como em "Perfil casa" abaixo.
+
+```mermaid
+flowchart LR
+  subgraph NAV["Chrome dos três membros · [Nó: navegador]"]
+    PWA["<b>PWA</b><br/>[Contêiner: React]<br/>guarda a sessão do provedor"]
+  end
+  subgraph VERCEL["Vercel · [Nó: hospedagem estática, grátis]"]
+    EST["<b>Build do PWA</b><br/>[arquivos estáticos]"]
+  end
+  subgraph AWS["AWS · [Nó]"]
+    subgraph LS["Lightsail 1 GB · [Nó: Linux com Docker]"]
+      MONO["<b>Monólito modular</b><br/>[Contêiner: NestJS]<br/>módulo identidade, guarda global,<br/>job diário de limpeza"]
+    end
+  end
+  subgraph SUPA["Supabase · [Nó: grátis]"]
+    PG[("<b>Banco transacional</b><br/>[Contêiner: PostgreSQL]<br/>esquema identidade")]
+    AUTH["<b>Provedor de login</b><br/>[Supabase Auth, proposta do ADR 0008]<br/>contas, link mágico, código, sessão"]
+  end
+  SMTP["<b>SMTP do e-mail de entrada</b><br/>[Conta Gmail dedicada, proposta do ADR 0008]"]
+  MAIL["<b>Caixa de e-mail de cada pessoa</b><br/>[Sistema externo]"]
+
+  NAV -- "baixa o PWA [HTTPS]" --> EST
+  PWA -- "REST com o token [HTTPS]" --> MONO
+  PWA -- "pede link ou código, renova a sessão [HTTPS]" --> AUTH
+  MONO -- "SQL [TLS]" --> PG
+  MONO -- "chaves públicas; API admin [HTTPS]" --> AUTH
+  AUTH -- "envia [SMTP, TLS]" --> SMTP
+  SMTP --> MAIL
+
+  classDef conteiner fill:#438DD5,stroke:#2E6295,color:#fff
+  classDef infra fill:#ffffff,stroke:#666666,color:#000
+  classDef proposta fill:#ffffff,stroke:#666666,color:#000,stroke-dasharray:5 5
+  classDef externo fill:#999999,stroke:#6B6B6B,color:#fff
+  class PWA,MONO,PG conteiner
+  class EST infra
+  class AUTH,SMTP proposta
+  class MAIL externo
+  style NAV fill:#ffffff,stroke:#888888
+  style VERCEL fill:#ffffff,stroke:#888888
+  style AWS fill:#ffffff,stroke:#888888
+  style LS fill:#ffffff,stroke:#888888
+  style SUPA fill:#ffffff,stroke:#888888
+```
+
+Borda tracejada aqui é proposta do ADR 0008, ainda não aceita.
+
+#### O que está onde
+
+| Ambiente | Peça | Fase | Fonte |
+| --- | --- | --- | --- |
+| Vercel (grátis) | Telas Entrar, Criar família, Família, Convidar e Meu perfil | Walking skeleton | ADR 0002 |
+| AWS Lightsail (pago) | Módulo `identidade`, guarda global de autorização, job diário (convites encerrados, contas sem família há 7 dias) | Walking skeleton | Design doc, seções 3 e 5 |
+| Supabase (grátis) | Postgres: esquema `identidade` (famílias, membros, convites, histórico, acessos negados) | Walking skeleton | Design doc, seção 5 |
+| Supabase (grátis) | Auth: contas, link mágico e código, sessão; chave de serviço só no Lightsail | Walking skeleton | Proposta, ADR 0008 |
+| Gmail (grátis) | Conta dedicada como SMTP do Auth, com senha de app como segredo | Walking skeleton | Proposta, ADR 0008 |
+| Local | Auth da CLI do Supabase; os e-mails caem na caixa de teste da CLI | Desenvolvimento | ADR 0005 |
+| Casa | Auth da pilha `ninho-casa`, com o mesmo SMTP do Gmail e a URL de retorno no endereço `*.ts.net`; os três membros no Tailscale, inclusive o dependente (decisão de 23/12, ADR novo no passo 8) | MVP | ADR 0006, design doc D4 |
+
+Custo do módulo: US$ 0.
+
 ### Rotina, Agenda e lembretes, Consumo e Despensa
 
 Entram aqui, cada um com a sua seção, quando tiverem design doc.
@@ -247,7 +315,7 @@ flowchart LR
     subgraph SUPA["CLI do Supabase · [Nó: supabase start]"]
       PG[("<b>Banco transacional</b><br/>[Contêiner: PostgreSQL]")]
       ST[("<b>Armazenamento de objetos</b><br/>[Contêiner: Supabase Storage]<br/>bucket cupons")]
-      AUTH["<b>Auth</b><br/>[se o ADR do login escolher]"]
+      AUTH["<b>Auth</b><br/>[provedor de login, proposta do ADR 0008]"]
     end
 
     subgraph COMPOSE["Docker Compose · [Nó: perfis]"]
@@ -343,10 +411,10 @@ flowchart LR
 
 | Peça | No PC, perfil casa | Custo |
 | --- | --- | --- |
-| Postgres, Storage, Auth | Segunda pilha da CLI do Supabase (`ninho-casa`), sem reset | US$ 0 |
+| Postgres, Storage, Auth | Segunda pilha da CLI do Supabase (`ninho-casa`), sem reset; o Auth envia pelo SMTP do Gmail (proposta do ADR 0008) | US$ 0 |
 | Monólito | Imagem do Lightsail, `restart: unless-stopped` | US$ 0 |
 | PWA | Build do Vite servido pelo Caddy | US$ 0 |
-| Entrada HTTPS | Tailscale Personal (`tailscale serve`), só os responsáveis | US$ 0 |
+| Entrada HTTPS | Tailscale Personal (`tailscale serve`), os responsáveis e, pela decisão de 23/12 (ADR novo no passo 8, que substitui a regra de usuários do ADR 0006), o dependente | US$ 0 |
 | Backup | Dump diário criptografado numa pasta do OneDrive, 8 semanas | US$ 0 |
 | Fase 2 | Não roda na casa; começa na nuvem | |
 

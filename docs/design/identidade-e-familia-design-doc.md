@@ -543,7 +543,7 @@ O Ninho atende uma família, mas o modelo é multi-família (`familia_id` em tud
 
 **Decisão (mantenedor, 23/12/2026):** fechada por configuração, aberta só para a primeira família; contas sem família apagadas em 7 dias. O RF-I-01 ganha o critério de aceite correspondente. Mudaria se o Ninho passar a atender outras famílias.
 
-### D6. Apagamento a pedido e "com o nome dele" (ponto quente 1 do event storming)
+### D6. Apagamento a pedido e "com o nome dele" (decidido; ponto quente 1 do event storming)
 
 | Opção | Prós | Contras |
 | --- | --- | --- |
@@ -551,7 +551,7 @@ O Ninho atende uma família, mas o modelo é multi-família (`familia_id` em tud
 | Apagar também tudo o que ele criou nos outros módulos | Apagamento completo | Gastos e tarefas da família somem; cada módulo precisa de um caminho de apagamento |
 | Manter a inicial do nome | Algum rastro de quem fez | Com três pessoas, a inicial identifica a pessoa: não é apagar |
 
-**Recomendação:** "Ex-membro". Mudaria se o dependente pedir o apagamento de tarefas ou fotos dele (aí o módulo dono decide).
+**Decisão (mantenedor, 23/12/2026):** o nome vira "Ex-membro"; e-mail, cor e conta são apagados; o que ele criou continua nos outros módulos. Mudaria se o dependente pedir o apagamento de tarefas ou fotos dele (aí o módulo dono decide).
 
 ### D7. Onde declarar a permissão de cada rota (sem ADR; padrão do projeto)
 
@@ -574,6 +574,29 @@ O Ninho atende uma família, mas o modelo é multi-família (`familia_id` em tud
 - Ordem de cada card pelo ADR 0007; o walking skeleton passa pelos quatro passos de uma vez.
 - A fronteira entre módulos (chamada em processo à API pública) segue o que o ADR da fronteira decidir (ADR 0011, pendente, o mesmo da Memória de gastos).
 - Acesso a dados pela biblioteca do ADR 0010 (pendente) e front pelo ADR 0009 (pendente).
+
+### Cada requisito não funcional e onde ele é atendido
+
+| Requisito | Como o desenho atende | Decisão ou ADR |
+| --- | --- | --- |
+| RNF-I-01 Papel aplicado no servidor | Guarda global que nega por padrão, decorator em cada rota, matriz de testes que o CI exige (seção 3) | D7, neste doc |
+| RNF-I-02 Sessão de 30 dias no celular | Sessão do provedor renovada pelo PWA; sem vencimento no plano gratuito | D1, ADR 0008 (pendente) |
+| RNF-I-03 Remoção imediata | `QuemEOMembro` a cada pedido (6.4); sessões encerradas no provedor como reforço | Já decidido (event storming, 10/12) |
+| RNF-I-04 Convite seguro | 128 bits, só o hash no banco, serve uma vez, 7 dias, 404 único, rate limit (6.3) | Neste doc |
+| RNF-P-04 Uso sem internet | Login precisa de conexão; quem está entrado segue offline no que os módulos permitem | PRD, fora de escopo |
+| RNF-P-06 Resposta da API | Uma consulta por índice por pedido; meta de 20 ms no guarda (seção 11) | Neste doc |
+| RNF-P-08 Privacidade | E-mail só para o próprio e o administrador; `familia_id` só do `QuemEOMembro`; criação de família fechada | D5 |
+| RNF-P-09 Segurança | Token do provedor validado no backend, segredos fora do código, HTTPS (seção 10) | D1, ADR 0008 (pendente) |
+| RNF-P-10 Backup | O esquema `identidade` e o de autenticação do provedor entram no dump (ADR 0004 na nuvem, ADR 0006 na casa) | ADR 0004, ADR 0006 |
+| RNF-P-11 Custo | Nenhuma peça paga: provedor no plano gratuito, SMTP do Gmail dedicado | D1 e D2, ADR 0008 (pendente) |
+| RNF-P-12 Idioma, fuso e moeda | Datas do convite exibidas em America/Sao_Paulo; textos em português | Neste doc |
+| RNF-P-13 Usabilidade | Convidar em 3 toques (Família, Convidar, Copiar); código de 6 dígitos no lugar do link quando ele abre fora do PWA | D3 |
+| RNF-P-14 Exportar | Família, membros e histórico no JSON e CSV (seção 5) | Neste doc |
+| RNF-P-15 Apagar | `ApagarMembro` com "Ex-membro" (6.7) | D6 |
+| RNT-15 Logs mascarados | Só ids nos logs e traces; sem e-mail nem nome | Neste doc |
+| RNT-19 Feature flag | Flag `identidade-e-familia` (seção 14) | Neste doc |
+| RNT-20 Fitness functions | Outros módulos importam só `identidade/publica/`; domínio sem framework | Neste doc |
+| Perfil casa com o dependente | Dependente no Tailscale | D4, ADR novo no passo 8 |
 
 ## 9. Versão completa e versão simplificada
 
@@ -609,7 +632,7 @@ O modelo de ameaças completo entra em `docs/seguranca/modelo-de-ameacas.md`, co
 - **Traces (OpenTelemetry):** o guarda abre um span com o resultado (permitido, negado e o motivo) e o papel, sem e-mail nem nome; cada caso de uso é um span filho.
 - **SLIs:** p95 do guarda (meta: menos de 20 ms, para caber no RNF-P-06); pedidos negados por motivo; taxa de convites aceitos; falhas ao encerrar sessões no provedor; erros do provedor de login vistos pelo PWA.
 - **Alertas:** nenhum administrador ativo numa família (não deveria acontecer: é bug); falha do provedor de login no PWA por mais de 15 min; acesso negado por papel de um membro ativo mais de 10 vezes em 1 h (tela mostrando o que o papel não pode, ou tentativa).
-- **Eventos de produto (PostHog, desligado na casa):** `familia_criada`, `convite_criado` (papel), `convite_aceito` (horas desde o convite), `login_concluido` (link ou código, para responder D3 com dado), `membro_removido`, `perfil_alterado`. Medem a métrica "3 pessoas com conta" e o critério de parada.
+- **Eventos de produto (PostHog, desligado na casa):** `familia_criada`, `convite_criado` (papel), `convite_aceito` (horas desde o convite), `login_concluido` (link ou código, para ver qual dos dois a família usa), `membro_removido`, `perfil_alterado`. Medem a métrica "3 pessoas com conta" e o critério de parada.
 - **Métrica de proteção do PRD:** o relatório mensal de `acesso_negado` por papel e rota, revisado no fechamento do mês.
 
 ## 12. Capacidade
