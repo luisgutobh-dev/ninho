@@ -1,10 +1,10 @@
 # PRD: Identidade e família
 
-24/12/2026 · Proposta, versão 0.3
+24/12/2026 · Aceito, versão 1.0
 
 PRD do 6º módulo do Ninho, o primeiro a chegar à família (etapa 1 do [roadmap](../prd.md#roadmap)). O [PRD geral](../prd.md) continua valendo para tudo o que é comum (papéis, privacidade, requisitos não funcionais comuns); este documento detalha só a Identidade e família. O método de login e as outras decisões de tecnologia ficam no design doc do módulo e nos ADRs, não aqui.
 
-**Status:** proposta em revisão (issue #60).
+**Status:** aceito com o merge do PR #76 (issue #60).
 **Para quem e que decisão apoia:** o mantenedor, para fechar o escopo do MVP da etapa 1 (o walking skeleton e o resto do módulo) e os critérios de aceite que os cards vão citar.
 
 | Versão | Data | O que mudou |
@@ -12,6 +12,7 @@ PRD do 6º módulo do Ninho, o primeiro a chegar à família (etapa 1 do [roadma
 | 0.1 | 07/12/2026 | Proposta inicial, a partir do PRD geral 0.7, do mapa estratégico, do protótipo `Familia` e dos estados em `FamiliaEstados` |
 | 0.2 | 09/12/2026 | Respostas do mantenedor: login por link mágico no e-mail, o dependente entra sozinho, preferências de aviso numa segunda fase com as Notificações, apetite definido no shaping, sessão de 30 dias aceita |
 | 0.3 | 24/12/2026 | Decisões do [design doc](../design/identidade-e-familia-design-doc.md) (issue #69): o e-mail leva o link mágico e um código (RF-I-05, D3, 10/12); só a primeira família pode ser criada (RF-I-01, D5, 23/12) |
+| 1.0 | 24/12/2026 | Aceito; histórico de papéis e remoções e acessos negados guardados por 12 meses (23/12) |
 
 ## Resumo
 
@@ -174,7 +175,7 @@ Sem tecnologia: o como fica no design doc. Os comuns do PRD geral continuam vale
 | Família (nome) | A família | Enquanto a família usar o Ninho; some no apagamento da família (RNF-P-15) |
 | Conta e perfil (nome, e-mail, cor) | A família; o e-mail, só o próprio e o administrador | Enquanto a pessoa for membro; a pedido, apagado (RNF-P-15) |
 | Convites | O administrador | Apagados depois de usados ou expirados |
-| Histórico de papéis e remoções | O administrador | Mesmo prazo da auditoria |
+| Histórico de papéis e remoções, e acessos negados | O administrador | 12 meses (decisão de 23/12) |
 
 ## Dependências e integrações
 

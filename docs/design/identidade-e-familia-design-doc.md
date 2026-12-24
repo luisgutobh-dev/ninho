@@ -1,10 +1,10 @@
 # Design doc: Identidade e família
 
-10/12/2026 · Proposta, versão 0.1
+24/12/2026 · Aceito, versão 1.0
 
 Como construir o que o [PRD da Identidade e família](../prd/identidade-e-familia.md) pede. Parte do que já foi decidido: o domínio do módulo ([event storming](../dominio/event-storming-identidade-e-familia.md), [canvas da Identidade](../dominio/canvas-identidade.md), [glossário](../dominio/glossario.md#identidade) e [mapa de contextos](../dominio/mapa-de-contextos.md)), os ADRs [0002](../adr/0002-hospedagem-e-infraestrutura.md), [0005](../adr/0005-ambiente-local-espelha-a-nuvem.md), [0006](../adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md), [0007](../adr/0007-ordem-de-desenvolvimento-de-cada-card.md), [0008](../adr/0008-login-com-supabase-auth-atras-da-acl.md), [0009](../adr/0009-front-pwa-em-react-com-vite.md), [0010](../adr/0010-acesso-a-dados-com-prisma.md), [0011](../adr/0011-fronteira-entre-modulos.md) e [0013](../adr/0013-dependente-entra-no-tailscale-da-casa.md), e os protótipos `Familia` e `FamiliaEstados` ([design](README.md)). Para cada decisão ainda aberta, mostra as alternativas e uma recomendação; a escolha é do mantenedor, e as que pedem ADR estão marcadas na seção 8.
 
-**Status:** proposta em revisão (issue #69).
+**Status:** aceito com o merge do PR #76 (issue #69).
 **Para quem e que pergunta responde:** o mantenedor e quem vai escrever os cards da fundação e do módulo; responde "que peças, em que ordem, e o que ainda falta decidir antes do walking skeleton".
 
 ## 1. Resumo
@@ -332,7 +332,7 @@ O convite guarda só o hash do token: quem lê o banco ou um backup não consegu
 | Membro apagado a pedido (RNF-P-15) | Linha continua sem dado pessoal | Nome vira "Ex-membro", e-mail e cor vazios, conta apagada no provedor (D6) |
 | Convite usado, cancelado ou vencido | Apagado pelo job diário | PRD, dados e privacidade |
 | Conta autenticada sem família | 7 dias | O job diário apaga no provedor (D5) |
-| `historico_membro` e `acesso_negado` | 12 meses (proposta; o PRD diz "mesmo prazo da auditoria", que ainda não tem prazo: pergunta 3) | Job diário |
+| `historico_membro` e `acesso_negado` | 12 meses (decisão do mantenedor, 23/12/2026) | Job diário |
 
 Exportação (RNF-P-14): família, membros (com e-mail) e histórico entram no JSON e no CSV do administrador.
 
@@ -680,5 +680,5 @@ Fase 2, com as Notificações: a tela de perfil mostra as preferências de aviso
 
 1. ~~Provedor de login e envio do e-mail (D1 e D2).~~ Decidido em 24/12: ADR 0008, Supabase Auth com o SMTP de uma conta Gmail dedicada.
 2. O perfil casa expõe o Auth da CLI do Supabase pelo Tailscale para o PWA, como faz com o Storage. Confirmar no mesmo spike do ADR 0006 que o link mágico volta para o endereço `*.ts.net` (URL de retorno configurada na pilha `ninho-casa`).
-3. Prazo da auditoria (`historico_membro` e `acesso_negado`): o PRD diz "mesmo prazo da auditoria", e nenhum documento dá esse prazo. Este doc propõe 12 meses.
+3. ~~Prazo da auditoria (`historico_membro` e `acesso_negado`).~~ Decidido em 23/12: 12 meses.
 4. O protótipo `Familia` mostra o convite como `ninho.app/c/7KQ2-M9XA`, com 8 caracteres. Com 128 bits, o link fica maior (26 caracteres em base32). O protótipo é só ilustração; ajustar quando a tela for feita.

@@ -32,7 +32,7 @@ Um endereço público só para o dependente já foi descartado no ADR 0006: exp�
 **O dependente entra na rede privada do Tailscale no perfil casa, junto com os dois responsáveis.** (Decisão do mantenedor, 23/12/2026, D4 do [design doc da Identidade e família](../design/identidade-e-familia-design-doc.md).)
 
 - **Usuários:** os três membros da família, cada um com o próprio usuário no Tailscale, e mais ninguém.
-- **Acesso ao PC:** a política padrão, que libera tudo, é trocada por uma regra que deixa os aparelhos da família chegarem só às portas HTTPS publicadas pelo `tailscale serve` (PWA, API, Storage e Auth). Postgres, painel do Supabase e a pilha de desenvolvimento ficam fora do alcance.
+- **Acesso ao PC:** a política padrão, que libera tudo, é trocada por uma regra que deixa os aparelhos da família chegarem só às portas HTTPS publicadas pelo `tailscale serve` (PWA, API, Storage e Auth). Postgres, painel do Supabase e a pilha de desenvolvimento ficam fora do alcance. (Confirmado pelo mantenedor em 23/12/2026.)
 - **A rede não autoriza.** Estar no Tailscale só permite chegar ao Ninho. O que cada pessoa vê continua decidido pelo papel, no servidor (RNF-I-01).
 - **Na nuvem, esta regra acaba:** o Tailscale existe só no perfil casa.
 
