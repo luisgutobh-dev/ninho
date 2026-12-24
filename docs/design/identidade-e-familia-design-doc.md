@@ -531,7 +531,7 @@ O [ADR 0006](../adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md) põe só os r
 
 **Decisão (mantenedor, 23/12/2026):** o dependente entra no Tailscale. Um ADR novo, no passo 8, substitui a regra de usuários do ADR 0006 (que continua aceito no resto).
 
-### D5. Quem pode criar uma família
+### D5. Quem pode criar uma família (decidido)
 
 O Ninho atende uma família, mas o modelo é multi-família (`familia_id` em tudo, exercício de capacidade do RNT-17). Na nuvem, qualquer pessoa que achar o endereço consegue criar uma conta no provedor e, sem regra, criar outra família.
 
@@ -541,7 +541,7 @@ O Ninho atende uma família, mas o modelo é multi-família (`familia_id` em tud
 | Aberta para qualquer conta, como o RF-I-01 está escrito | Nada a fazer | Estranhos criam famílias e contas na nossa cota gratuita; nenhum dado da família vaza (isolamento por `familia_id`), mas é lixo e superfície |
 | Lista de e-mails permitidos para criar conta no provedor | Barra antes de criar a conta | Lista a manter; o convidado precisaria estar na lista antes do convite, contra o "manda o link por onde quiser" |
 
-**Recomendação:** fechada por configuração. Mudaria se o Ninho passar a atender outras famílias.
+**Decisão (mantenedor, 23/12/2026):** fechada por configuração, aberta só para a primeira família; contas sem família apagadas em 7 dias. O RF-I-01 ganha o critério de aceite correspondente. Mudaria se o Ninho passar a atender outras famílias.
 
 ### D6. Apagamento a pedido e "com o nome dele" (ponto quente 1 do event storming)
 
