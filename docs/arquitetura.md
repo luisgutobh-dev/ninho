@@ -49,7 +49,7 @@ flowchart TB
   PUSH["<b>Serviço de push do navegador</b><br/>[Sistema externo]<br/>Entrega Web Push no celular e no computador"]
   EMAIL["<b>Provedor de e-mail</b><br/>[Sistema externo]<br/>Reserva do push"]
   IA["<b>Provedor de modelo de IA</b><br/>[Sistema externo]<br/>Cupom, voz, medidor e cardápio"]
-  LOGIN["<b>Provedor de login</b><br/>[Sistema externo]<br/>Link mágico, código e sessão; ADR 0008"]
+  LOGIN["<b>Provedor de login</b><br/>[Sistema externo]<br/>Supabase Auth: link mágico,<br/>código e sessão"]
 
   RESP -- "anotam e conciliam gastos, cuidam da rotina,<br/>da agenda, do consumo e da despensa;<br/>enviam o relatório exportado" --> NINHO
   DEP -- "vê e marca tarefas, agenda e despensa" --> NINHO
@@ -79,9 +79,9 @@ flowchart TB
 | Serviço de push do navegador | Entrega do Web Push ao PWA | Notificações | Etapa 4 | RF-N-01, ADR 0003 |
 | Provedor de e-mail | Reserva do push; Resend ou Brevo, a decidir | Notificações | Etapa 5 | RF-N-05, ADR 0002 |
 | Provedor de modelo de IA | Cupom, voz, leitura do medidor e assistente de cardápio | Memória de gastos, Consumo, Despensa | Etapa 10 | RNT-22 |
-| Provedor de login | Conta, link mágico e código por e-mail, sessão; o monólito confere o token dele a cada pedido, atrás de uma ACL da Identidade | Identidade e família | Etapa 1 | RF-I-05, mapa de contextos (ACL), ADR 0008 (pendente) |
+| Provedor de login (Supabase Auth) | Conta, link mágico e código por e-mail, sessão; o monólito confere o token dele a cada pedido, atrás de uma ACL da Identidade | Identidade e família | Etapa 1 | RF-I-05, mapa de contextos (ACL), [ADR 0008](adr/0008-login-com-supabase-auth-atras-da-acl.md) |
 
-O login é por link mágico ou código no e-mail (decisões de 09/12 e 10/12). O provedor de login é um sistema externo desde o mapa de contextos de 10/12; qual provedor, e por onde ele envia o e-mail, é o ADR 0008, e o nome dele entra nesta tabela quando o ADR for aceito.
+O login é por link mágico ou código no e-mail (decisões de 09/12 e 10/12). O provedor de login é um sistema externo desde o mapa de contextos de 10/12; o [ADR 0008](adr/0008-login-com-supabase-auth-atras-da-acl.md) escolheu o Supabase Auth, com o e-mail enviado pelo SMTP de uma conta Gmail dedicada.
 
 ## Nível 2: contêineres
 

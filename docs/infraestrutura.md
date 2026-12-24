@@ -17,7 +17,7 @@ Um desenho único de onde roda cada peça do Ninho, montado a partir dos design 
 
 As peças compartilhadas (Identidade, Notificações, observabilidade, CI/CD, backup) aparecem desde já, porque a Memória de gastos depende delas. A Identidade e família é o primeiro módulo a subir, junto com a fundação.
 
-**Fontes:** [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md) (hospedagem e mensageria), [ADR 0003](adr/0003-notificacoes-recebe-so-comandos.md) (Notificações recebe só comandos), [ADR 0004](adr/0004-backups-no-s3.md) (backups no S3) [ADR 0005](adr/0005-ambiente-local-espelha-a-nuvem.md) (ambiente local), [ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md) (MVP no PC de casa) e a D4 do design doc da Memória de gastos (fotos no Supabase Storage).
+**Fontes:** [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md) (hospedagem e mensageria), [ADR 0003](adr/0003-notificacoes-recebe-so-comandos.md) (Notificações recebe só comandos), [ADR 0004](adr/0004-backups-no-s3.md) (backups no S3) [ADR 0005](adr/0005-ambiente-local-espelha-a-nuvem.md) (ambiente local), [ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md) (MVP no PC de casa), [ADR 0008](adr/0008-login-com-supabase-auth-atras-da-acl.md) (login), [ADR 0013](adr/0013-dependente-entra-no-tailscale-da-casa.md) (dependente no Tailscale) e a D4 do design doc da Memória de gastos (fotos no Supabase Storage).
 
 ## Desenho global
 
@@ -292,7 +292,7 @@ flowchart LR
 | Supabase (grátis) | Auth: contas, link mágico e código, sessão; chave de serviço só no Lightsail | Walking skeleton | ADR 0008 |
 | Gmail (grátis) | Conta dedicada como SMTP do Auth, com senha de app como segredo | Walking skeleton | ADR 0008 |
 | Local | Auth da CLI do Supabase; os e-mails caem na caixa de teste da CLI | Desenvolvimento | ADR 0005 |
-| Casa | Auth da pilha `ninho-casa`, com o mesmo SMTP do Gmail e a URL de retorno no endereço `*.ts.net`; os três membros no Tailscale, inclusive o dependente (decisão de 23/12, ADR novo no passo 8) | MVP | ADR 0006, design doc D4 |
+| Casa | Auth da pilha `ninho-casa`, com o mesmo SMTP do Gmail e a URL de retorno no endereço `*.ts.net`; os três membros no Tailscale, inclusive o dependente | MVP | ADR 0006, ADR 0013 |
 
 Custo do módulo: US$ 0.
 
@@ -415,7 +415,7 @@ flowchart LR
 | Postgres, Storage, Auth | Segunda pilha da CLI do Supabase (`ninho-casa`), sem reset; o Auth envia pelo SMTP do Gmail (ADR 0008) | US$ 0 |
 | Monólito | Imagem do Lightsail, `restart: unless-stopped` | US$ 0 |
 | PWA | Build do Vite servido pelo Caddy | US$ 0 |
-| Entrada HTTPS | Tailscale Personal (`tailscale serve`), os responsáveis e, pela decisão de 23/12 (ADR novo no passo 8, que substitui a regra de usuários do ADR 0006), o dependente | US$ 0 |
+| Entrada HTTPS | Tailscale Personal (`tailscale serve`), para os três membros da família, só nas portas publicadas ([ADR 0013](adr/0013-dependente-entra-no-tailscale-da-casa.md)) | US$ 0 |
 | Backup | Dump diário criptografado numa pasta do OneDrive, 8 semanas | US$ 0 |
 | Fase 2 | Não roda na casa; começa na nuvem | |
 

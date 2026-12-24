@@ -2,14 +2,14 @@
 
 10/12/2026 · Proposta, versão 0.1
 
-Como construir o que o [PRD da Identidade e família](../prd/identidade-e-familia.md) pede. Parte do que já foi decidido: o domínio do módulo ([event storming](../dominio/event-storming-identidade-e-familia.md), [canvas da Identidade](../dominio/canvas-identidade.md), [glossário](../dominio/glossario.md#identidade) e [mapa de contextos](../dominio/mapa-de-contextos.md)), os ADRs [0002](../adr/0002-hospedagem-e-infraestrutura.md), [0005](../adr/0005-ambiente-local-espelha-a-nuvem.md), [0006](../adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md) e [0007](../adr/0007-ordem-de-desenvolvimento-de-cada-card.md), e os protótipos `Familia` e `FamiliaEstados` ([design](README.md)). Para cada decisão ainda aberta, mostra as alternativas e uma recomendação; a escolha é do mantenedor, e as que pedem ADR estão marcadas na seção 8.
+Como construir o que o [PRD da Identidade e família](../prd/identidade-e-familia.md) pede. Parte do que já foi decidido: o domínio do módulo ([event storming](../dominio/event-storming-identidade-e-familia.md), [canvas da Identidade](../dominio/canvas-identidade.md), [glossário](../dominio/glossario.md#identidade) e [mapa de contextos](../dominio/mapa-de-contextos.md)), os ADRs [0002](../adr/0002-hospedagem-e-infraestrutura.md), [0005](../adr/0005-ambiente-local-espelha-a-nuvem.md), [0006](../adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md), [0007](../adr/0007-ordem-de-desenvolvimento-de-cada-card.md), [0008](../adr/0008-login-com-supabase-auth-atras-da-acl.md), [0009](../adr/0009-front-pwa-em-react-com-vite.md), [0010](../adr/0010-acesso-a-dados-com-prisma.md), [0011](../adr/0011-fronteira-entre-modulos.md) e [0013](../adr/0013-dependente-entra-no-tailscale-da-casa.md), e os protótipos `Familia` e `FamiliaEstados` ([design](README.md)). Para cada decisão ainda aberta, mostra as alternativas e uma recomendação; a escolha é do mantenedor, e as que pedem ADR estão marcadas na seção 8.
 
 **Status:** proposta em revisão (issue #69).
 **Para quem e que pergunta responde:** o mantenedor e quem vai escrever os cards da fundação e do módulo; responde "que peças, em que ordem, e o que ainda falta decidir antes do walking skeleton".
 
 ## 1. Resumo
 
-- **Walking skeleton (primeira fatia):** a pessoa entra pelo e-mail (link mágico ou código, D3), cria a família e vê a tela Hoje vazia. O login, a sessão e o envio do e-mail são do provedor de login, atrás de uma ACL (o provedor sai do ADR 0008). O monólito NestJS valida o token do provedor em cada pedido e pergunta à Identidade quem é o membro, com que papel e de que família (`QuemEOMembro`). Um guarda global nega tudo o que não declarar o papel permitido, e o CI falha se uma rota não tiver teste de autorização para os três papéis e para o pedido sem sessão (RNF-I-01).
+- **Walking skeleton (primeira fatia):** a pessoa entra pelo e-mail (link mágico ou código, D3), cria a família e vê a tela Hoje vazia. O login, a sessão e o envio do e-mail são do provedor de login, atrás de uma ACL (Supabase Auth, ADR 0008). O monólito NestJS valida o token do provedor em cada pedido e pergunta à Identidade quem é o membro, com que papel e de que família (`QuemEOMembro`). Um guarda global nega tudo o que não declarar o papel permitido, e o CI falha se uma rota não tiver teste de autorização para os três papéis e para o pedido sem sessão (RNF-I-01).
 - **MVP:** convite por link com o papel, troca de papel, remoção e saída, e o perfil com nome e cor. Tudo dentro de um agregado só, a Família, com a família inteira travada durante cada comando. Membro removido tem o próximo pedido negado porque a consulta acontece a cada pedido, e não porque a sessão acabou.
 - **Fase 2 (com as Notificações):** as preferências de aviso do RF-I-06 aparecem na tela de perfil, mas o dado é das Notificações; a Identidade não muda.
 
@@ -40,7 +40,7 @@ flowchart LR
   RESP["<b>Responsáveis</b><br/>[Pessoa]<br/>um deles é o administrador"]
   DEP["<b>Dependente</b><br/>[Pessoa]"]
   NINHO["<b>Ninho</b><br/>[Sistema de software]"]
-  LOGIN["<b>Provedor de login</b><br/>[Sistema externo]<br/>Link mágico, código, sessão;<br/>escolhido no ADR 0008"]
+  LOGIN["<b>Provedor de login</b><br/>[Sistema externo]<br/>Link mágico, código, sessão;<br/>Supabase Auth (ADR 0008)"]
   MAIL["<b>Caixa de e-mail da pessoa</b><br/>[Sistema externo]"]
 
   RESP -- "criam a família, convidam,<br/>trocam papéis, removem" --> NINHO
@@ -58,7 +58,7 @@ flowchart LR
   class LOGIN,MAIL externo
 ```
 
-O provedor de login é um sistema externo desde o mapa de contextos de 10/12 (ACL da Identidade). Qual provedor, e por onde ele envia o e-mail, é o ADR 0008 (D1 e D2).
+O provedor de login é um sistema externo desde o mapa de contextos de 10/12 (ACL da Identidade). O [ADR 0008](../adr/0008-login-com-supabase-auth-atras-da-acl.md) escolheu o Supabase Auth, com o e-mail pelo SMTP de uma conta Gmail dedicada (D1 e D2).
 
 ### Contêineres envolvidos (C4 nível 2)
 
@@ -487,7 +487,7 @@ API pública em processo, para os outros módulos (`identidade/publica/`):
 
 As decisões marcadas com ADR são registradas antes da etapa em que entram. A recomendação é um ponto de partida, não a decisão.
 
-### D1. Provedor de login (ADR 0008, antes do walking skeleton)
+### D1. Provedor de login (decidido, ADR 0008)
 
 | Opção | Prós | Contras |
 | --- | --- | --- |
@@ -496,9 +496,9 @@ As decisões marcadas com ADR são registradas antes da etapa em que entram. A r
 | Serviço de identidade dedicado (Auth0, Clerk) | Painel, ataques e limites resolvidos | Mais um ambiente, mais um segredo; plano gratuito com marca e regras que mudam; contra a regra de usar o que já existe |
 | Login próprio, escrito do zero | Aprendizado | Contra o mapa estratégico (generic: comprar pronto) |
 
-**Recomendação:** Supabase Auth, atrás da ACL (`VerificadorDeSessao` e `Contas`). Mudaria se o critério de parada do PRD disparar por causa do método, ou se o plano gratuito tirar o link mágico.
+**Decisão ([ADR 0008](../adr/0008-login-com-supabase-auth-atras-da-acl.md), aceito em 24/12/2026):** Supabase Auth, atrás da ACL (`VerificadorDeSessao` e `Contas`). Mudaria se o critério de parada do PRD disparar por causa do método, ou se o plano gratuito tirar o link mágico.
 
-### D2. Envio do e-mail do login (ADR 0008)
+### D2. Envio do e-mail do login (decidido, ADR 0008)
 
 O SMTP padrão do Supabase só entrega para membros do time do projeto e a 2 e-mails por hora, então é preciso um SMTP próprio, também no perfil casa, onde a CLI local manda tudo para a caixa de teste.
 
@@ -508,7 +508,7 @@ O SMTP padrão do Supabase só entrega para membros do time do projeto e a 2 e-m
 | Resend ou Brevo com domínio próprio | O provedor de e-mail que o PRD já previa para as Notificações (pergunta 4); entrega profissional | Exige comprar um domínio (o Resend sem domínio só envia para o dono da conta; o Brevo troca remetente @gmail por um endereço dele e avisa que vai para spam); custo pequeno, mas novo |
 | Brevo sem domínio | Grátis | Remetente trocado, risco de spam no primeiro e-mail que a família recebe |
 
-**Recomendação:** Gmail dedicado agora, com a troca para o provedor das Notificações quando elas chegarem (etapa 5), que é só configuração do provedor de login. Fica no ADR 0008.
+**Decisão ([ADR 0008](../adr/0008-login-com-supabase-auth-atras-da-acl.md), aceito em 24/12/2026):** Gmail dedicado agora, com a troca para o provedor das Notificações quando elas chegarem (etapa 5), que é só configuração do provedor de login.
 
 ### D3. Link mágico e código no mesmo e-mail (decidido; refina o RF-I-05)
 
@@ -520,7 +520,7 @@ O SMTP padrão do Supabase só entrega para membros do time do projeto e a 2 e-m
 
 **Decisão (mantenedor, 10/12/2026):** link e código no mesmo e-mail; o PWA aceita os dois, e o RF-I-05 passa a dizer "link mágico ou código". O evento `login_concluido` mede qual dos dois a família usa.
 
-### D4. O dependente no perfil casa (decidido; ADR novo substitui a regra de usuários do ADR 0006)
+### D4. O dependente no perfil casa (decidido, ADR 0013)
 
 O [ADR 0006](../adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md) põe só os responsáveis no Tailscale, porque a Memória de gastos não tem tela para o dependente. A Identidade e família também começa no PC de casa ([processos.md](../processos.md), passo 10), e a métrica do PRD pede as 3 pessoas com conta antes de a Memória de gastos entrar.
 
@@ -529,7 +529,7 @@ O [ADR 0006](../adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md) põe só os r
 | **O dependente entra no Tailscale também** | Cumpre a métrica e testa cedo o risco "o dependente entra sozinho" (critério de parada); o plano Personal aceita 6 pessoas | Mais um aparelho com o Tailscale; um ADR curto que substitui a regra de usuários do 0006 |
 | O dependente só entra quando o Ninho for para a nuvem | Nada muda na casa | A métrica e o critério de parada do PRD passam a valer só para os responsáveis até a nuvem; o risco de usabilidade fica para depois |
 
-**Decisão (mantenedor, 23/12/2026):** o dependente entra no Tailscale. Um ADR novo, no passo 8, substitui a regra de usuários do ADR 0006 (que continua aceito no resto).
+**Decisão (mantenedor, 23/12/2026):** o dependente entra no Tailscale. O [ADR 0013](../adr/0013-dependente-entra-no-tailscale-da-casa.md) registra a decisão e substitui a regra de usuários do ADR 0006 (que continua aceito no resto).
 
 ### D5. Quem pode criar uma família (decidido)
 
@@ -572,23 +572,23 @@ O Ninho atende uma família, mas o modelo é multi-família (`familia_id` em tud
 - Membro removido continua como removido (10/12, event storming).
 - Monólito NestJS, hexagonal, Postgres (RNT-01 a 03, ADR 0002).
 - Ordem de cada card pelo ADR 0007; o walking skeleton passa pelos quatro passos de uma vez.
-- A fronteira entre módulos (chamada em processo à API pública) segue o que o ADR da fronteira decidir (ADR 0011, pendente, o mesmo da Memória de gastos).
-- Acesso a dados pela biblioteca do ADR 0010 (pendente) e front pelo ADR 0009 (pendente).
+- A fronteira entre módulos (chamada em processo à API pública) segue o [ADR 0011](../adr/0011-fronteira-entre-modulos.md), o mesmo da Memória de gastos.
+- Acesso a dados com o Prisma ([ADR 0010](../adr/0010-acesso-a-dados-com-prisma.md)) e front em React com Vite ([ADR 0009](../adr/0009-front-pwa-em-react-com-vite.md)).
 
 ### Cada requisito não funcional e onde ele é atendido
 
 | Requisito | Como o desenho atende | Decisão ou ADR |
 | --- | --- | --- |
 | RNF-I-01 Papel aplicado no servidor | Guarda global que nega por padrão, decorator em cada rota, matriz de testes que o CI exige (seção 3) | D7, neste doc |
-| RNF-I-02 Sessão de 30 dias no celular | Sessão do provedor renovada pelo PWA; sem vencimento no plano gratuito | D1, ADR 0008 (pendente) |
+| RNF-I-02 Sessão de 30 dias no celular | Sessão do provedor renovada pelo PWA; sem vencimento no plano gratuito | D1, ADR 0008 |
 | RNF-I-03 Remoção imediata | `QuemEOMembro` a cada pedido (6.4); sessões encerradas no provedor como reforço | Já decidido (event storming, 10/12) |
 | RNF-I-04 Convite seguro | 128 bits, só o hash no banco, serve uma vez, 7 dias, 404 único, rate limit (6.3) | Neste doc |
 | RNF-P-04 Uso sem internet | Login precisa de conexão; quem está entrado segue offline no que os módulos permitem | PRD, fora de escopo |
 | RNF-P-06 Resposta da API | Uma consulta por índice por pedido; meta de 20 ms no guarda (seção 11) | Neste doc |
 | RNF-P-08 Privacidade | E-mail só para o próprio e o administrador; `familia_id` só do `QuemEOMembro`; criação de família fechada | D5 |
-| RNF-P-09 Segurança | Token do provedor validado no backend, segredos fora do código, HTTPS (seção 10) | D1, ADR 0008 (pendente) |
+| RNF-P-09 Segurança | Token do provedor validado no backend, segredos fora do código, HTTPS (seção 10) | D1, ADR 0008 |
 | RNF-P-10 Backup | O esquema `identidade` e o de autenticação do provedor entram no dump (ADR 0004 na nuvem, ADR 0006 na casa) | ADR 0004, ADR 0006 |
-| RNF-P-11 Custo | Nenhuma peça paga: provedor no plano gratuito, SMTP do Gmail dedicado | D1 e D2, ADR 0008 (pendente) |
+| RNF-P-11 Custo | Nenhuma peça paga: provedor no plano gratuito, SMTP do Gmail dedicado | D1 e D2, ADR 0008 |
 | RNF-P-12 Idioma, fuso e moeda | Datas do convite exibidas em America/Sao_Paulo; textos em português | Neste doc |
 | RNF-P-13 Usabilidade | Convidar em 3 toques (Família, Convidar, Copiar); código de 6 dígitos no lugar do link quando ele abre fora do PWA | D3 |
 | RNF-P-14 Exportar | Família, membros e histórico no JSON e CSV (seção 5) | Neste doc |
@@ -596,7 +596,7 @@ O Ninho atende uma família, mas o modelo é multi-família (`familia_id` em tud
 | RNT-15 Logs mascarados | Só ids nos logs e traces; sem e-mail nem nome | Neste doc |
 | RNT-19 Feature flag | Flag `identidade-e-familia` (seção 14) | Neste doc |
 | RNT-20 Fitness functions | Outros módulos importam só `identidade/publica/`; domínio sem framework | Neste doc |
-| Perfil casa com o dependente | Dependente no Tailscale | D4, ADR novo no passo 8 |
+| Perfil casa com o dependente | Dependente no Tailscale | D4, ADR 0013 |
 
 ## 9. Versão completa e versão simplificada
 
@@ -678,7 +678,7 @@ Fase 2, com as Notificações: a tela de perfil mostra as preferências de aviso
 
 ## 15. Perguntas em aberto
 
-1. Provedor de login e envio do e-mail: ADR 0008 (D1 e D2), propostos no PR #71.
+1. ~~Provedor de login e envio do e-mail (D1 e D2).~~ Decidido em 24/12: ADR 0008, Supabase Auth com o SMTP de uma conta Gmail dedicada.
 2. O perfil casa expõe o Auth da CLI do Supabase pelo Tailscale para o PWA, como faz com o Storage. Confirmar no mesmo spike do ADR 0006 que o link mágico volta para o endereço `*.ts.net` (URL de retorno configurada na pilha `ninho-casa`).
 3. Prazo da auditoria (`historico_membro` e `acesso_negado`): o PRD diz "mesmo prazo da auditoria", e nenhum documento dá esse prazo. Este doc propõe 12 meses.
 4. O protótipo `Familia` mostra o convite como `ninho.app/c/7KQ2-M9XA`, com 8 caracteres. Com 128 bits, o link fica maior (26 caracteres em base32). O protótipo é só ilustração; ajustar quando a tela for feita.
