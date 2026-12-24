@@ -520,7 +520,7 @@ O SMTP padrão do Supabase só entrega para membros do time do projeto e a 2 e-m
 
 **Decisão (mantenedor, 10/12/2026):** link e código no mesmo e-mail; o PWA aceita os dois, e o RF-I-05 passa a dizer "link mágico ou código". O evento `login_concluido` mede qual dos dois a família usa.
 
-### D4. O dependente no perfil casa (ADR novo, substitui a regra de usuários do ADR 0006)
+### D4. O dependente no perfil casa (decidido; ADR novo substitui a regra de usuários do ADR 0006)
 
 O [ADR 0006](../adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md) põe só os responsáveis no Tailscale, porque a Memória de gastos não tem tela para o dependente. A Identidade e família também começa no PC de casa ([processos.md](../processos.md), passo 10), e a métrica do PRD pede as 3 pessoas com conta antes de a Memória de gastos entrar.
 
@@ -529,7 +529,7 @@ O [ADR 0006](../adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md) põe só os r
 | **O dependente entra no Tailscale também** | Cumpre a métrica e testa cedo o risco "o dependente entra sozinho" (critério de parada); o plano Personal aceita 6 pessoas | Mais um aparelho com o Tailscale; um ADR curto que substitui a regra de usuários do 0006 |
 | O dependente só entra quando o Ninho for para a nuvem | Nada muda na casa | A métrica e o critério de parada do PRD passam a valer só para os responsáveis até a nuvem; o risco de usabilidade fica para depois |
 
-**Recomendação:** o dependente no Tailscale. Mudaria se o mantenedor preferir não pôr o Tailscale no celular do dependente.
+**Decisão (mantenedor, 23/12/2026):** o dependente entra no Tailscale. Um ADR novo, no passo 8, substitui a regra de usuários do ADR 0006 (que continua aceito no resto).
 
 ### D5. Quem pode criar uma família
 
