@@ -4,7 +4,7 @@ Data: 24/12/2026
 
 ## Status
 
-Proposta (issue #74)
+Aceita em 24/12/2026 (issue #74)
 
 ## Contexto
 
@@ -44,7 +44,7 @@ Forças em jogo:
 - **Teste obrigatório no CI** (como o ADR 0009 já prevê): anotar sem rede, reenviar duas vezes, voltar a rede e conferir uma anotação só no servidor; e o 409 de mês fechado deixando a anotação marcada no aparelho.
 - **Fora desta decisão:** as listas da Rotina (RF-R-05). Lá o conflito entre pessoas é a regra, não a exceção, e o CRDT pode valer a pena; fica para o ADR offline da Rotina, antes da etapa 4. A foto do cupom, quando entrar, é uma segunda etapa da mesma fila (design doc 6.1).
 
-**Spike S1 do pitch:** antes do escopo 2, confirmar nos dois Androids que o PWA servido pelo `tailscale serve` instala e roda service worker, IndexedDB e Background Sync. Se o Background Sync não disparar, a decisão continua: a reserva (abrir o app e voltar a conexão) vira o caminho principal, e o resultado entra como nota neste ADR enquanto ele for proposta.
+**Spike S1 do pitch:** antes do escopo 2, confirmar nos dois Androids que o PWA servido pelo `tailscale serve` instala e roda service worker, IndexedDB e Background Sync. Se o Background Sync não disparar, a decisão continua: a reserva (abrir o app e voltar a conexão) vira o caminho principal. Isso não muda a decisão; um resultado que a mude vira ADR novo, que substitui esta parte.
 
 ## Consequências
 

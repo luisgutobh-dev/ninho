@@ -517,7 +517,7 @@ Cada linha marcada com ADR é uma decisão a registrar antes da etapa em que ela
 
 **Recomendação:** PWA com Vite e Workbox, app de captura em Kotlin. O app único em Expo é a alternativa forte se a pergunta pelo Web Push não bater a meta de 10 min (ver D7). Antecipa parte do "ADR do front" do roadmap, que precisa estar decidido antes da etapa 3.
 
-**ADR:** [0009](../adr/0009-front-pwa-em-react-com-vite.md) (proposta, 10/12/2026): o PWA; o app de captura ganha um ADR próprio antes da fase 2.
+**ADR:** [0009](../adr/0009-front-pwa-em-react-com-vite.md) (aceito em 24/12/2026): o PWA; o app de captura ganha um ADR próprio antes da fase 2.
 
 ### D2. Offline e sincronização da anotação (ADR do conflito offline, antes da etapa 3)
 
@@ -530,7 +530,7 @@ Cada linha marcada com ADR é uma decisão a registrar antes da etapa em que ela
 
 **Recomendação:** fila própria com PUT idempotente e "última escrita vence por campo" com versão. O mesmo ADR decide as listas da Rotina, onde o conflito é real e o CRDT pode valer a pena.
 
-**ADR:** [0012](../adr/0012-anotacao-offline-com-fila-propria.md) (proposta, 24/12/2026). Só a anotação: as listas da Rotina ficam para um ADR próprio, antes da etapa 4.
+**ADR:** [0012](../adr/0012-anotacao-offline-com-fila-propria.md) (aceito em 24/12/2026). Só a anotação: as listas da Rotina ficam para um ADR próprio, antes da etapa 4.
 
 ### D3. Acesso a dados no NestJS (ADR, antes da etapa 3)
 
@@ -543,7 +543,7 @@ Cada linha marcada com ADR é uma decisão a registrar antes da etapa em que ela
 
 **Recomendação:** Prisma ou Drizzle, sempre atrás do repositório, com o domínio sem nenhum tipo do ORM. A fitness function do RNT-20 pega o vazamento.
 
-**ADR:** [0010](../adr/0010-acesso-a-dados-com-prisma.md) (proposta, 10/12/2026).
+**ADR:** [0010](../adr/0010-acesso-a-dados-com-prisma.md) (aceito em 24/12/2026).
 
 ### D4. Fotos dos cupons (ADR curto, antes da etapa 3)
 
@@ -592,7 +592,7 @@ A foto entra no MVP como teste: se em 4 semanas ninguém anexar, ela sai (pergun
 
 O módulo só precisa de uma sessão que diga família, membro e papel. As opções (Supabase Auth, login com Google, e-mail com link mágico, ou próprio) ficam no ADR do RF-I-05. O token do aparelho de captura (6.3) é separado da sessão do usuário em qualquer opção, porque tem escopo de uma rota só e é revogável.
 
-**ADR:** [0008](../adr/0008-login-com-supabase-auth-atras-da-acl.md) (proposta, 10/12/2026). A fronteira entre os módulos, inclusive a consulta à Identidade, está no [ADR 0011](../adr/0011-fronteira-entre-modulos.md).
+**ADR:** [0008](../adr/0008-login-com-supabase-auth-atras-da-acl.md) (aceito em 24/12/2026). A fronteira entre os módulos, inclusive a consulta à Identidade, está no [ADR 0011](../adr/0011-fronteira-entre-modulos.md).
 
 ### Já decidido, sem alternativa aberta
 
