@@ -464,7 +464,7 @@ O desenho de custo depende de duas coisas: a AWS é o único ambiente com cartã
 - **AWS Cost Anomaly Detection:** ligado, com aviso por e-mail para qualquer anomalia acima de US$ 2.
 - **Alertas de cota gratuita da AWS:** ligados, com aviso quando o uso de SQS ou SNS passar de 85% da cota.
 - **Alarmes no CloudWatch:** requisições por fila SQS acima de 50 mil por dia; mensagem na DLQ; tráfego do Lightsail acima de 80% da cota do plano.
-- **Revisão mensal:** no passo 14 (Operação), o mantenedor olha o Cost Explorer e a lista de recursos com a tag `projeto=ninho`. Qualquer recurso sem fonte no código de infraestrutura é apagado ou entra no código.
+- **Revisão mensal:** no passo 13 (Operação), o mantenedor olha o Cost Explorer e a lista de recursos com a tag `projeto=ninho`. Qualquer recurso sem fonte no código de infraestrutura é apagado ou entra no código.
 
 ## Como este arquivo cresce
 
