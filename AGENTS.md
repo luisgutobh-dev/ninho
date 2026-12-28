@@ -13,7 +13,7 @@ Vale para qualquer agente de código. O que é só do Claude fica no `CLAUDE.md`
 
 ## Comandos
 
-Ainda não há código. O escopo de fundação cria `scripts/verificar.sh` (rápida; `--tudo` para a completa) e preenche esta seção.
+Ainda não há código. O escopo de fundação cria `scripts/verificar.sh` (rápida; `--tudo` para a completa) e preenche esta seção. O `--mutacao` chega com a Memória de gastos.
 
 ## O que não dá para descobrir lendo o repositório
 

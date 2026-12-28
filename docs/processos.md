@@ -1,6 +1,6 @@
 # Processo de construção do Ninho
 
-Processo: [pipedev](https://github.com/luisgutobh-dev/pipedev/blob/main/processo/processo.md) · versão 2.3.0
+Processo: [pipedev](https://github.com/luisgutobh-dev/pipedev/blob/main/processo/processo.md) · versão 2.6.0
 
 O Ninho segue o pipedev, o processo de construção que fica num repositório próprio para servir a qualquer projeto. Os passos, os portões, as skills e os agentes estão lá; este arquivo guarda só o que é do Ninho: os módulos, as adaptações e onde estamos. **Quando os dois divergem, vale a adaptação daqui.** Ao trabalhar num passo, o agente lê as adaptações e o "Onde estamos" daqui e a seção desse passo no processo (skill `pipedev:processo`).
 
