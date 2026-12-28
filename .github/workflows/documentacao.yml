@@ -1,0 +1,40 @@
+name: Documentação
+
+# Sem filtro de caminhos: check obrigatório que não roda deixa o PR travado.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    name: Links internos
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Só arquivos e âncoras do repositório. Os sites externos ficam em
+      # links-externos.yml, para um site fora do ar não barrar o merge.
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --offline --include-fragments=full --no-progress './**/*.md'
+
+  mermaid:
+    name: Diagramas Mermaid
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Usa o Chrome que já vem na máquina do GitHub.
+      PUPPETEER_SKIP_DOWNLOAD: "true"
+      PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Desenhar todos os diagramas
+        run: bash scripts/verificar-mermaid.sh
