@@ -1,8 +1,8 @@
 # Processo de construção do Ninho
 
-Processo: [pipedev](https://github.com/luisgutobh-dev/pipedev/blob/main/processo/processo.md) · versão 2.0.0
+Processo: [pipedev](https://github.com/luisgutobh-dev/pipedev/blob/main/processo/processo.md) · versão 2.3.0
 
-O Ninho segue o pipedev, o processo de construção que fica num repositório próprio para servir a qualquer projeto. Os passos, os portões, as skills e os agentes estão lá; este arquivo guarda só o que é do Ninho: os módulos, as adaptações e onde estamos. **Quando os dois divergem, vale a adaptação daqui.** Antes de qualquer trabalho, o agente lê os dois (skill `pipedev:processo`).
+O Ninho segue o pipedev, o processo de construção que fica num repositório próprio para servir a qualquer projeto. Os passos, os portões, as skills e os agentes estão lá; este arquivo guarda só o que é do Ninho: os módulos, as adaptações e onde estamos. **Quando os dois divergem, vale a adaptação daqui.** Ao trabalhar num passo, o agente lê as adaptações e o "Onde estamos" daqui e a seção desse passo no processo (skill `pipedev:processo`).
 
 Quando a prática mudar um passo, uma skill, um artefato ou um portão, a mudança entra aqui como adaptação, no mesmo PR, e vira um PR no repositório do processo. Quando a versão nova do processo sair, a adaptação sai daqui (`/pipedev:atualizar-processo`).
 
@@ -38,6 +38,7 @@ A ordem e as condições de entrada estão no [roadmap do PRD](prd.md#roadmap).
 - **Passo 7:** o estilo é monólito modular, um módulo por bounded context, hexagonal dentro de cada um (RNT-02). Os níveis 1 e 2 do C4 do Ninho inteiro ficam em [`docs/arquitetura.md`](arquitetura.md).
 - **Escopo de fundação (passo 9, no pitch do primeiro ciclo da Identidade e família):** a fundação do Ninho tem, além do que o processo pede:
   - constitution do Spec Kit;
+  - `scripts/verificar.sh`: a rápida roda tipos, lint, dependency-cruiser e os testes dos passos 1 e 2 do [ADR 0007](adr/0007-ordem-de-desenvolvimento-de-cada-card.md), sem Docker; `--tudo` acrescenta os do passo 3 e é a que o CI roda. O hook `Stop` do `.claude/settings.json` entra no mesmo card;
   - CI no GitHub Actions, com fitness functions no dependency-cruiser (RNT-20);
   - observabilidade com OpenTelemetry e telemetria de tokens do Claude Code;
   - ambiente local espelhando a nuvem pelo [ADR 0005](adr/0005-ambiente-local-espelha-a-nuvem.md): `compose.yaml`, `supabase/config.toml`, `.env.example` e `scripts/dev-up`;
@@ -48,7 +49,8 @@ A ordem e as condições de entrada estão no [roadmap do PRD](prd.md#roadmap).
 - **Escopo de fundação, etapa em casa ([ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md)):** a Identidade e família e, em seguida, a Memória de gastos começam rodando no PC do mantenedor, no perfil casa. Nessa etapa, a fundação entrega CI, fitness functions, ambiente local, perfil casa e backup no OneDrive; a infraestrutura de nuvem, o deploy por OIDC e os controles de custo da AWS entram antes da mudança para a nuvem, que acontece quando a fase 2 for começar.
 - **Numeração:** desde a versão 2.0.0 do pipedev (24/12/2026), a fundação deixou de ser o passo 10 e os passos seguintes desceram um número. Os ADRs aceitos antes disso (0005, 0006, 0007 e 0011) não mudam e citam a numeração antiga: neles, "passo 10" é o escopo de fundação, "passo 11" são os cards e "passo 14" é a operação.
 - **Passo 10:** issues no GitHub e o quadro "Ninho" no GitHub Projects.
-- **Passo 11:** a spec do card, quando precisar, segue o Spec Kit ou o AgileSpec. A ordem de camadas é a do [ADR 0007](adr/0007-ordem-de-desenvolvimento-de-cada-card.md): casos de uso com adaptadores em memória, tela sobre eles, adaptador real com banco de teste, produção. Na revisão, todo PR que cruza uma fronteira de confiança (rota nova, papel, dado da família, integração externa, chamada a LLM) passa pela skill `pipedev:revisao-seguranca-pr`, que lê o modelo de ameaças do Ninho; se o PR muda o modelo de ameaças, a atualização entra no mesmo PR. **Modelos:** o card é implementado com `sonnet` (o mantenedor sobe para `opus` num card difícil), e toda revisão (revisor de card, revisão de segurança e revisor automático do CI) usa `opus` com esforço médio, em contexto limpo. Vira regra do processo no pipedev 2.4.0 ([pipedev#10](https://github.com/luisgutobh-dev/pipedev/pull/10)); até o Ninho atualizar o processo, vale esta adaptação.
+- **Passo 11:** a spec do card, quando precisar, segue o Spec Kit ou o AgileSpec. A ordem de camadas é a do [ADR 0007](adr/0007-ordem-de-desenvolvimento-de-cada-card.md): casos de uso com adaptadores em memória, tela sobre eles, adaptador real com banco de teste, produção. Na revisão, todo PR que cruza uma fronteira de confiança (rota nova, papel, dado da família, integração externa, chamada a LLM) passa pela skill `pipedev:revisao-seguranca-pr`, que lê o modelo de ameaças do Ninho; se o PR muda o modelo de ameaças, a atualização entra no mesmo PR.
+- **Passo 11, execução sem acompanhamento:** limites de turnos e de gasto por card a definir pelo mantenedor. Enquanto não houver números aqui, o agente não roda sozinho.
 - **Passo 12:** as release notes são para a família, e a liberação é pessoa a pessoa.
 - **Passo 13:** os SLOs são os dos RNF-P-01 a 03.
 - **Passo 14:** uso, funil e retenção por módulo no PostHog.
