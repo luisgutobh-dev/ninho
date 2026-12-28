@@ -661,10 +661,10 @@ Conclusão: a escala real pressiona fotos e fila antes de CPU ou banco. O teste 
 - **Autorização por rota:** cada rota da seção 7 entra na matriz que o CI exige ([design doc da Identidade](identidade-e-familia-design-doc.md#o-guarda-de-autorização)): administrador, outro responsável (403 em fechar e reabrir o mês e na escrita de meios de pagamento), Dependente (404), membro removido, sem sessão e membro de outra família. Na fase 2, `POST /v1/capturas` tem a linha própria: só o token de um aparelho pareado e não revogado passa.
 - **Mutação:** `conciliacao/dominio/`, porque a Conciliação de gastos é core no [mapa estratégico](../ddd/mapa-estrategico.md#subdomínios). Roda uma vez no fim do card, nos arquivos alterados. A Captura é supporting e fica de fora.
 
-| Teste opcional | Neste módulo | Motivo da recomendação |
+| Teste opcional | Neste módulo | Motivo |
 | --- | --- | --- |
-| Propriedades | A decidir (recomendação: sim) | Dinheiro em centavos, Mês de referência no fuso e anotação parecida no MVP; o casamento com o lançamento na fase 3. São regras com muitas combinações de valor e data |
-| Acessibilidade nos E2E | A decidir (recomendação: sim) | Anotar é uma tela de uso diário no celular; a varredura aproveita os E2E de anotar e de fechar o mês |
+| Propriedades | Sim | Dinheiro em centavos, Mês de referência no fuso e anotação parecida no MVP; o casamento com o lançamento na fase 3. São regras com muitas combinações de valor e data |
+| Acessibilidade nos E2E | Sim | Anotar é uma tela de uso diário no celular; a varredura aproveita os E2E de anotar e de fechar o mês |
 
 ## 14. Plano de entrega
 
@@ -691,4 +691,4 @@ Fase 2, só se o critério de parada do PRD não disparar: spike de permissão n
 5. ~~Background Sync só existe no Chrome; no Firefox do computador, a fila local sincroniza ao abrir o app. Basta?~~ Decidido em 30/11: a família usa só o Chrome, no celular e no computador. O Background Sync é o caminho principal, e sincronizar ao abrir o app e ao voltar a conexão fica como rede de segurança, porque o navegador decide quando roda o Background Sync.
 6. ~~O XLS do software de gestão financeira traz a data original da compra no cartão?~~ Respondido em 03/12: não traz. Vale o casamento pelo ciclo da fatura (seção 6.4, passo 6).
 7. O nível 3 (seção 3) separa a Captura da Conciliação, como o mapa de contextos decidiu em 30/11, mas o fluxo 6.3 ainda mostra o leitor do banco rodando no consumidor da Conciliação e a criação da anotação no mesmo passo. Alinhar o 6.3 quando o ADR do D6 decidir onde o leitor roda (no app de captura ou no módulo `captura`).
-8. Os testes opcionais do módulo (seção 13): propriedades e acessibilidade entram? A tabela traz a recomendação de cada um; a decisão é do mantenedor e precisa sair antes dos cards.
+8. ~~Os testes opcionais do módulo: propriedades e acessibilidade entram?~~ Decidido em 28/12: acessibilidade e propriedades, sim (seção 13).
