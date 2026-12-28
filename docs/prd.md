@@ -238,11 +238,11 @@ Escritos em 28/12/2026, em entrevista com o mantenedor (pergunta 9). Valem para 
 **Critérios de aceite de RF-N-03**
 
 - Dado um compromisso com pessoas marcadas, quando chega a hora do lembrete, então só as pessoas marcadas recebem; sem ninguém marcado, recebe quem criou o compromisso.
-- Dado uma compra capturada num cartão ligado a uma pessoa, quando o Ninho pergunta "o que foi isso?", então só essa pessoa recebe a pergunta.
+- Dado uma compra capturada, quando o Ninho pergunta "o que foi isso?", então só quem gastou recebe a pergunta: o dono do celular que capturou a notificação (RF-G-06 do [PRD da Memória de gastos](prd/memoria-de-gastos.md)).
 - Dado um alerta de consumo, quando ele dispara, então recebem só as pessoas marcadas como "acompanha as contas"; numa família nova, essa marcação é do administrador.
 - Dado um item marcado como acabado, quando o aviso sai, então recebem os dois responsáveis, e o dependente não recebe.
 - Dado um aviso de gastos ou de consumo, quando o dependente está entre os destinatários pedidos pelo módulo, então ele é retirado e não recebe.
-- Dado um aviso sem destinatário que o Ninho consiga resolver (por exemplo, cartão sem dono), quando ele sai, então vai para o administrador e fica registrado no histórico com o motivo.
+- Dado um aviso sem destinatário que o Ninho consiga resolver (por exemplo, um aparelho de captura sem pessoa associada), quando ele sai, então vai para o administrador e fica registrado no histórico com o motivo.
 
 **Critérios de aceite de RF-N-04**
 

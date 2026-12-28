@@ -1,6 +1,6 @@
 # Design doc: Memória de gastos
 
-28/11/2026 · Proposta, versão 0.3 (07/12/2026: níveis 2 e 3 do C4 em diagrama, com a Captura como módulo próprio)
+28/11/2026 · Proposta, versão 0.3 (07/12/2026: níveis 2 e 3 do C4 em diagrama, com a Captura como módulo próprio; 28/12/2026: "o que foi isso?" sem e-mail)
 
 Como construir o que o [PRD da Memória de gastos](../prd/memoria-de-gastos.md) pede. Parte do que já foi decidido (o [ADR 0002](../adr/0002-hospedagem-e-infraestrutura.md), o [mapa de DDD](../ddd/mapa-estrategico.md) e os protótipos dos fluxos 1, 2, 3 e 10 em [prototipos/](prototipos/)) e, para cada decisão ainda aberta, mostra as alternativas e uma recomendação. A escolha é do mantenedor e cada uma vira ADR (seção 8).
 
@@ -122,7 +122,7 @@ flowchart TB
 | Banco de documentos (MongoDB) | Texto bruto das notificações, com expiração em 90 dias | Fase 2 |
 | Mensageria (SNS e SQS) | Tópico `ninho-conciliacao` e filas `conciliacao-compras` e `notificacoes-entregas`, cada uma com DLQ (ADR 0002, ADR 0003) | Fase 2 |
 | Cache (Redis) | Rate limit da API de captura | Fase 2 |
-| Notificações | Envio de "o que foi isso?" por Web Push e e-mail | Fase 2 (módulo do monólito até ser extraído na etapa 5) |
+| Notificações | Envio de "o que foi isso?" só por push (Web Push no PWA), sem e-mail (RF-N-02 do PRD geral, 28/12/2026) | Fase 2 (módulo do monólito até ser extraído na etapa 5) |
 
 ### Componentes dos módulos (C4 nível 3, hexagonal)
 

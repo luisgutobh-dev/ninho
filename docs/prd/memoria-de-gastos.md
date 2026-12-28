@@ -1,6 +1,6 @@
 # PRD: Memória de gastos
 
-04/12/2026 · Proposta, versão 0.4
+28/12/2026 · Proposta, versão 0.5
 
 PRD do primeiro módulo do Ninho. O [PRD geral](../prd.md) continua valendo para tudo o que é comum (papéis, privacidade, requisitos técnicos de estudo); este documento detalha só a Memória de gastos. As decisões de tecnologia ficam no [design doc](../design/memoria-de-gastos-design-doc.md) e nos ADRs, não aqui.
 
@@ -13,6 +13,7 @@ PRD do primeiro módulo do Ninho. O [PRD geral](../prd.md) continua valendo para
 | 0.2 | 28/11 a 03/12/2026 | Registro feito depois: perguntas 3 a 7 decididas (PR #29); desconciliar como único jeito de voltar a pendente (PR #34); importação do software de gestão financeira a partir do relatório real e "não precisa de anotação" (PR #38) |
 | 0.3 | 03/12/2026 | Alinhado ao template de PRD de módulo: resumo, evidência classificada, não objetivos, cenários, dados e privacidade, dependências; perguntas 9 e 10 |
 | 0.4 | 04/12/2026 | Notificações não lidas e o texto do push passam a ser vistos e tratados pelos dois responsáveis, não só pelo administrador; só o dependente não vê (RF-G-08) |
+| 0.5 | 28/12/2026 | Decisões do PRD geral 0.11: app de captura a partir do Android 15 (RF-G-05); "o que foi isso?" sem e-mail, com espera no horário de silêncio e resposta pelo histórico de avisos (RF-G-07, RF-N-01 a 06) |
 
 ## Resumo
 
@@ -176,6 +177,7 @@ Os requisitos RF-G-12 a 17 são novos nesta versão e também estão no PRD gera
 - O app de captura lê só as notificações dos apps dos bancos que a família cadastrou e ignora todas as outras, sem guardá-las.
 - Sem internet, guarda as notificações no aparelho e reenvia na ordem, sem duplicar.
 - A pessoa vê no app de captura se a permissão de leitura está ativa e quando foi o último envio.
+- Roda no Android 15 ou mais novo, que é o que os três celulares da família usam (PRD geral, pergunta 8). Instalado fora da loja, ele pede a liberação manual das configurações restritas para ler as notificações.
 
 **RF-G-06 Leitura da notificação**
 
@@ -188,7 +190,8 @@ Os requisitos RF-G-12 a 17 são novos nesta versão e também estão no PRD gera
 - Quem comprou recebe a pergunta com o valor e o estabelecimento lidos da notificação, que aparecem só para leitura.
 - Responde em uma linha, pela própria notificação quando o canal permitir, ou no app, com sugestões das respostas recentes e "Da última vez aqui foi: …" quando houver (RF-G-10).
 - "Responder depois" pula sem perder: a compra fica pendente e volta na próxima notificação, junto com as outras ("Mais 2 compras esperando resposta").
-- A pergunta respeita o horário de silêncio da pessoa (RF-N-04).
+- A pergunta respeita o horário de silêncio da pessoa (RF-N-04): a compra feita no silêncio espera e chega no resumo do fim do silêncio.
+- A pergunta vai só por push, nunca por e-mail, e a pessoa não consegue ligar o e-mail para ela (RF-N-02). Se o push não for entregue depois das tentativas (RF-N-05), a compra fica pendente no app e no histórico de avisos, e a pessoa responde por lá (RF-N-06).
 
 **RF-G-08 Notificações não lidas**
 
@@ -254,7 +257,7 @@ O dependente não vê nenhum desses dados, nem pela API (RNF-G-07).
 | Depende de | Para quê | Se falhar |
 | --- | --- | --- |
 | Identidade e família (RF-I) | Quem pode anotar, conciliar, fechar e reabrir | Sem sessão válida, nada é gravado no servidor; a anotação feita sem internet espera no aparelho (RNF-G-01) |
-| Notificações (RF-N), fase 2 | Entregar "o que foi isso?" a quem comprou | Reenvio e e-mail como reserva (RF-N-05); a compra continua pendente no app (RF-G-07) |
+| Notificações (RF-N), fase 2 | Entregar "o que foi isso?" a quem comprou | Reenvio do push (RF-N-05), sem e-mail; a compra continua pendente no app e no histórico de avisos (RF-G-07) |
 | Acesso a notificações do Android, fase 2 | Ler o push dos bancos (RF-G-05) | Anotação manual, como no MVP |
 | Push dos apps dos bancos, fase 2 | Saber valor, estabelecimento e meio de pagamento (RF-G-06) | O que não der para ler vai para os responsáveis (RF-G-08) |
 | Relatório do software de gestão financeira em XLS, fase 3 | Importar os lançamentos (RF-G-09) | Conciliação manual, como no MVP |
@@ -274,7 +277,7 @@ O dependente não vê nenhum desses dados, nem pela API (RNF-G-07).
 | A dor é pequena (cerca de 5 esquecidos por mês) e já tem contorno pela agenda | Valor, alto | O módulo é construído e a família não muda o jeito de fechar o mês | Linha de base em dezembro; critério de parada depois de 4 semanas; captura automática só depois |
 | Ninguém cria o hábito de anotar à mão | Usabilidade, alto | O MVP fica sem dados e não valida nada | Padrões que eliminam toques (quem gastou, meio de pagamento, data); atalho na tela inicial do celular; medir anotações por pessoa por semana desde a primeira |
 | Duas anotações para a mesma compra | Usabilidade, médio | Pendentes que nunca conciliam e fechamento travado | RF-G-15 e RF-G-17; excluir antes de fechar (RF-G-13) |
-| O Android bloqueia a leitura de notificações de app instalado fora da loja | Viabilidade, alto na fase 2 | A captura não funciona | Testar nos dois celulares dos responsáveis antes de construir a fase 2 (spike) |
+| O Android bloqueia a leitura de notificações de app instalado fora da loja | Viabilidade, alto na fase 2 | A captura não funciona | Testar nos dois celulares dos responsáveis antes de construir a fase 2 (spike); os aparelhos estão no Android 15 e 16, que exigem liberar as configurações restritas à mão |
 | O texto do push dos bancos muda sem aviso | Viabilidade, médio | Compras deixam de ser lidas | Leitor por banco com testes sobre exemplos anonimizados; RF-G-08; alerta quando a taxa de leitura cair |
 | O app de captura é visto como invasivo | Valor e ética, médio | Um dos responsáveis não instala | Lê só os apps cadastrados; mostra o que enviou; dá para pausar; nada além do necessário sai do celular |
 | Fechar só com zero pendentes trava o mês quando uma anotação nunca acha lançamento (compra cancelada, anotação errada) | Usabilidade, médio | O administrador exclui anotações só para fechar | Decidido em 28/11 que a exclusão é o caminho (RF-G-04); observar nos primeiros fechamentos se isso incomoda |
