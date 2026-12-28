@@ -1,10 +1,10 @@
 # PRD: Ninho
 
-10/12/2026 · Proposta, versão 0.10
+28/12/2026 · Aceito, versão 1.0
 
 Documento de requisitos do Ninho, o app da família usado como case de system design. O contexto, a arquitetura e a ordem de construção estão no [case](case.md); o jeito de trabalhar (passos, skills, portões, revisão e ciclo de card) está em [processos.md](processos.md). Este PRD fecha só o que o produto faz e o que a engenharia se obriga a usar.
 
-**Status:** proposta em revisão (issue #1).
+**Status:** aceito pelo mantenedor em 28/12/2026. Todas as perguntas em aberto estão decididas ou respondidas; o que mudar daqui em diante entra como nova versão, por PR.
 **Para quem e que decisão apoia:** o mantenedor, para decidir que problema cada módulo resolve, em que ordem os módulos entram e o que a engenharia se obriga a usar.
 
 | Versão | Data | O que mudou |
@@ -19,6 +19,8 @@ Documento de requisitos do Ninho, o app da família usado como case de system de
 | 0.8 | 07/12/2026 | [PRD da Identidade e família](prd/identidade-e-familia.md) criado: critérios de aceite dos RF-I ficam lá, e aqui só o ID e uma linha (issue #60) |
 | 0.9 | 09/12/2026 | Login por link mágico no e-mail (pergunta 7); preferências de aviso do RF-I-06 na fase 2, com as Notificações |
 | 0.10 | 10/12/2026 | Provedor de login entra como contexto externo no RNT-01, atrás de uma ACL da Identidade (domínio da Identidade e família, issue #66) |
+| 0.11 | 28/12/2026 | Perguntas 3 (CRDT nas listas), 4 (e-mail pelo SMTP do ADR 0008) e 8 (Android 15 e 16) decididas; app de captura a partir do Android 15; critérios de aceite dos RF-N-01 a 06 (pergunta 9) |
+| 1.0 | 28/12/2026 | Aceito pelo mantenedor |
 
 ## Resumo
 
@@ -216,6 +218,58 @@ Detalhe, critérios de aceite e casos de borda no [PRD do módulo](prd/memoria-d
 - **RF-N-05** Reenvio quando a entrega falha, com intervalo crescente, e e-mail como reserva do push; o mesmo aviso nunca chega duas vezes (RNT-08).
 - **RF-N-06** Histórico por pessoa: enviado, entregue, aberto e respondido.
 
+#### Critérios de aceite das Notificações
+
+Escritos em 28/12/2026, em entrevista com o mantenedor (pergunta 9). Valem para o serviço de Notificações da etapa 5; os módulos que mandam avisos antes disso seguem as mesmas regras.
+
+**Critérios de aceite de RF-N-01**
+
+- Dado uma pessoa com push ligado e o Ninho em dois aparelhos (o PWA e o app Android), quando chega um aviso para ela, então o push vai para os dois aparelhos.
+- Dado um aviso entregue em dois aparelhos, quando a pessoa o abre em um deles, então ele aparece como lido no outro.
+- Dado uma pessoa com o e-mail desligado para um tipo de aviso, quando chega um aviso desse tipo e o push é entregue, então nenhum e-mail sai.
+
+**Critérios de aceite de RF-N-02**
+
+- Dado uma pessoa que acabou de entrar na família, quando ela abre as preferências, então o push está ligado em todos os tipos e o e-mail só nos lembretes.
+- Dado o tipo "o que foi isso?", quando a pessoa abre as preferências, então o e-mail não aparece como opção para ele.
+- Dado um tipo de aviso urgente (vazamento), quando a pessoa tenta desligar o push, então o Ninho não deixa e explica que avisos urgentes sempre chegam por push; o e-mail pode ser desligado.
+- Dado um tipo não urgente, quando a pessoa desliga todos os canais, então o Ninho avisa "você não vai receber este aviso" e grava a escolha.
+- Dado o administrador ou um responsável, quando tenta mudar as preferências de outra pessoa, inclusive do dependente (pela tela ou pela API), então o pedido é negado.
+
+**Critérios de aceite de RF-N-03**
+
+- Dado um compromisso com pessoas marcadas, quando chega a hora do lembrete, então só as pessoas marcadas recebem; sem ninguém marcado, recebe quem criou o compromisso.
+- Dado uma compra capturada, quando o Ninho pergunta "o que foi isso?", então só quem gastou recebe a pergunta: o dono do celular que capturou a notificação (RF-G-06 do [PRD da Memória de gastos](prd/memoria-de-gastos.md)).
+- Dado um alerta de consumo, quando ele dispara, então recebem só as pessoas marcadas como "acompanha as contas"; numa família nova, essa marcação é do administrador.
+- Dado um item marcado como acabado, quando o aviso sai, então recebem os dois responsáveis, e o dependente não recebe.
+- Dado um aviso de gastos ou de consumo, quando o dependente está entre os destinatários pedidos pelo módulo, então ele é retirado e não recebe.
+- Dado um aviso sem destinatário que o Ninho consiga resolver (por exemplo, um aparelho de captura sem pessoa associada), quando ele sai, então vai para o administrador e fica registrado no histórico com o motivo.
+
+**Critérios de aceite de RF-N-04**
+
+- Dado uma pessoa nova, quando ela abre as preferências, então o horário de silêncio é das 22h às 7h, e ela pode mudá-lo.
+- Dado um aviso não urgente que chega no horário de silêncio, quando o horário termina, então ele sai junto com os outros que esperaram, num resumo só ("3 avisos enquanto você dormia").
+- Dado um alerta de vazamento ou um lembrete que a pessoa marcou como urgente, quando ele chega no horário de silêncio, então sai na hora.
+- Dado uma compra feita no horário de silêncio, quando o Ninho cria a pergunta "o que foi isso?", então ela espera e chega com o resumo do fim do silêncio.
+
+**Critérios de aceite de RF-N-05**
+
+- Dado um push que não foi entregue, quando passam 1, 5 e 30 minutos, então o Ninho tenta de novo em cada um desses momentos.
+- Dado um aviso cujo push não foi entregue em nenhum aparelho depois da terceira tentativa, quando o tipo não é "o que foi isso?", então ele vai por e-mail, mesmo com o e-mail desligado para esse tipo.
+- Dado um "o que foi isso?" cujo push não foi entregue, quando as tentativas acabam, então nenhum e-mail sai e a pergunta fica pendente no app.
+- Dado um lembrete com confirmação (RF-A-05), quando ninguém marca "feito", então ele se repete a cada 15 minutos, no máximo 4 vezes, e depois a pessoa recebe um último aviso de que ninguém confirmou.
+- Dado o mesmo evento recebido duas vezes pelo serviço, quando ele é processado, então a pessoa recebe um aviso só (RNT-08).
+- Dado um aviso que já saiu por e-mail, quando o push dele é entregue depois, então o push não toca de novo.
+- Dado um aviso cujo push e e-mail falharam, quando as tentativas acabam, então ele fica no histórico como "não entregue" e aparece na tela inicial da pessoa.
+
+**Critérios de aceite de RF-N-06**
+
+- Dado uma pessoa, quando ela abre o histórico, então vê os próprios avisos dos últimos 30 dias, mais novos primeiro, com filtro por tipo e os "não entregues" em destaque.
+- Dado o administrador, quando ele abre o histórico da família, então vê o tipo e o estado (enviado, entregue, aberto, respondido, não entregue) de cada aviso de cada pessoa, mas não o texto dos avisos dos outros.
+- Dado um responsável ou o dependente, quando tenta ver o histórico de outra pessoa (pela tela ou pela API), então o pedido é negado.
+- Dado um aviso com mais de 90 dias, quando a limpeza diária roda, então o registro é apagado e só a contagem do mês é mantida para as métricas.
+- Dado um "o que foi isso?" pendente no histórico, quando a pessoa responde por ali, então a anotação recebe a resposta e o aviso fica como respondido.
+
 **Depois do MVP:** resumo diário em vez de avisos soltos, para os tipos que a pessoa escolher.
 
 ## Requisitos não funcionais de produto
@@ -312,7 +366,7 @@ Estes requisitos não vêm do volume do Ninho: uma família de três cabe num Po
 
 ## Plataformas suportadas
 
-- **App Android de captura:** Android 10 ou mais novo, a confirmar com a versão dos três celulares.
+- **App Android de captura:** Android 15 ou mais novo (os três celulares estão no 15 ou no 16, levantamento de 28/12/2026). Como é instalado fora da loja, o acesso a notificações precisa da liberação manual das configurações restritas em todos eles.
 - **PWA no celular:** Chrome no Android, que é o que a família usa; telas a partir de 360 px de largura.
 - **PWA no computador:** as duas últimas versões do Chrome, Edge e Firefox.
 - **Fora:** iPhone e Safari, porque ninguém da família usa (ver Fora de escopo).
@@ -362,11 +416,11 @@ Regra para todas as etapas: um módulo sem uso por 4 semanas volta para a descob
 
 1. ~~O dependente usa o app com conta própria desde o início?~~ Decidido: sim, com o papel de Dependente.
 2. ~~Fila: RabbitMQ ou BullMQ?~~ Decidido: Amazon SNS + SQS, na cota gratuita ([ADR 0002](adr/0002-hospedagem-e-infraestrutura.md)).
-3. Conflito offline nas listas: last-write-wins por campo ou CRDT?
-4. Provedor de e-mail com plano gratuito para os lembretes: Resend ou Brevo. Escolha final ao construir a Agenda.
+3. ~~Conflito offline nas listas: last-write-wins por campo ou CRDT?~~ Decidido em 28/12: CRDT, porque nas listas o conflito entre pessoas é a regra ([ADR 0012](adr/0012-anotacao-offline-com-fila-propria.md)). A biblioteca e o desenho ficam para o ADR offline da Rotina, no passo 8 dela, antes da etapa 4.
+4. ~~Provedor de e-mail com plano gratuito para os lembretes: Resend ou Brevo.~~ Decidido em 28/12 pelo [ADR 0008](adr/0008-login-com-supabase-auth-atras-da-acl.md): o SMTP da conta Gmail dedicada ao Ninho, o mesmo do login. O design doc da Agenda confere se o limite diário do Gmail cobre o volume de lembretes.
 5. ~~Formato do relatório do software de gestão financeira para a importação da fase 3.~~ Respondido em 03/12: relatório "Receitas e Despesas" em XLS (detalhes no RF-G-09 do PRD do módulo). O XLS não traz a data original da compra no cartão, só a da fatura.
 6. ~~Onde guardar os backups semanais?~~ Decidido: bucket S3 privado na AWS, com dump criptografado ([ADR 0004](adr/0004-backups-no-s3.md), que substitui o R2 do ADR 0002).
 7. ~~Login: conta Google ou e-mail com link mágico?~~ Decidido em 09/12: e-mail com link mágico. O ADR do login registra as alternativas e como implementar.
-8. Versão do Android dos três celulares, para fechar a versão mínima do app de captura.
-9. Critérios de aceite dos RF-I e dos RF-N: escrever antes da etapa em que cada um entra. Os RF-I já estão no [PRD do módulo Identidade e família](prd/identidade-e-familia.md) (07/12); faltam os RF-N, antes da etapa 5 (Notificações como serviço).
+8. ~~Versão do Android dos três celulares, para fechar a versão mínima do app de captura.~~ Respondido em 28/12: dois no Android 16 e um no Android 15. A versão mínima do app de captura é o Android 15.
+9. ~~Critérios de aceite dos RF-I e dos RF-N: escrever antes da etapa em que cada um entra.~~ Feito: os RF-I estão no [PRD do módulo Identidade e família](prd/identidade-e-familia.md) (07/12), e os RF-N, em [Critérios de aceite das Notificações](#critérios-de-aceite-das-notificações) (28/12).
 10. ~~A numeração das etapas diverge do case (10 no PRD, 12 no case). Qual vale?~~ Decidido em 04/12: vale a do PRD, com 10 etapas; o case foi atualizado (as etapas 8, 9 e 10 do case viraram a 8).
