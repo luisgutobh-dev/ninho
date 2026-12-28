@@ -13,7 +13,7 @@ Vale para qualquer agente de código. O que é só do Claude fica no `CLAUDE.md`
 
 ## Comandos
 
-Ainda não há código. O escopo de fundação cria `scripts/verificar.sh` (rápida; `--tudo` para a completa) e preenche esta seção.
+Ainda não há código. O escopo de fundação cria `scripts/verificar.sh` (rápida; `--tudo` para a completa) e preenche esta seção. O `--mutacao` chega com a Memória de gastos.
 
 O CI confere a documentação em cada PR: links e âncoras entre arquivos e diagramas Mermaid. Para conferir os diagramas antes do PR: `scripts/verificar-mermaid.sh` (pede Node e Chrome, com o caminho em `PUPPETEER_EXECUTABLE_PATH`).
 
