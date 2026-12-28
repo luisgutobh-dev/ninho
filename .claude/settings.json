@@ -9,5 +9,13 @@
   },
   "enabledPlugins": {
     "pipedev@pipedev": true
+  },
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.local)",
+      "Read(.claude/dados-sensiveis.local.txt)",
+      "Read(~/.claude/dados-sensiveis.txt)"
+    ]
   }
 }
