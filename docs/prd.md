@@ -1,6 +1,6 @@
 # PRD: Ninho
 
-10/12/2026 · Proposta, versão 0.10
+28/12/2026 · Proposta, versão 0.11
 
 Documento de requisitos do Ninho, o app da família usado como case de system design. O contexto, a arquitetura e a ordem de construção estão no [case](case.md); o jeito de trabalhar (passos, skills, portões, revisão e ciclo de card) está em [processos.md](processos.md). Este PRD fecha só o que o produto faz e o que a engenharia se obriga a usar.
 
@@ -19,6 +19,7 @@ Documento de requisitos do Ninho, o app da família usado como case de system de
 | 0.8 | 07/12/2026 | [PRD da Identidade e família](prd/identidade-e-familia.md) criado: critérios de aceite dos RF-I ficam lá, e aqui só o ID e uma linha (issue #60) |
 | 0.9 | 09/12/2026 | Login por link mágico no e-mail (pergunta 7); preferências de aviso do RF-I-06 na fase 2, com as Notificações |
 | 0.10 | 10/12/2026 | Provedor de login entra como contexto externo no RNT-01, atrás de uma ACL da Identidade (domínio da Identidade e família, issue #66) |
+| 0.11 | 28/12/2026 | Perguntas 3 (CRDT nas listas), 4 (e-mail pelo SMTP do ADR 0008) e 8 (Android 15 e 16) decididas; app de captura a partir do Android 15 |
 
 ## Resumo
 
@@ -312,7 +313,7 @@ Estes requisitos não vêm do volume do Ninho: uma família de três cabe num Po
 
 ## Plataformas suportadas
 
-- **App Android de captura:** Android 10 ou mais novo, a confirmar com a versão dos três celulares.
+- **App Android de captura:** Android 15 ou mais novo (os três celulares estão no 15 ou no 16, levantamento de 28/12/2026). Como é instalado fora da loja, o acesso a notificações precisa da liberação manual das configurações restritas em todos eles.
 - **PWA no celular:** Chrome no Android, que é o que a família usa; telas a partir de 360 px de largura.
 - **PWA no computador:** as duas últimas versões do Chrome, Edge e Firefox.
 - **Fora:** iPhone e Safari, porque ninguém da família usa (ver Fora de escopo).
@@ -362,11 +363,11 @@ Regra para todas as etapas: um módulo sem uso por 4 semanas volta para a descob
 
 1. ~~O dependente usa o app com conta própria desde o início?~~ Decidido: sim, com o papel de Dependente.
 2. ~~Fila: RabbitMQ ou BullMQ?~~ Decidido: Amazon SNS + SQS, na cota gratuita ([ADR 0002](adr/0002-hospedagem-e-infraestrutura.md)).
-3. Conflito offline nas listas: last-write-wins por campo ou CRDT?
-4. Provedor de e-mail com plano gratuito para os lembretes: Resend ou Brevo. Escolha final ao construir a Agenda.
+3. ~~Conflito offline nas listas: last-write-wins por campo ou CRDT?~~ Decidido em 28/12: CRDT, porque nas listas o conflito entre pessoas é a regra ([ADR 0012](adr/0012-anotacao-offline-com-fila-propria.md)). A biblioteca e o desenho ficam para o ADR offline da Rotina, no passo 8 dela, antes da etapa 4.
+4. ~~Provedor de e-mail com plano gratuito para os lembretes: Resend ou Brevo.~~ Decidido em 28/12 pelo [ADR 0008](adr/0008-login-com-supabase-auth-atras-da-acl.md): o SMTP da conta Gmail dedicada ao Ninho, o mesmo do login. O design doc da Agenda confere se o limite diário do Gmail cobre o volume de lembretes.
 5. ~~Formato do relatório do software de gestão financeira para a importação da fase 3.~~ Respondido em 03/12: relatório "Receitas e Despesas" em XLS (detalhes no RF-G-09 do PRD do módulo). O XLS não traz a data original da compra no cartão, só a da fatura.
 6. ~~Onde guardar os backups semanais?~~ Decidido: bucket S3 privado na AWS, com dump criptografado ([ADR 0004](adr/0004-backups-no-s3.md), que substitui o R2 do ADR 0002).
 7. ~~Login: conta Google ou e-mail com link mágico?~~ Decidido em 09/12: e-mail com link mágico. O ADR do login registra as alternativas e como implementar.
-8. Versão do Android dos três celulares, para fechar a versão mínima do app de captura.
+8. ~~Versão do Android dos três celulares, para fechar a versão mínima do app de captura.~~ Respondido em 28/12: dois no Android 16 e um no Android 15. A versão mínima do app de captura é o Android 15.
 9. Critérios de aceite dos RF-I e dos RF-N: escrever antes da etapa em que cada um entra. Os RF-I já estão no [PRD do módulo Identidade e família](prd/identidade-e-familia.md) (07/12); faltam os RF-N, antes da etapa 5 (Notificações como serviço).
 10. ~~A numeração das etapas diverge do case (10 no PRD, 12 no case). Qual vale?~~ Decidido em 04/12: vale a do PRD, com 10 etapas; o case foi atualizado (as etapas 8, 9 e 10 do case viraram a 8).
