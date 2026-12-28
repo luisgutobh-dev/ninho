@@ -1,6 +1,6 @@
 # Event storming: Identidade e família
 
-10/12/2026 · Process Level, formato do [DDD Crew](https://github.com/ddd-crew/eventstorming-glossary-cheat-sheet) · Rascunho em revisão
+10/12/2026 · Process Level, formato do [DDD Crew](https://github.com/ddd-crew/eventstorming-glossary-cheat-sheet) · Aprovado pelo mantenedor no passo 6 (issue #66, PR #68); revisão de status em 28/12/2026
 
 Sessão feita pelo agente redator e decidida pelo mantenedor, a partir do [PRD do módulo](../prd/identidade-e-familia.md) (RF-I-01 a 06, RNF-I-01 a 04), do [mapa estratégico](../ddd/mapa-estrategico.md) e dos protótipos `Familia` e `FamiliaEstados` ([design](../design/README.md)). Cobre o contexto Identidade e a fronteira dele com o provedor de login.
 
@@ -50,7 +50,8 @@ flowchart LR
 | 6 | `PapelAlterado` | `AlterarPapel`, recusado se deixaria a família sem administrador ou se tornaria administrador um dependente (RF-I-03) | Administrador | Identidade | MVP |
 | 7 | `MembroRemovido` | `RemoverMembro` ou `SairDaFamilia`, com o motivo (removido ou saiu). Recusado para o único administrador (RF-I-03, RF-I-04) | Administrador, ou o próprio membro | Identidade | MVP |
 | 8 | `PerfilAlterado` | `AlterarPerfil`: nome e cor, só do próprio perfil; a cor não pode ser a de outro membro ativo (RF-I-06) | Membro | Identidade | MVP |
-| 9 | `AcessoNegado` | Política "sempre que um pedido chega, confira membro e papel na Identidade" (RNF-I-01, RNF-I-03) | Sistema | Identidade, a pedido de qualquer contexto | Walking skeleton |
+| 9 | `MembroApagado` | `ApagarMembro`, a pedido (RNF-P-15): o nome vira "Ex-membro", e-mail e cor somem e a conta é apagada no provedor de login (D6 do design doc, 24/12/2026) | Administrador, ou o próprio membro pelo perfil | Identidade → todos os contextos que mostram pessoas | MVP |
+| 10 | `AcessoNegado` | Política "sempre que um pedido chega, confira membro e papel na Identidade" (RNF-I-01, RNF-I-03) | Sistema | Identidade, a pedido de qualquer contexto | Walking skeleton |
 
 O convite vencido não tem evento: vencer é passar a data, e quem abre o link confere a data na hora (`AceitarConvite` recusa). Nada no Ninho precisa reagir ao vencimento.
 
@@ -69,7 +70,7 @@ As preferências de aviso (RF-I-06, fase 2) não aparecem aqui: o dado é das No
 
 ## Pontos quentes
 
-1. **Apagamento a pedido versus "com o nome dele" (decidido em 23/12 no [design doc](../design/identidade-e-familia-design-doc.md), D6: o nome vira "Ex-membro").** O RNF-P-15 apaga o membro a pedido; o RF-I-04 mantém o nome no que ele criou. O rascunho assume que o apagamento troca o nome por "Ex-membro" e apaga e-mail e cor, e que os outros contextos não guardam o nome. Confirmar no design doc.
+1. **Apagamento a pedido versus "com o nome dele" (resolvido no [design doc](../design/identidade-e-familia-design-doc.md), D6, aceito em 24/12).** O RNF-P-15 apaga o membro a pedido; o RF-I-04 mantém o nome no que ele criou. O apagamento troca o nome por "Ex-membro", apaga e-mail, cor e a conta no provedor, e publica `MembroApagado`, para que quem guardou o nome em cache o troque por "Ex-membro".
 2. **Link de convite repassado (risco aceito pelo PRD).** O convite não é preso a um e-mail: quem abrir primeiro entra com o papel do convite (RF-I-02, "o administrador manda o link por onde quiser"). A proteção é servir uma vez, vencer em 7 dias e o administrador ver quem entrou.
-3. **Conta que já é membro abre um convite (proposto no design doc, 6.3).** O rascunho recusa e mostra a família dela, como o RF-I-01 faz com "criar outra família".
+3. **Conta que já é membro abre um convite (resolvido no design doc, 6.3).** O Ninho recusa com "Você já faz parte de uma família", e o convite continua pendente, como o RF-I-01 faz com "criar outra família".
 4. **Sessões encerradas na remoção.** A política 1 é reforço; quem garante o RNF-I-03 é a conferência a cada pedido. Se o provedor não encerrar sessões, nada quebra.

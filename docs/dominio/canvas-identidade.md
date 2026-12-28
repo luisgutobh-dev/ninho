@@ -1,6 +1,6 @@
 # Bounded Context Canvas: Identidade
 
-10/12/2026 · Formato do [Bounded Context Canvas do DDD Crew](https://github.com/ddd-crew/bounded-context-canvas) · Rascunho em revisão
+10/12/2026 · Formato do [Bounded Context Canvas do DDD Crew](https://github.com/ddd-crew/bounded-context-canvas) · Aprovado pelo mantenedor no passo 6 (issue #66, PR #68); revisão de status em 28/12/2026
 
 Contexto do módulo Identidade e família, o primeiro a chegar à família. Fontes: [PRD do módulo](../prd/identidade-e-familia.md), [mapa estratégico](../ddd/mapa-estrategico.md), [mapa de contextos](mapa-de-contextos.md) e o [event storming do módulo](event-storming-identidade-e-familia.md).
 
@@ -37,9 +37,9 @@ Dizer a todos os outros contextos quem está usando o Ninho, de que família é 
 | Para quem | Mensagem | Tipo | Fase |
 | --- | --- | --- | --- |
 | Qualquer contexto | Resposta de `QuemEOMembro`: MembroId, papel, FamiliaId, ou negado | Consulta; Published Language da Identidade | Walking skeleton |
-| Todos os contextos que mostram pessoas | `MembroAdicionado`, `PerfilAlterado`, `MembroRemovido` | Evento público, versionado; para mostrar nome e cor, não para autorizar | MVP |
+| Todos os contextos que mostram pessoas | `MembroAdicionado`, `PerfilAlterado`, `MembroRemovido`, `MembroApagado` | Evento público, versionado; para mostrar nome e cor, não para autorizar | MVP |
 | Todos os contextos | `PapelAlterado` | Evento público, versionado; informativo | MVP |
-| Provedor de login | Encerrar as sessões de uma conta | Comando, pela ACL; reforço do RNF-I-03 | MVP |
+| Provedor de login | Encerrar as sessões de uma conta; apagar a conta do membro apagado a pedido (D6) | Comando, pela ACL; reforço do RNF-I-03 | MVP |
 | Auditoria | `AcessoNegado` (MembroId, papel, rota) | Evento interno; alimenta a métrica "acesso fora do papel" | Walking skeleton |
 
 ## Linguagem ubíqua
@@ -78,7 +78,7 @@ Padrão Active Record, como no [mapa estratégico](../ddd/mapa-estrategico.md#pa
 
 ## Premissas
 
-- O provedor de login escolhido no ADR do login entrega link mágico, sessão de 30 dias e recuperação de acesso sem código do Ninho (risco de viabilidade técnica no PRD).
+- O provedor de login escolhido no [ADR 0008](../adr/0008-login-com-supabase-auth-atras-da-acl.md) (Supabase Auth) entrega link mágico, sessão de 30 dias e recuperação de acesso sem código do Ninho (risco de viabilidade técnica no PRD).
 - O dependente entra sozinho pelo link mágico (risco de usabilidade no PRD).
 
 ## Métricas de verificação
