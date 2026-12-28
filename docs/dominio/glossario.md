@@ -1,6 +1,6 @@
 # Ninho: glossário
 
-30/11/2026, revisado em 10/12/2026 · Linguagem ubíqua dos bounded contexts, a mesma na interface, no código e nas issues · Rascunho em revisão
+30/11/2026, revisado em 10/12/2026 · Linguagem ubíqua dos bounded contexts, a mesma na interface, no código e nas issues · seção Identidade aprovada no passo 6 da Identidade e família (issue #66, PR #68); as seções da Conciliação de gastos e da Captura seguem em revisão com a Memória de gastos
 
 Cobre a Memória de gastos (Conciliação de gastos e Captura) e a Identidade e família (Identidade, desde 10/12/2026). Migrado do [PRD do módulo](../prd/memoria-de-gastos.md) em 30/11/2026.
 
@@ -52,7 +52,7 @@ Termos do [event storming](event-storming-identidade-e-familia.md) e do [canvas]
 | Código de entrada | Os 6 dígitos que chegam no mesmo e-mail do link mágico, para digitar no Ninho quando o link abre fora dele (RF-I-05, 10/12/2026). | |
 | Sessão | O tempo em que a pessoa continua entrada no mesmo aparelho sem pedir outro link (RNF-I-02). É do provedor de login. | |
 | Família | A casa que usa o Ninho. Uma conta é membro de uma família só. | `Familia`, `CriarFamilia` → `FamiliaCriada` |
-| Membro | Uma conta dentro da família, com papel e perfil. Ativo ou removido. | `Membro`, `MembroId` |
+| Membro | Uma conta dentro da família, com papel e perfil. Ativo, removido ou apagado (Ex-membro). | `Membro`, `MembroId` |
 | Papel | O que o membro pode fazer: administrador, responsável ou dependente. O administrador é sempre um responsável. | `Papel`, `AlterarPapel` → `PapelAlterado` |
 | Administrador | O responsável que cuida dos membros. A família tem sempre pelo menos um. | |
 | Convite | O link que o administrador manda para alguém entrar na família, já com o papel. Pendente, usado, cancelado ou vencido (7 dias). | `Convite`, `Convidar` → `ConviteCriado`, `CancelarConvite` → `ConviteCancelado`, `AceitarConvite` → `MembroAdicionado` |
