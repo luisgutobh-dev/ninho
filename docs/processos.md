@@ -50,7 +50,11 @@ A ordem e as condições de entrada estão no [roadmap do PRD](prd.md#roadmap).
 - **Numeração:** desde a versão 2.0.0 do pipedev (24/12/2026), a fundação deixou de ser o passo 10 e os passos seguintes desceram um número. Os ADRs aceitos antes disso (0005, 0006, 0007 e 0011) não mudam e citam a numeração antiga: neles, "passo 10" é o escopo de fundação, "passo 11" são os cards e "passo 14" é a operação.
 - **Passo 10:** issues no GitHub e o quadro "Ninho" no GitHub Projects.
 - **Passo 11:** a spec do card, quando precisar, segue o Spec Kit ou o AgileSpec. A ordem de camadas é a do [ADR 0007](adr/0007-ordem-de-desenvolvimento-de-cada-card.md): casos de uso com adaptadores em memória, tela sobre eles, adaptador real com banco de teste, produção. Na revisão, todo PR que cruza uma fronteira de confiança (rota nova, papel, dado da família, integração externa, chamada a LLM) passa pela skill `pipedev:revisao-seguranca-pr`, que lê o modelo de ameaças do Ninho; se o PR muda o modelo de ameaças, a atualização entra no mesmo PR.
-- **Passo 11, execução sem acompanhamento:** limites de turnos e de gasto por card a definir pelo mantenedor. Enquanto não houver números aqui, o agente não roda sozinho.
+- **Passo 11, execução sem acompanhamento:** no máximo 60 turnos e US$ 3 por card, com Sonnet e esforço médio. O mantenedor usa o plano Pro e não quer atingir os limites da janela nem da semana, então:
+  - um card por vez, e no máximo um por janela de 5 horas;
+  - começar só com menos de 50% da janela e menos de 70% da semana usados no `/usage`;
+  - créditos de uso desligados na conta;
+  - os 3 primeiros cards rodam com o mantenedor acompanhando, e o consumo de cada um é anotado aqui para ajustar os números. Feitos: 0 de 3. Até lá, o agente não roda sozinho.
 - **Passo 12:** as release notes são para a família, e a liberação é pessoa a pessoa.
 - **Passo 13:** os SLOs são os dos RNF-P-01 a 03.
 - **Passo 14:** uso, funil e retenção por módulo no PostHog.
