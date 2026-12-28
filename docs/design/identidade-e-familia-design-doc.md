@@ -655,11 +655,17 @@ Conclusão: a escala pressiona primeiro o envio de e-mail (troca para o provedor
 
 - **Domínio:** a maior parte. Família sem administrador (rebaixar e remover o único, sair sendo o único), dependente administrador, cor repetida, convite usado, cancelado e vencido (com relógio fixo, inclusive vencendo às 23h59 no fuso de São Paulo), conta que já é membro aceitando convite, perfil de outro membro.
 - **Casos de uso com adaptadores em memória (ADR 0007):** cada critério de aceite dos RF-I-01 a 06 vira um teste de aplicação. Cada porta tem a suíte de contrato que roda contra o adaptador em memória e contra o real.
-- **Autorização (RNF-I-01):** o teste que enumera as rotas e exige a matriz de três papéis, removido e sem sessão; roda no CI de todos os módulos.
+- **Autorização (RNF-I-01):** o teste que enumera as rotas e exige a matriz de três papéis, removido e sem sessão; roda no CI de todos os módulos. As rotas com id de membro ou de convite têm mais uma linha: o administrador de uma segunda família é negado (seção 10).
 - **Integração com containers reais:** Postgres e Auth da CLI do Supabase (ADR 0005): índice único parcial da conta e da cor, trava da família com dois aceites simultâneos do mesmo convite, verificação de um token real do Auth local, encerramento de sessões pela API admin.
 - **Contrato:** OpenAPI entre PWA e API; esquema `v1` dos eventos públicos.
 - **E2E (poucos):** entrar pelo código, criar a família e ver Hoje (walking skeleton); convidar e aceitar em dois navegadores; remover e ver o próximo pedido do removido negado.
 - **Falha:** provedor de login fora do ar (quem já tem sessão continua até o token de acesso vencer e não renova; o PWA avisa); provedor falhando ao encerrar sessões na remoção (o próximo pedido ainda é negado).
+- **Mutação:** não se aplica. A Identidade é generic no [mapa estratégico](../ddd/mapa-estrategico.md#subdomínios), e a mutação vale só para os cores.
+
+| Teste opcional | Neste módulo | Motivo da recomendação |
+| --- | --- | --- |
+| Propriedades | A decidir (recomendação: não) | As regras são poucas e com casos contáveis (último administrador, cor repetida, estados do convite); os exemplos do domínio já cobrem todos |
+| Acessibilidade nos E2E | A decidir (recomendação: sim) | Login, convite e Família são as telas por onde os três membros entram, inclusive o Dependente; a varredura aproveita os E2E acima |
 
 ## 14. Plano de entrega
 
@@ -682,3 +688,4 @@ Fase 2, com as Notificações: a tela de perfil mostra as preferências de aviso
 2. O perfil casa expõe o Auth da CLI do Supabase pelo Tailscale para o PWA, como faz com o Storage. Confirmar no mesmo spike do ADR 0006 que o link mágico volta para o endereço `*.ts.net` (URL de retorno configurada na pilha `ninho-casa`).
 3. ~~Prazo da auditoria (`historico_membro` e `acesso_negado`).~~ Decidido em 23/12: 12 meses.
 4. O protótipo `Familia` mostra o convite como `ninho.app/c/7KQ2-M9XA`, com 8 caracteres. Com 128 bits, o link fica maior (26 caracteres em base32). O protótipo é só ilustração; ajustar quando a tela for feita.
+5. Os testes opcionais do módulo (seção 13): propriedades e acessibilidade entram? A tabela traz a recomendação de cada um; a decisão é do mantenedor e precisa sair antes dos cards.

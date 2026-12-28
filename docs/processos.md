@@ -40,6 +40,9 @@ A ordem e as condições de entrada estão no [roadmap do PRD](prd.md#roadmap).
   - constitution do Spec Kit;
   - `scripts/verificar.sh`: a rápida roda tipos, lint, dependency-cruiser e os testes dos passos 1 e 2 do [ADR 0007](adr/0007-ordem-de-desenvolvimento-de-cada-card.md), sem Docker; `--tudo` acrescenta os do passo 3 e é a que o CI roda. O hook `Stop` do `.claude/settings.json` entra no mesmo card;
   - CI no GitHub Actions, com fitness functions no dependency-cruiser (RNT-20);
+  - segurança automática: bloqueio de segredo no código e de PR que traz dependência vulnerável, com uma varredura agendada;
+  - autorização por rota: o guarda que nega por padrão e o teste que enumera as rotas, no walking skeleton ([design doc da Identidade](design/identidade-e-familia-design-doc.md#o-guarda-de-autorização));
+  - a mutação não entra na fundação: a Identidade é generic. A ferramenta e o `scripts/verificar.sh --mutacao` chegam com a Memória de gastos, o primeiro módulo core, e a execução semanal no CI começa quando o Ninho estiver em uso;
   - observabilidade com OpenTelemetry e telemetria de tokens do Claude Code;
   - ambiente local espelhando a nuvem pelo [ADR 0005](adr/0005-ambiente-local-espelha-a-nuvem.md): `compose.yaml`, `supabase/config.toml`, `.env.example` e `scripts/dev-up`;
   - infraestrutura base por código pelo [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md): contas, Lightsail, Supabase, segredos e deploy por OIDC; bucket de backups e dump semanal pelo [ADR 0004](adr/0004-backups-no-s3.md);
