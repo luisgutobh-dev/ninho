@@ -1,10 +1,10 @@
 # PRD: Ninho
 
-28/12/2026 · Proposta, versão 0.11
+28/12/2026 · Aceito, versão 1.0
 
 Documento de requisitos do Ninho, o app da família usado como case de system design. O contexto, a arquitetura e a ordem de construção estão no [case](case.md); o jeito de trabalhar (passos, skills, portões, revisão e ciclo de card) está em [processos.md](processos.md). Este PRD fecha só o que o produto faz e o que a engenharia se obriga a usar.
 
-**Status:** proposta em revisão (issue #1).
+**Status:** aceito pelo mantenedor em 28/12/2026. Todas as perguntas em aberto estão decididas ou respondidas; o que mudar daqui em diante entra como nova versão, por PR.
 **Para quem e que decisão apoia:** o mantenedor, para decidir que problema cada módulo resolve, em que ordem os módulos entram e o que a engenharia se obriga a usar.
 
 | Versão | Data | O que mudou |
@@ -20,6 +20,7 @@ Documento de requisitos do Ninho, o app da família usado como case de system de
 | 0.9 | 09/12/2026 | Login por link mágico no e-mail (pergunta 7); preferências de aviso do RF-I-06 na fase 2, com as Notificações |
 | 0.10 | 10/12/2026 | Provedor de login entra como contexto externo no RNT-01, atrás de uma ACL da Identidade (domínio da Identidade e família, issue #66) |
 | 0.11 | 28/12/2026 | Perguntas 3 (CRDT nas listas), 4 (e-mail pelo SMTP do ADR 0008) e 8 (Android 15 e 16) decididas; app de captura a partir do Android 15; critérios de aceite dos RF-N-01 a 06 (pergunta 9) |
+| 1.0 | 28/12/2026 | Aceito pelo mantenedor |
 
 ## Resumo
 
