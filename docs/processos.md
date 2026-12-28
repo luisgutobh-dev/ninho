@@ -1,6 +1,6 @@
 # Processo de construção do Ninho
 
-Processo: [pipedev](https://github.com/luisgutobh-dev/pipedev/blob/main/processo/processo.md) · versão 2.4.0
+Processo: [pipedev](https://github.com/luisgutobh-dev/pipedev/blob/main/processo/processo.md) · versão 2.3.0
 
 O Ninho segue o pipedev, o processo de construção que fica num repositório próprio para servir a qualquer projeto. Os passos, os portões, as skills e os agentes estão lá; este arquivo guarda só o que é do Ninho: os módulos, as adaptações e onde estamos. **Quando os dois divergem, vale a adaptação daqui.** Ao trabalhar num passo, o agente lê as adaptações e o "Onde estamos" daqui e a seção desse passo no processo (skill `pipedev:processo`).
 
@@ -50,7 +50,7 @@ A ordem e as condições de entrada estão no [roadmap do PRD](prd.md#roadmap).
 - **Numeração:** desde a versão 2.0.0 do pipedev (24/12/2026), a fundação deixou de ser o passo 10 e os passos seguintes desceram um número. Os ADRs aceitos antes disso (0005, 0006, 0007 e 0011) não mudam e citam a numeração antiga: neles, "passo 10" é o escopo de fundação, "passo 11" são os cards e "passo 14" é a operação.
 - **Passo 10:** issues no GitHub e o quadro "Ninho" no GitHub Projects.
 - **Passo 11:** a spec do card, quando precisar, segue o Spec Kit ou o AgileSpec. A ordem de camadas é a do [ADR 0007](adr/0007-ordem-de-desenvolvimento-de-cada-card.md): casos de uso com adaptadores em memória, tela sobre eles, adaptador real com banco de teste, produção. Na revisão, todo PR que cruza uma fronteira de confiança (rota nova, papel, dado da família, integração externa, chamada a LLM) passa pela skill `pipedev:revisao-seguranca-pr`, que lê o modelo de ameaças do Ninho; se o PR muda o modelo de ameaças, a atualização entra no mesmo PR.
-- **Passo 11, execução sem acompanhamento:** no máximo 60 turnos e US$ 3 por card, com Sonnet e esforço médio (os padrões do processo). O mantenedor usa o plano Pro e não quer atingir os limites da janela nem da semana, então:
+- **Passo 11, execução sem acompanhamento:** no máximo 60 turnos e US$ 3 por card, com Sonnet e esforço médio. O mantenedor usa o plano Pro e não quer atingir os limites da janela nem da semana, então:
   - um card por vez, e no máximo um por janela de 5 horas;
   - começar só com menos de 50% da janela e menos de 70% da semana usados no `/usage`;
   - créditos de uso desligados na conta;
