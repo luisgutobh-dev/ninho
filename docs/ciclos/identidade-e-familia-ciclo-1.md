@@ -105,7 +105,7 @@ A fundação vem antes. O walking skeleton (5) precisa do 1, do 2 e do ambiente 
   1. Pilha `ninho-casa`, imagem do monólito, Caddy e `scripts/casa-up`.
   2. `tailscale serve` com a regra de acesso, SMTP do Gmail, modelo do e-mail em português e URLs de retorno.
   3. Backup diário criptografado, com restauração testada.
-  4. Deploy buscado pelo PC a cada merge. Migração na casa é só `supabase migration up` (ADR 0006), com um backup logo antes.
+  4. Deploy buscado pelo PC a cada merge. Migração na casa é só `supabase migration up` (ADR 0006), com uma cópia local do banco logo antes (ADR 0014).
 - **5. Walking skeleton (4 cards)**
   1. **Autorização por rota**, que é item da fundação, sobre a primeira rota (`GET /v1/eu`): o guarda global que nega por padrão e o teste que enumera as rotas e quebra o build se faltar uma na matriz. A matriz já cobre os três papéis, o removido e o pedido sem sessão, com membros fictícios nos testes. O card cria `docs/seguranca/modelo-de-ameacas.md` a partir da seção 10 do design doc.
   2. Entrar pelo link ou código, com o contrato OpenAPI entre o PWA e a API e o teste de que as tabelas do Ninho não aparecem na API de dados do Supabase (ADR 0008).
