@@ -38,6 +38,10 @@ node --env-file=.env node_modules/prisma/build/index.js migrate diff --from-conf
 
 Copie o SQL para o arquivo criado, revise e aplique com `scripts/dev-up`. Nunca use `prisma migrate dev`, `prisma migrate deploy` nem `prisma db push`. Se o esquema mudar sem a migração, o `--tudo` falha e mostra o SQL que falta. O `supabase start` direto abre as portas para toda a rede de casa: use sempre o `scripts/dev-up`.
 
+**Gravar log (RNT-15):** só pelo `Registro`, de `src/plataforma/observabilidade/`. Cada linha é um JSON com `nivel`, `traceId`, `modulo` e `familiaId`. A mensagem é um texto fixo e o que varia vai nos dados: `new Registro('identidade').log('convite criado', { familiaId, membroId })`. Só os campos da lista em `registro.ts` aparecem, e a mensagem de um erro é omitida. Nunca ponha nome na mensagem: num texto solto, só o e-mail é mascarado. Para ver os traces, suba com `scripts/dev-up --obs` e abra Explore > Tempo no Grafana.
+
+**Feature flags (RNT-19):** `flagLigada('nome-do-modulo')`, lida da variável `FLAG_NOME_DO_MODULO`. Só `true` liga.
+
 O `--mutacao` chega com a Memória de gastos.
 
 O CI roda `scripts/verificar.sh --tudo` em cada PR e na `main` (check `Verificação do código`), e o PR só entra com ele verde. Ele também confere a documentação: links e âncoras entre arquivos e diagramas Mermaid. Para conferir os diagramas antes do PR: `scripts/verificar-mermaid.sh` (pede Node e Chrome, com o caminho em `PUPPETEER_EXECUTABLE_PATH`).

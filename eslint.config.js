@@ -18,6 +18,11 @@ export default defineConfig(
     },
   },
   {
+    // Todo log passa pelo Registro, que mascara dado pessoal (RNT-15).
+    files: ['src/**/*.ts'],
+    rules: { 'no-console': 'error' },
+  },
+  {
     files: ['pwa/src/**/*.{ts,tsx}'],
     extends: [reactHooks.configs.flat.recommended],
     languageOptions: { globals: globals.browser },
