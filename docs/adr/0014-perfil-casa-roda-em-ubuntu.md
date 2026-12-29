@@ -4,7 +4,7 @@ Data: 28/12/2026
 
 ## Status
 
-Proposta (issue #107). Quando aceita, substitui em parte:
+Aceita em 28/12/2026 (issue #107). Substitui em parte:
 
 - o [ADR 0005](0005-ambiente-local-espelha-a-nuvem.md): a regra "Windows";
 - o [ADR 0006](0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md): a regra "Backup diário", o destino do backup (OneDrive) e, na regra "PC sempre que possível ligado", o que inicia com o Windows.

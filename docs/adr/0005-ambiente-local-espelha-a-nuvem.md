@@ -4,7 +4,7 @@ Data: 04/12/2026
 
 ## Status
 
-Aceita em 10/12/2026. Substitui em parte o [ADR 0002](0002-hospedagem-e-infraestrutura.md): a menção ao LocalStack como emulador local de SNS e SQS (regra "Hexagonal"). O resto do ADR 0002 continua valendo.
+Aceita em 10/12/2026. Substitui em parte o [ADR 0002](0002-hospedagem-e-infraestrutura.md): a menção ao LocalStack como emulador local de SNS e SQS (regra "Hexagonal"). O resto do ADR 0002 continua valendo. Substituída em parte pelo [ADR 0014](0014-perfil-casa-roda-em-ubuntu.md): a regra "Windows".
 
 ## Contexto
 
