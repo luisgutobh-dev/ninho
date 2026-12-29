@@ -74,7 +74,7 @@ Padrão Active Record, como no [mapa estratégico](../ddd/mapa-estrategico.md#pa
 6. Membro removido tem o próximo pedido negado, com ou sem sessão aberta (RF-I-04, RNF-I-03).
 7. O que o membro removido criou continua nos outros módulos, com o nome dele (RF-I-04).
 8. Cada um altera só o próprio perfil, inclusive o administrador (RF-I-06).
-9. Todo pedido sem sessão válida, de membro removido ou fora do papel é negado e registrado (RF-I-05, RNF-I-01).
+9. Todo pedido sem sessão válida, de membro removido ou fora do papel é negado e registrado (RF-I-05, RNF-I-01). Quem foi removido ainda pode entrar, como conta sem família, para aceitar um convite novo (RF-I-04).
 
 ## Premissas
 
