@@ -10,10 +10,11 @@ export saida
 # O Ubuntu do GitHub não deixa o Chrome criar o sandbox; aqui ele só abre o repositório.
 echo '{"args":["--no-sandbox"]}' > "$saida/puppeteer.json"
 
+# Sem embutir fontes: elas vêm da internet, e uma queda lá reprovava diagrama bom.
 conferir() {
   local destino
   destino=$(mktemp -d -p "$saida")
-  if npx -y @mermaid-js/mermaid-cli@12.2.0 -q -p "$saida/puppeteer.json" -i "$1" -o "$destino/saida.md"; then
+  if npx -y @mermaid-js/mermaid-cli@12.2.0 -q --no-font-embed -p "$saida/puppeteer.json" -i "$1" -o "$destino/saida.md"; then
     echo "ok: $1"
   else
     echo "ERRO: diagrama Mermaid inválido em $1" >&2
