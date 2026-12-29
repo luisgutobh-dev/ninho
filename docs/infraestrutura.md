@@ -386,7 +386,7 @@ flowchart LR
         ST[("<b>Armazenamento de objetos</b><br/>[Contêiner: Supabase Storage]<br/>cupons")]
       end
       BK["<b>Backup diário</b><br/>[Nó de infraestrutura: timer do systemd, age, rclone]"]
-      DEP["<b>Deploy</b><br/>[Nó de infraestrutura: timer do systemd]<br/>a cada 10 minutos"]
+      DEP["<b>Deploy</b><br/>[Nó de infraestrutura: timer do systemd]<br/>a cada 4 horas"]
     end
   end
   GD[("<b>Google Drive</b><br/>[Nó: conta do Ninho,<br/>dumps criptografados, 8 semanas]")]

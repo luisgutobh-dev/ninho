@@ -56,7 +56,7 @@ Forças em jogo:
 
 | Opção | Prós | Contras |
 | --- | --- | --- |
-| **O PC busca a `main` sozinho** | Nada entra no PC vindo de fora; sem credencial do GitHub, porque o repositório é público; só instala o que o mantenedor mesclou | Demora alguns minutos; precisa avisar quando falha |
+| **O PC busca a `main` sozinho** | Nada entra no PC vindo de fora; sem credencial do GitHub, porque o repositório é público; só instala o que o mantenedor mesclou | Demora até 4 horas, ou o tempo de rodar um comando quando houver pressa; precisa avisar quando falha |
 | Runner do GitHub instalado no PC | Deploy na hora, com o registro no GitHub | **Eliminatória:** um PR de um fork poderia executar código na máquina com os dados da família |
 | Script rodado à mão | O mais simples | Depende de alguém lembrar; a casa fica para trás da `main` |
 
@@ -82,7 +82,7 @@ Forças em jogo:
 
 **Deploy**
 
-- Um timer olha a `main` a cada 10 minutos. Se há commit novo e todos os checks obrigatórios dele passaram, o PC instala; se algum ainda roda ou falhou, espera. A consulta é anônima e cabe no [limite de 60 por hora](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api).
+- Um timer olha a `main` a cada 4 horas (definido pelo mantenedor em 28/12/2026) e ao ligar o PC. Para não esperar, o mantenedor roda o mesmo script à mão. Se há commit novo e todos os checks obrigatórios dele passaram, o PC instala; se algum ainda roda ou falhou, espera. A consulta é anônima e cabe no [limite de 60 por hora](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api).
 - A cópia do repositório usada no deploy é separada da pasta de desenvolvimento e aponta só para a `main`.
 - Ordem: construir a imagem, fazer um backup, rodar `supabase migration up`, trocar a versão e conferir se a aplicação responde. Se não responder, volta para a imagem anterior.
 - A migração não é desfeita junto com a imagem. Por isso, toda migração precisa funcionar também com a versão anterior do código.
