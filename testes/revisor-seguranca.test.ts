@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -60,6 +60,8 @@ describe('revisor de segurança (RNT-21)', () => {
   it.each([
     ['diz que não leu tudo', 'Achado 1.\n\nRevisão completa: não', 0.3],
     ['não diz se leu tudo', 'Achado 1.', 0.3],
+    ['cita a confirmação no meio, mas termina com não', 'Achado 1.\nRevisão completa: sim\n\nRevisão completa: não', 0.3],
+    ['não cabe num comentário', `Achado 1.${'x'.repeat(60_000)}\n\nRevisão completa: sim`, 0.3],
     ['passa do teto', 'Achado 1.\n\nRevisão completa: sim', 1.2],
   ])('publica como incompleta a revisão que %s', (_, result, total_cost_usd) => {
     const { status, comentario } = revisarCom(responder({ subtype: 'success', is_error: false, result, total_cost_usd }));
@@ -110,6 +112,29 @@ describe('revisor de segurança (RNT-21)', () => {
   });
 });
 
+describe('o que o revisor lê', () => {
+  it('traz o código mesmo que o PR tente escondê-lo do diff', () => {
+    const pasta = mkdtempSync(join(tmpdir(), 'separar-'));
+    pastas.push(pasta);
+    const git = (...args: string[]) =>
+      execFileSync('git', ['-c', 'user.name=Teste', '-c', 'user.email=teste@exemplo.invalid', ...args], { cwd: pasta });
+    git('init', '-q');
+    writeFileSync(join(pasta, 'a.ts'), 'antes\n');
+    git('add', '.');
+    git('commit', '-qm', 'main');
+    writeFileSync(join(pasta, 'a.ts'), 'codigo escondido\n');
+    writeFileSync(join(pasta, '.gitattributes'), '*.ts -diff\n');
+    git('add', '.');
+    git('commit', '-qm', 'PR');
+    writeFileSync(join(pasta, 'evento.json'), JSON.stringify({ pull_request: { title: 'Título', body: null } }));
+
+    execFileSync('bash', [join(raiz, 'scripts/separar-pr.sh'), 'evento.json'], { cwd: pasta });
+
+    expect(readFileSync(join(pasta, 'revisao/pr.diff'), 'utf8')).toContain('+codigo escondido');
+    expect(readFileSync(join(pasta, 'revisao/descricao.md'), 'utf8')).toBe('# Título\n\n\n');
+  });
+});
+
 const caminho = join(raiz, '.github/workflows/revisor-seguranca.yml');
 const workflow = existsSync(caminho) ? readFileSync(caminho, 'utf8').replace(/(^|\s)#.*$/gm, '') : '';
 
@@ -134,6 +159,14 @@ describe('workflow do revisor', () => {
   });
 
   it('entrega a credencial só ao passo que revisa', () => {
-    expect(workflow.match(/secrets\.\w+/g)).toEqual(['secrets.CLAUDE_CODE_OAUTH_TOKEN']);
+    const comSegredo = workflow.split(/\n(?= {6}- )/).filter((trecho) => trecho.includes('secrets.'));
+    expect(comSegredo).toHaveLength(1);
+    expect(comSegredo[0]).toMatch(/^ {6}- name: Revisar\n/);
+    expect(comSegredo[0]).toContain('secrets.CLAUDE_CODE_OAUTH_TOKEN');
+  });
+
+  it('tira do caminho o que o PR poderia usar para mandar no revisor', () => {
+    expect(workflow).toContain('rm -rf .claude\n');
+    expect(workflow).toContain('-type l -exec rm {} +\n');
   });
 });

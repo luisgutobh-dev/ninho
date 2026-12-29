@@ -44,9 +44,10 @@ jobs:
       - name: Separar o que será revisado
         working-directory: ninho
         run: |
-          mkdir revisao
-          git diff HEAD^1 HEAD > revisao/pr.diff
-          jq -r '"# " + .pull_request.title + "\n\n" + (.pull_request.body // "")' "$GITHUB_EVENT_PATH" > revisao/descricao.md
+          scripts/separar-pr.sh "$GITHUB_EVENT_PATH"
+          # Configuração e atalho do PR não chegam ao revisor. O que mudou neles continua no diff.
+          rm -rf .claude
+          find . -path ./.git -prune -o -type l -exec rm {} +
       - name: Revisar
         id: revisar
         timeout-minutes: 15 # menor que o do job, para sobrar tempo de avisar no PR
