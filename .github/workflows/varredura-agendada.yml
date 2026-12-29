@@ -1,0 +1,24 @@
+name: Varredura agendada
+
+# Pega a vulnerabilidade publicada depois do merge. O que achar vira alerta na
+# aba de segurança; a execução não fica vermelha por isso.
+on:
+  schedule:
+    - cron: "30 12 * * 1" # segunda-feira, 9h30 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependencias:
+    permissions:
+      actions: read
+      contents: read
+      security-events: write # envia o resultado para a aba de segurança
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@b063649de1d90608953d3544d68935524358a428 # v2.8.1
+    with:
+      scan-args: |-
+        --lockfile=package-lock.json
+      fail-on-vuln: false
+      upload-sarif: true
