@@ -33,7 +33,7 @@ Jornada da pessoa, do endereço do Ninho até cuidar da família. A fundação s
 | | | | Trocar papel (RF-I-03); apagar a pedido (RNF-P-15) | Nome e cor (RF-I-06) |
 | **— corte C (5 semanas): o MVP inteiro do PRD —** | | | | |
 
-O corte A não atravessa a jornada inteira, como a regra do story map pede: a fundação toma 13 dos 17 cards. Ele entrega a parte que prova a arquitetura e a esteira, para uma pessoa só, o administrador.
+O corte A não atravessa a jornada inteira, como a regra do story map pede: a fundação toma 12 dos 16 cards. Ele entrega a parte que prova a arquitetura e a esteira, para uma pessoa só, o administrador.
 
 ## 4. Solução
 
@@ -51,7 +51,7 @@ Já descrita no design doc, que este pitch não repete:
 | --- | --- |
 | **O link e o código pelo endereço do Tailscale, no Android:** URL de retorno, navegador interno do app de e-mail e PWA instalado nunca foram testados juntos | Spike S1, antes do ciclo |
 | Token validado pelas chaves públicas: exige chave de assinatura assimétrica na CLI do Supabase (ADR 0008) | Spike S1; se a CLI não oferecer, o backend valida com o segredo do projeto, como o ADR já prevê |
-| **O PC do mantenedor agora é Ubuntu, e os ADRs 0005 e 0006 foram escritos para Windows com WSL:** o Agendador de Tarefas não existe, e o OneDrive não tem cliente oficial para Linux | Backup decidido pelo mantenedor em 28/12/2026: Google Drive da conta Gmail do Ninho, enviado pelo rclone. Registrado no [ADR 0014](../adr/0014-perfil-casa-roda-em-ubuntu.md) |
+| **O PC do mantenedor agora é Ubuntu, e os ADRs 0005 e 0006 foram escritos para Windows com WSL:** o Agendador de Tarefas não existe, e o OneDrive não tem cliente oficial para Linux | Inicialização e deploy no [ADR 0014](../adr/0014-perfil-casa-roda-em-ubuntu.md). O backup saiu deste ciclo em 29/12/2026, porque o Google exige site e política de privacidade para publicar o aplicativo ([ADR 0015](../adr/0015-backup-da-casa-espera-a-memoria-de-gastos.md)) |
 | A fundação crescer sem fim | Lista fechada na seção 7; o que não está nela não entra neste ciclo |
 | Um agente rodar um comando de desenvolvimento na pilha com dados reais | Resolvido no shaping: pilha `ninho-casa` separada, e os scripts de desenvolvimento recusam esse `project_id` (ADR 0006) |
 | Prisma e migrações da CLI do Supabase divergirem | Resolvido no shaping: o CI confere que o `prisma migrate diff` sai vazio (ADR 0010) |
@@ -74,6 +74,7 @@ Fora por decisões anteriores:
 - Preferências de aviso (RF-I-06): fase 2, com as Notificações.
 - Nuvem: Lightsail, Vercel, Supabase da nuvem, deploy por OIDC, S3 e controles de custo da AWS entram antes da mudança para a nuvem (ADR 0006).
 - Testes de mutação: chegam com a Memória de gastos.
+- Backup da casa ([#123](https://github.com/luisgutobh-dev/ninho/issues/123), era o card 4.3): adiado pelo mantenedor em 29/12/2026 para antes do primeiro gasto real ([ADR 0015](../adr/0015-backup-da-casa-espera-a-memoria-de-gastos.md)). Os outros cards mantêm o número.
 
 ## 7. Escopos
 
@@ -84,7 +85,7 @@ A fundação vem antes. O walking skeleton (5) precisa do 1, do 2 e do ambiente 
 | 1 | Fundação: repositório que se verifica sozinho | RNT-02, RNT-20 | `scripts/verificar.sh` passa; um import proibido entre módulos faz o build falhar | 3 |
 | 2 | Fundação: CI e segurança automática | RNT-20, RNT-21, RNF-P-09 | Um PR com teste quebrado, segredo ou dependência vulnerável não pode ser mesclado; num PR com a etiqueta, o revisor comenta | 3 |
 | 3 | Fundação: ambiente local e observabilidade | RNT-15, RNT-19, RNT-24 | `scripts/dev-up` sobe tudo; um pedido aparece como trace, sem dado pessoal no log | 3 |
-| 4 | Fundação: a casa no ar (infraestrutura nova) | RNT-21, RNF-P-08, RNF-P-09, RNF-P-10, RNF-P-11 | O PWA abre no celular pelo Tailscale; um merge na `main` chega à casa sozinho; o backup é restaurado numa pilha descartável | 4 |
+| 4 | Fundação: a casa no ar (infraestrutura nova) | RNT-21, RNF-P-08, RNF-P-09, RNF-P-11 | O PWA abre no celular pelo Tailscale; um merge na `main` chega à casa sozinho | 3 |
 | 5 | Walking skeleton: entrar e criar a família | RF-I-05, RF-I-01, RNF-I-01, RNF-I-02 | No celular, o Responsável A entra pelo código, cria a família e vê a tela Hoje vazia; um pedido sem sessão é negado | 4 |
 
 **O que cada escopo contém** (lista fechada; cada item é um card, com a issue dele):
@@ -101,11 +102,10 @@ A fundação vem antes. O walking skeleton (5) precisa do 1, do 2 e do ambiente 
   1. [#118](https://github.com/luisgutobh-dev/ninho/issues/118) `supabase/config.toml`, `compose.yaml`, `.env.example`, `scripts/dev-up` e o README de como subir, com a conferência de migrações do ADR 0010 no CI.
   2. [#119](https://github.com/luisgutobh-dev/ninho/issues/119) OpenTelemetry, logs em JSON mascarados e feature flags por variável de ambiente.
   3. [#120](https://github.com/luisgutobh-dev/ninho/issues/120) Telemetria de tokens do Claude Code.
-- **4. A casa no ar (4 cards)**
+- **4. A casa no ar (3 cards)**
   1. [#121](https://github.com/luisgutobh-dev/ninho/issues/121) Pilha `ninho-casa`, imagem do monólito, Caddy e `scripts/casa-up`.
   2. [#122](https://github.com/luisgutobh-dev/ninho/issues/122) `tailscale serve` com a regra de acesso, SMTP do Gmail, modelo do e-mail em português e URLs de retorno.
-  3. [#123](https://github.com/luisgutobh-dev/ninho/issues/123) Backup diário criptografado, com restauração testada.
-  4. [#124](https://github.com/luisgutobh-dev/ninho/issues/124) Deploy buscado pelo PC a cada merge. Migração na casa é só `supabase migration up` (ADR 0006), com uma cópia local do banco logo antes (ADR 0014).
+  3. [#124](https://github.com/luisgutobh-dev/ninho/issues/124) (card 4.4) Deploy buscado pelo PC a cada merge. Migração na casa é só `supabase migration up` (ADR 0006), com uma cópia local do banco logo antes (ADR 0014).
 - **5. Walking skeleton (4 cards)**
   1. [#125](https://github.com/luisgutobh-dev/ninho/issues/125) **Autorização por rota**, que é item da fundação, sobre a primeira rota (`GET /v1/eu`): o guarda global que nega por padrão e o teste que enumera as rotas e quebra o build se faltar uma na matriz. A matriz já cobre os três papéis, o removido e o pedido sem sessão, com membros fictícios nos testes. O card cria `docs/seguranca/modelo-de-ameacas.md` a partir da seção 10 do design doc.
   2. [#126](https://github.com/luisgutobh-dev/ninho/issues/126) Entrar pelo link ou código, com o contrato OpenAPI entre o PWA e a API e o teste de que as tabelas do Ninho não aparecem na API de dados do Supabase (ADR 0008).
@@ -125,7 +125,6 @@ Nenhuma destas peças existe ainda. Tudo custa US$ 0 e é descrito por código o
 | `tailscale serve` e a regra de acesso que só libera as portas publicadas (ADR 0013) | 4 |
 | SMTP da conta Gmail dedicada, com a senha de app como segredo (ADR 0008) | 4 |
 | Deploy a cada merge: um agendador no PC busca a versão nova da `main` com o CI verde e a instala, com aviso quando falhar | 4 |
-| Backup diário criptografado no Google Drive da conta Gmail do Ninho, pelo rclone, 8 semanas, com restauração testada | 4 |
 
 O Storage não entra: a Identidade não guarda arquivos.
 
@@ -137,8 +136,7 @@ O Storage não entra: a Identidade não guarda arquivos.
 | --- | --- | --- |
 | S1 ([#111](https://github.com/luisgutobh-dev/ninho/issues/111)). No Android, com o PWA instalado pelo endereço do Tailscale, dá para entrar pelo link e pelo código, e a CLI do Supabase assina o token com chave assimétrica? | 1 dia, antes do ciclo, nos celulares dos três membros (ADR 0008) e numa pilha sem dados reais | Se só o código funcionar, o link fica para o computador; se nenhum funcionar, o ADR 0008 volta a ser discutido antes do ciclo |
 
-- [x] Aceite do [ADR 0014](../adr/0014-perfil-casa-roda-em-ubuntu.md), o PC em Ubuntu: inicialização, backup e deploy (mantenedor, 28/12/2026)
-- [ ] Aplicativo do rclone registrado e publicado no Google, com um envio que ainda funcione depois de 8 dias (mantenedor, antes do ciclo). No modo de teste, o acesso expira em uma semana; se não der para publicar, o destino do backup volta a ser decidido
+- [x] Aceite do [ADR 0014](../adr/0014-perfil-casa-roda-em-ubuntu.md), o PC em Ubuntu: inicialização e deploy (mantenedor, 28/12/2026)
 - [ ] Conta Gmail dedicada ao Ninho, com verificação em duas etapas e senha de app (mantenedor, antes do spike S1)
 - [ ] Tailscale no PC e nos celulares dos três membros (mantenedor, antes do spike S1)
 - [x] Pitch aprovado (mantenedor, 28/12/2026)
@@ -154,9 +152,9 @@ Ritmo hipotético de 6 cards por semana (seção 2).
 | B. Os três com conta | A, mais convite, tela Família, remoção e a entrada dos três | 22 | ~3,7 → apetite de **4 semanas** | As 3 contas, e a Memória de gastos liberada |
 | C. MVP inteiro do PRD | B, mais troca de papel, perfil e apagamento | 27 | 4,5 → apetite de **5 semanas** | O módulo completo |
 
-**Escolhida: A** (mantenedor, 28/12/2026). Cabe: 17 cards ÷ 6 por semana = ~2,8 semanas. A escolha foi feita com uma estimativa de 15 cards; ao listar os cards um a um, a conta subiu para 17, e a folga caiu para cerca de 1 card.
+**Escolhida: A** (mantenedor, 28/12/2026). Cabe: 17 cards ÷ 6 por semana = ~2,8 semanas. A escolha foi feita com uma estimativa de 15 cards; ao listar os cards um a um, a conta subiu para 17, e a folga caiu para cerca de 1 card. Em 29/12/2026 o backup saiu do ciclo: ficam 16 cards, ~2,7 semanas, com folga de cerca de 2.
 
-**Se faltar tempo**, a proposta é cortar nesta ordem: telemetria de tokens e revisor automático de PR (a revisão de segurança continua sendo feita à mão). Os dois são itens da fundação, então o corte é decidido pelo mantenedor e vira adaptação em [`processos.md`](../processos.md#adaptações). Não se corta a autorização por rota, o CI nem o backup.
+**Se faltar tempo**, a proposta é cortar nesta ordem: telemetria de tokens e revisor automático de PR (a revisão de segurança continua sendo feita à mão). Os dois são itens da fundação, então o corte é decidido pelo mantenedor e vira adaptação em [`processos.md`](../processos.md#adaptações). Não se corta a autorização por rota nem o CI.
 
 ## 11. Hill chart
 

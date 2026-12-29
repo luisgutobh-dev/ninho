@@ -11,6 +11,8 @@ Aceita em 28/12/2026 (issue #107). Substitui em parte:
 
 O resto dos dois continua valendo.
 
+Substituída em parte pelo [ADR 0015](0015-backup-da-casa-espera-a-memoria-de-gastos.md): a seção "Backup", o aviso de falha do backup e o teste de restauração antes de a família começar.
+
 ## Contexto
 
 Os ADRs 0005 e 0006 foram escritos para um PC com Windows, WSL 2 e Docker Desktop. Desde 23/12/2026 o PC do mantenedor roda Ubuntu, sem Windows. Três regras deixaram de funcionar: a pilha que inicia com o Windows, o backup pelo Agendador de Tarefas e a pasta sincronizada do OneDrive, que não tem cliente oficial para Linux. E uma pergunta nunca foi respondida: como uma versão nova chega à casa depois do merge.
