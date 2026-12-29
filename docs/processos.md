@@ -1,6 +1,6 @@
 # Processo de construção do Ninho
 
-Processo: [pipedev](https://github.com/luisgutobh-dev/pipedev/blob/main/processo/processo.md) · versão 2.7.0
+Processo: [pipedev](https://github.com/luisgutobh-dev/pipedev/blob/main/processo/processo.md) · versão 2.7.1
 
 O Ninho segue o pipedev, o processo de construção que fica num repositório próprio para servir a qualquer projeto. Os passos, os portões, as skills e os agentes estão lá; este arquivo guarda só o que é do Ninho: os módulos, as adaptações e onde estamos. **Quando os dois divergem, vale a adaptação daqui.** Ao trabalhar num passo, o agente lê as adaptações e o "Onde estamos" daqui e a seção desse passo no processo (skill `pipedev:processo`).
 
@@ -51,13 +51,22 @@ A ordem e as condições de entrada estão no [roadmap do PRD](prd.md#roadmap).
   - walking skeleton: login → família → tela inicial vazia, com papéis, já em hexagonal. Ele é a primeira fatia da Identidade e família, e não uma tela descartável; as fatias seguintes do módulo (convite, troca de papel, remoção, perfil) completam o MVP dele.
 - **Escopo de fundação, etapa em casa ([ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md)):** a Identidade e família e, em seguida, a Memória de gastos começam rodando no PC do mantenedor, no perfil casa. Nessa etapa, a fundação entrega CI, fitness functions, ambiente local, perfil casa e deploy buscado pelo próprio PC a cada merge ([ADR 0014](adr/0014-perfil-casa-roda-em-ubuntu.md)). O backup da casa sai da fundação e chega antes do primeiro gasto real ([ADR 0015](adr/0015-backup-da-casa-espera-a-memoria-de-gastos.md)); a infraestrutura de nuvem, o deploy por OIDC e os controles de custo da AWS entram antes da mudança para a nuvem, que acontece quando a fase 2 for começar.
 - **Numeração:** desde a versão 2.0.0 do pipedev (24/12/2026), a fundação deixou de ser o passo 10 e os passos seguintes desceram um número. Os ADRs aceitos antes disso (0005, 0006, 0007 e 0011) não mudam e citam a numeração antiga: neles, "passo 10" é o escopo de fundação, "passo 11" são os cards e "passo 14" é a operação.
-- **Passo 10:** issues no GitHub e o quadro "Ninho" no GitHub Projects. As etiquetas de estado do processo (`card`, `pronto`, `em-andamento`, `em-revisao`) valem desde o primeiro card. Um card nasce só com `card`; `pronto` entra depois que o mantenedor o revisa, e é aí que o lead time começa a contar. Os da fundação levam também `fundacao`. Depois dos 3 primeiros, o ritmo medido substitui a hipótese de 6 cards por semana do [pitch](ciclos/identidade-e-familia-ciclo-1.md#2-apetite).
+- **Passo 10:** issues no GitHub e o quadro "Ninho" no GitHub Projects. As etiquetas de estado do processo (`card`, `pronto`, `em-andamento`, `em-revisao`) valem desde o primeiro card. Um card nasce só com `card`; `pronto` entra depois que o mantenedor o revisa, e é aí que o lead time começa a contar. Os da fundação levam também `fundacao`. Medido nos 3 primeiros (29/12/2026):
+
+  | Card | Lead time | Minutos do mantenedor |
+  | --- | --- | --- |
+  | 1.1 ([#131](https://github.com/luisgutobh-dev/ninho/pull/131)) | 13 min | 15 |
+  | 1.2 ([#132](https://github.com/luisgutobh-dev/ninho/pull/132)) | 26 min | 20 |
+  | 1.3 ([#133](https://github.com/luisgutobh-dev/ninho/pull/133)) | 4h36 | 25 |
+  | **Mediana** | **26 min** | **20** |
+
+  A hipótese de 6 cards por semana do [pitch](ciclos/identidade-e-familia-ciclo-1.md#2-apetite) continua: os três foram feitos no mesmo dia, são pequenos, sem tela nem banco, e não representam os próximos. O ritmo é revisto no fim do escopo 3.
 - **Passo 11:** a spec do card, quando precisar, segue o Spec Kit ou o AgileSpec. A ordem de camadas é a do [ADR 0007](adr/0007-ordem-de-desenvolvimento-de-cada-card.md): casos de uso com adaptadores em memória, tela sobre eles, adaptador real com banco de teste, produção. Na revisão, todo PR que cruza uma fronteira de confiança (rota nova, papel, dado da família, integração externa, chamada a LLM) passa pela skill `pipedev:revisao-seguranca-pr`, que lê o modelo de ameaças do Ninho; se o PR muda o modelo de ameaças, a atualização entra no mesmo PR.
 - **Passo 11, execução sem acompanhamento:** no máximo 60 turnos e US$ 3 por card, com Sonnet e esforço médio. O mantenedor usa o plano Pro e não quer atingir os limites da janela nem da semana, então:
   - um card por vez, e no máximo um por janela de 5 horas;
   - começar só com menos de 50% da janela e menos de 70% da semana usados no `/usage`;
   - créditos de uso desligados na conta;
-  - os 3 primeiros cards rodam com o mantenedor acompanhando, e o consumo de cada um é anotado aqui para ajustar os números. Feitos: 0 de 3. Até lá, o agente não roda sozinho.
+  - os 3 primeiros cards rodaram com o mantenedor acompanhando (3 de 3, em 29/12/2026), mas numa conversa na nuvem, sem medir turnos, tokens nem custo. Por isso os números acima ainda não foram calibrados, e **o agente continua sem rodar sozinho** até um card ter o consumo medido e anotado aqui.
 - **Passo 12:** as release notes são para a família, e a liberação é pessoa a pessoa.
 - **Passo 13:** os SLOs são os dos RNF-P-01 a 03.
 - **Passo 14:** uso, funil e retenção por módulo no PostHog.
@@ -76,8 +85,8 @@ O primeiro módulo a passar pela fase B é a Identidade e família, e é no pitc
 | 7 | Feito (24/12): [design doc](design/identidade-e-familia-design-doc.md) aceito, com o nível 3 em hexagonal e as decisões D3 a D6 do mantenedor (issue #69) |
 | 8 | Feito (24/12): [ADR 0008](adr/0008-login-com-supabase-auth-atras-da-acl.md) aceito, provedor do link mágico (issue #70); [ADR 0013](adr/0013-dependente-entra-no-tailscale-da-casa.md), dependente no Tailscale do perfil casa. [ADR 0014](adr/0014-perfil-casa-roda-em-ubuntu.md), PC de casa em Ubuntu (inicialização e deploy), aceito em 28/12, e [ADR 0015](adr/0015-backup-da-casa-espera-a-memoria-de-gastos.md), backup da casa adiado, em 29/12 |
 | 9 | Feito (28/12): pitch do [ciclo 1](ciclos/identidade-e-familia-ciclo-1.md) aprovado, com o escopo de fundação; apetite de 3 semanas, fundação e login (issue #105) |
-| 10 | Em andamento (29/12): os 16 cards ([#112](https://github.com/luisgutobh-dev/ninho/issues/112) a [#128](https://github.com/luisgutobh-dev/ninho/issues/128)) e o teste rápido S1 ([#111](https://github.com/luisgutobh-dev/ninho/issues/111)) estão no [milestone do ciclo 1](https://github.com/luisgutobh-dev/ninho/milestone/1). O mantenedor revisou os três do escopo 1; faltam os outros 13. O backup (#123) saiu do ciclo (ADR 0015) |
-| 11 | Em andamento (29/12): só os três cards do escopo 1, que tornam o repositório capaz de se verificar sozinho. Os outros esperam o S1 |
+| 10 | Em andamento (29/12): os 16 cards ([#112](https://github.com/luisgutobh-dev/ninho/issues/112) a [#128](https://github.com/luisgutobh-dev/ninho/issues/128)) estão no [milestone do ciclo 1](https://github.com/luisgutobh-dev/ninho/milestone/1). O mantenedor revisou os três do escopo 1; faltam os outros 13. O backup (#123) saiu do ciclo (ADR 0015). O teste rápido S1 está [respondido](https://github.com/luisgutobh-dev/ninho/issues/111#issuecomment-8200706525): link e código funcionam no Android do mantenedor |
+| 11 | Em andamento (29/12): só os três cards do escopo 1, que tornam o repositório capaz de se verificar sozinho. Os três estão mesclados; os outros esperam a revisão do mantenedor |
 | 12 a 14 | Não começados |
 
 **Memória de gastos (03/12/2026)**
