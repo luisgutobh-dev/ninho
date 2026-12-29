@@ -18,13 +18,14 @@ O monólito NestJS fica em `src/` e o PWA em `pwa/`, no mesmo repositório (npm 
 | Comando | O que faz |
 | --- | --- |
 | `npm ci` | Instala as dependências dos dois |
-| `scripts/verificar.sh` | Verificação rápida: tipos, lint e testes, sem Docker. Rode antes de todo PR |
+| `scripts/verificar.sh` | Verificação rápida: tipos, lint, fronteiras do ADR 0011 e testes, sem Docker. Rode antes de todo PR |
 | `scripts/verificar.sh --tudo` | A completa. Por enquanto roda o mesmo que a rápida; os testes com Docker entram com o ambiente local (card 3.1) |
 | `npm run start:dev` | Sobe o monólito com recarga em `http://127.0.0.1:3000` (rota de saúde: `/saude`) |
 | `npm run dev` | Sobe o PWA em `http://localhost:5173` |
 | `npm run build` | Gera `dist/` (monólito) e `pwa/dist/` (PWA) |
+| `npm run fronteiras` | Só as seis regras de fronteira, em `.dependency-cruiser.cjs`; `testes/fronteiras.test.ts` prova que cada uma falha |
 
-As regras de fronteira do ADR 0011 entram na verificação com o card 1.2. O `--mutacao` chega com a Memória de gastos.
+O `--mutacao` chega com a Memória de gastos.
 
 O CI confere a documentação em cada PR: links e âncoras entre arquivos e diagramas Mermaid. Para conferir os diagramas antes do PR: `scripts/verificar-mermaid.sh` (pede Node e Chrome, com o caminho em `PUPPETEER_EXECUTABLE_PATH`).
 
