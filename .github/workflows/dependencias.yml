@@ -1,0 +1,24 @@
+name: Dependências
+
+# Sem filtro de caminhos: check obrigatório que não roda deixa o PR travado.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dependencias:
+    # A regra da main exige este nome. Se mudar aqui, mude lá.
+    name: Dependências vulneráveis
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          # O padrão da action olha só runtime. Ferramenta de build comprometida também alcança o repositório.
+          fail-on-scopes: runtime, development, unknown
