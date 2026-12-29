@@ -17,6 +17,7 @@
     "build": "nest build && npm run build --workspace pwa",
     "tipos": "tsc --noEmit && npm run tipos --workspace pwa",
     "lint": "eslint --max-warnings 0 .",
+    "fronteiras": "depcruise src --config .dependency-cruiser.cjs",
     "test": "vitest run"
   },
   "dependencies": {
@@ -33,6 +34,7 @@
     "@types/express": "^5.0.6",
     "@types/node": "^22.20.8",
     "@types/supertest": "^7.2.1",
+    "dependency-cruiser": "^18.9.1",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.1",

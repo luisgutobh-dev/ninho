@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Verificação do repositório (RNT-20). Roda tudo e no fim diz o que falhou.
-#   scripts/verificar.sh         rápida: tipos, lint e testes, sem Docker
+#   scripts/verificar.sh         rápida: tipos, lint, fronteiras e testes, sem Docker
 #   scripts/verificar.sh --tudo  completa, a que o CI vai rodar (card #115); ganha os testes com Docker no card #118
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -28,6 +28,7 @@ passo() {
 
 passo tipos npm run --silent tipos
 passo lint npm run --silent lint
+passo fronteiras npm run --silent fronteiras
 passo testes npm run --silent test
 
 if [ ${#falhas[@]} -gt 0 ]; then
