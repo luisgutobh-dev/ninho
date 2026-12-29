@@ -40,7 +40,7 @@ O corte A não atravessa a jornada inteira, como a regra do story map pede: a fu
 Já descrita no design doc, que este pitch não repete:
 
 - **Entrar:** o PWA pede o link e o código ao provedor de login e troca um dos dois pela sessão ([6.1](../design/identidade-e-familia-design-doc.md#61-entrar-e-recuperar-o-acesso-rf-i-05)).
-- **Criar a família:** conta sem família informa o nome e vira administrador ([6.2](../design/identidade-e-familia-design-doc.md#62-criar-a-família-rf-i-01)).
+- **Criar a família:** conta sem família informa o nome da família e o próprio nome e vira administrador ([6.2](../design/identidade-e-familia-design-doc.md#62-criar-a-família-rf-i-01)).
 - **Cada pedido:** o guarda global nega por padrão e pergunta à Identidade quem é o membro ([o guarda](../design/identidade-e-familia-design-doc.md#o-guarda-de-autorização)).
 - **Onde roda:** no PC do mantenedor, no perfil casa, pelo Tailscale ([perfil casa](../infraestrutura.md#perfil-casa-a-família-usa-o-mvp-no-pc-antes-da-nuvem)). A nuvem fica para depois (ADR 0006).
 - **Ordem:** o walking skeleton passa pelos quatro passos do ADR 0007 de uma vez, atrás da flag `identidade-e-familia`.

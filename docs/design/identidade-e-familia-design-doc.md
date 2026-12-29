@@ -1,6 +1,6 @@
 # Design doc: Identidade e família
 
-24/12/2026 · Aceito, versão 1.0
+29/12/2026 · Aceito, versão 1.1 (1.0 em 24/12; a 1.1 pede o nome da pessoa ao criar a família, seção 6.2)
 
 Como construir o que o [PRD da Identidade e família](../prd/identidade-e-familia.md) pede. Parte do que já foi decidido: o domínio do módulo ([event storming](../dominio/event-storming-identidade-e-familia.md), [canvas da Identidade](../dominio/canvas-identidade.md), [glossário](../dominio/glossario.md#identidade) e [mapa de contextos](../dominio/mapa-de-contextos.md)), os ADRs [0002](../adr/0002-hospedagem-e-infraestrutura.md), [0005](../adr/0005-ambiente-local-espelha-a-nuvem.md), [0006](../adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md), [0007](../adr/0007-ordem-de-desenvolvimento-de-cada-card.md), [0008](../adr/0008-login-com-supabase-auth-atras-da-acl.md), [0009](../adr/0009-front-pwa-em-react-com-vite.md), [0010](../adr/0010-acesso-a-dados-com-prisma.md), [0011](../adr/0011-fronteira-entre-modulos.md) e [0013](../adr/0013-dependente-entra-no-tailscale-da-casa.md), e os protótipos `Familia` e `FamiliaEstados` ([design](README.md)). Para cada decisão ainda aberta, mostra as alternativas e uma recomendação; a escolha é do mantenedor, e as que pedem ADR estão marcadas na seção 8.
 
@@ -375,8 +375,8 @@ sequenceDiagram
 ### 6.2 Criar a família (RF-I-01)
 
 1. A tela Criar família só aparece para conta sem família.
-2. `POST /v1/familia { nome }` com `@SemFamilia()`. O caso de uso confere se a criação de família está aberta nesta instalação (D5), se a conta já é membro ativo (se for, 409 com a família dela) e se o nome não está vazio (422 apontando o campo).
-3. Na mesma transação: cria a família, o membro com papel `administrador` e a primeira cor livre, grava `FamiliaCriada` e o histórico.
+2. `POST /v1/familia { nome, seuNome }` com `@SemFamilia()`: a tela pede o nome da família e o da pessoa, porque todo Perfil tem nome (decidido pelo mantenedor em 29/12/2026). O caso de uso confere se a criação de família está aberta nesta instalação (D5), se a conta já é membro ativo (se for, 409 com a família dela) e se os dois nomes são válidos: família de 1 a 60 caracteres, pessoa de 1 a 40 (422 apontando o campo).
+3. Na mesma transação: cria a família, o membro com papel `administrador`, o nome informado e a primeira cor livre, grava `FamiliaCriada` e o histórico.
 4. O índice único parcial em `membro(conta_id)` fecha a corrida de dois toques seguidos.
 
 ### 6.3 Convidar e aceitar (RF-I-02, RNF-I-04)

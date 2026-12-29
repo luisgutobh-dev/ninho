@@ -29,6 +29,9 @@ button,input{font-family:inherit}
       <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5C5248">Nome da família
         <input value="{{familyName}}" onChange="{{onFamilyName}}" placeholder="Ex.: Nossa casa" style="height: 52px; padding: 0 14px; box-sizing: border-box; border: 1px solid #E6DED3; border-radius: 14px; background: #FFFFFF; color: #2B2620; font-size: 16px; font-weight: 400">
       </label>
+      <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #5C5248">Seu nome
+        <input value="{{ownerName}}" onChange="{{onOwnerName}}" placeholder="Como a família vai ver você" style="height: 52px; padding: 0 14px; box-sizing: border-box; border: 1px solid #E6DED3; border-radius: 14px; background: #FFFFFF; color: #2B2620; font-size: 16px; font-weight: 400">
+      </label>
       <div style="padding: 14px 16px; border-radius: 16px; background: #F1EBE2; display: flex; gap: 12px; align-items: flex-start">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2F6B4F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
         <span style="font-size: 14px; line-height: 1.45; color: #3D3630">Quem cria a família vira <strong>responsável administrador</strong>: convida pessoas, troca papéis e remove membros.</span>
@@ -252,6 +255,7 @@ const preset = (props && props.preset) || 'membros';
 this.state = {
 screen: preset === 'criar' ? 'criar' : (preset === 'perfil' ? 'perfil' : 'membros'),
 familyName: preset === 'criar' ? '' : 'Nossa casa',
+ownerName: '',
 members: preset === 'criar' ? [{ k: 'A', role: 'resp', admin: true }] : [{ k: 'A', role: 'resp', admin: true }, { k: 'B', role: 'resp', admin: false }, { k: 'D', role: 'dep', admin: false }],
 sheet: preset === 'convite' ? 'invite' : (preset === 'papel' || preset === 'remover' ? 'manage' : ''),
 target: preset === 'papel' ? 'A' : 'D',
@@ -303,13 +307,15 @@ backLabel: s.screen === 'perfil' ? 'Voltar para a família' : 'Voltar para Hoje'
 back: back,
 familyName: s.familyName,
 onFamilyName: (e) => this.setState({ familyName: e.target.value }),
-createBg: s.familyName.trim() ? '#2F6B4F' : '#9DB8AA',
-createFamily: () => { if (!s.familyName.trim()) return; this.setState({ screen: 'membros' }); this.showToast('Família criada. Você é o administrador.'); },
+ownerName: s.ownerName,
+onOwnerName: (e) => this.setState({ ownerName: e.target.value }),
+createBg: s.familyName.trim() && s.ownerName.trim() ? '#2F6B4F' : '#9DB8AA',
+createFamily: () => { if (!s.familyName.trim() || !s.ownerName.trim()) return; this.setState({ screen: 'membros', myName: s.ownerName.trim() }); this.showToast('Família criada. Você é o administrador.'); },
 isMembros: s.screen === 'membros',
 memberCount: s.members.length + (s.members.length === 1 ? ' pessoa' : ' pessoas'),
 members: s.members.map((m, i) => ({
 k: m.k, color: colorOf(m.k), divider: i === 0 ? 'transparent' : '#EFE8DE',
-name: names[m.k] + (m.k === v ? ' (você)' : ''),
+name: (m.k === v && s.myName ? s.myName : names[m.k]) + (m.k === v ? ' (você)' : ''),
 role: roleName(m.role), admin: m.admin,
 canManage: iAmAdmin,
 manage: () => this.setState({ sheet: 'manage', target: m.k, confirm: false })
