@@ -686,7 +686,7 @@ Fase 2, com as Notificações: a tela de perfil mostra as preferências de aviso
 ## 15. Perguntas em aberto
 
 1. ~~Provedor de login e envio do e-mail (D1 e D2).~~ Decidido em 24/12: ADR 0008, Supabase Auth com o SMTP de uma conta Gmail dedicada.
-2. O perfil casa expõe o Auth da CLI do Supabase pelo Tailscale para o PWA, como faz com o Storage. Confirmar no mesmo spike do ADR 0006 que o link mágico volta para o endereço `*.ts.net` (URL de retorno configurada na pilha `ninho-casa`).
+2. O perfil casa expõe o Auth da CLI do Supabase pelo Tailscale para o PWA, como faz com o Storage. Confirmado no [spike S1](https://github.com/luisgutobh-dev/ninho/issues/111#issuecomment-8200706525) (29/12/2026), numa pilha descartável: o link mágico volta para o endereço `*.ts.net`. Falta configurar a URL de retorno na pilha `ninho-casa` (card 4.2).
 3. ~~Prazo da auditoria (`historico_membro` e `acesso_negado`).~~ Decidido em 23/12: 12 meses.
 4. O protótipo `Familia` mostra o convite como `ninho.app/c/7KQ2-M9XA`, com 8 caracteres. Com 128 bits, o link fica maior (26 caracteres em base32). O protótipo é só ilustração; ajustar quando a tela for feita.
 5. ~~Os testes opcionais do módulo: propriedades e acessibilidade entram?~~ Decidido em 28/12: acessibilidade sim, propriedades não (seção 13).

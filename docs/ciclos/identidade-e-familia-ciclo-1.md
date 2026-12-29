@@ -136,9 +136,12 @@ O Storage não entra: a Identidade não guarda arquivos.
 | --- | --- | --- |
 | S1 ([#111](https://github.com/luisgutobh-dev/ninho/issues/111)). No Android, com o PWA instalado pelo endereço do Tailscale, dá para entrar pelo link e pelo código, e a CLI do Supabase assina o token com chave assimétrica? | 1 dia, antes do ciclo, nos celulares dos três membros (ADR 0008) e numa pilha sem dados reais | Se só o código funcionar, o link fica para o computador; se nenhum funcionar, o ADR 0008 volta a ser discutido antes do ciclo |
 
+**Resposta do S1 (29/12/2026):** link e código funcionam no Android do mantenedor, e o PWA instalado fica com a sessão depois do link aberto no Chrome. A CLI assina com chave assimétrica (ES256). O ADR 0008 não muda. Os celulares dos outros dois membros são testados no card 4.2, por decisão do mantenedor. Detalhes e cuidados para a casa na [nota da issue](https://github.com/luisgutobh-dev/ninho/issues/111#issuecomment-8200706525).
+
 - [x] Aceite do [ADR 0014](../adr/0014-perfil-casa-roda-em-ubuntu.md), o PC em Ubuntu: inicialização e deploy (mantenedor, 28/12/2026)
-- [ ] Conta Gmail dedicada ao Ninho, com verificação em duas etapas e senha de app (mantenedor, antes do spike S1)
-- [ ] Tailscale no PC e nos celulares dos três membros (mantenedor, antes do spike S1)
+- [x] Conta Gmail dedicada ao Ninho, com verificação em duas etapas e senha de app (mantenedor, antes do spike S1)
+- [x] Tailscale no PC e no celular do mantenedor (antes do spike S1)
+- [ ] Tailscale nos celulares dos outros dois membros (mantenedor, no card 4.2, depois da regra de acesso)
 - [x] Pitch aprovado (mantenedor, 28/12/2026)
 - [ ] Cards escritos no passo 10 (mantenedor, antes do ciclo)
 
