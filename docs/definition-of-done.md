@@ -46,7 +46,6 @@ Alguns itens dependem de cards da fundação. Até o card ser mesclado, o PR diz
 
 | Item | Chega com |
 | --- | --- |
-| Verificação do código no CI | [#115](https://github.com/luisgutobh-dev/ninho/issues/115) |
 | Revisor automático pela etiqueta `revisar-seguranca` | [#117](https://github.com/luisgutobh-dev/ninho/issues/117) |
 | Testes com Docker no `--tudo` | [#118](https://github.com/luisgutobh-dev/ninho/issues/118) |
 | Feature flags | [#119](https://github.com/luisgutobh-dev/ninho/issues/119) |
