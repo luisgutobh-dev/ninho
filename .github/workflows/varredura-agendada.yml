@@ -6,6 +6,7 @@ on:
   schedule:
     - cron: "30 12 * * 1" # segunda-feira, 9h30 em Brasília
   workflow_dispatch:
+  pull_request:
 
 permissions:
   contents: read
