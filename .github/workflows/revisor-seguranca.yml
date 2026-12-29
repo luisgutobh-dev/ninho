@@ -16,6 +16,8 @@ jobs:
     if: github.event.label.name == 'revisar-seguranca' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # A credencial mora neste environment. Lá o mantenedor pode exigir a aprovação dele a cada revisão.
+    environment: revisor-seguranca
     permissions:
       contents: read
       pull-requests: write # só para comentar
@@ -42,6 +44,7 @@ jobs:
           jq -r '"# " + .pull_request.title + "\n\n" + (.pull_request.body // "")' "$GITHUB_EVENT_PATH" > revisao/descricao.md
       - name: Revisar
         id: revisar
+        timeout-minutes: 15 # menor que o do job, para sobrar tempo de avisar no PR
         working-directory: ninho
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

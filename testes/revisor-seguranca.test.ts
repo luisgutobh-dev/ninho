@@ -19,13 +19,14 @@ function revisarCom(claude: string) {
   pastas.push(pasta);
   writeFileSync(join(pasta, 'claude'), `#!/usr/bin/env bash\n${claude}\n`, { mode: 0o755 });
   const comentario = join(pasta, 'comentario.md');
-  const { status } = spawnSync('bash', [join(raiz, 'scripts/revisar-seguranca.sh'), '/plugin', comentario], {
+  const { status, stderr } = spawnSync('bash', [join(raiz, 'scripts/revisar-seguranca.sh'), '/plugin', comentario], {
     cwd: pasta,
     encoding: 'utf8',
     env: { ...process.env, PATH: `${pasta}:${process.env.PATH ?? ''}`, CLAUDE_CODE_OAUTH_TOKEN: 'token-ficticio' },
   });
   return {
     status,
+    stderr,
     comentario: existsSync(comentario) ? readFileSync(comentario, 'utf8') : '',
     argumentos: existsSync(join(pasta, 'argumentos')) ? readFileSync(join(pasta, 'argumentos'), 'utf8') : '',
   };
@@ -63,6 +64,16 @@ describe('revisor de segurança (RNT-21)', () => {
     expect(comentario).toContain('Revisão de segurança incompleta');
   });
 
+  it('mostra no log por que o claude parou', () => {
+    const { stderr } = revisarCom(responder({ subtype: 'success', is_error: true, result: 'Invalid API key' }));
+    expect(stderr).toContain('Invalid API key');
+  });
+
+  it('já deixa o aviso pronto se a execução for interrompida no meio', () => {
+    const { comentario } = revisarCom('pkill -9 -f "$PWD/comentario.md"');
+    expect(comentario).toContain('foi interrompida antes do fim');
+  });
+
   it('não publica a credencial, mesmo que ela apareça na resposta', () => {
     const { status, comentario } = revisarCom(
       responder({ subtype: 'success', is_error: false, result: 'olha: token-ficticio', total_cost_usd: 0.1 }),
@@ -91,8 +102,9 @@ const workflow = existsSync(caminho) ? readFileSync(caminho, 'utf8').replace(/(^
 describe('workflow do revisor', () => {
   it('só roda quando a etiqueta entra, e nunca em PR de fork', () => {
     expect(workflow).toMatch(/\non:\n {2}pull_request:\n {4}types: \[labeled\]\n/);
-    expect(workflow).toContain("github.event.label.name == 'revisar-seguranca'");
-    expect(workflow).toContain('github.event.pull_request.head.repo.full_name == github.repository');
+    expect(workflow).toContain(
+      "    if: github.event.label.name == 'revisar-seguranca' && github.event.pull_request.head.repo.full_name == github.repository\n",
+    );
     expect(workflow).not.toContain('pull_request_target');
   });
 
