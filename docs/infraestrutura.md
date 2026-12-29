@@ -17,7 +17,7 @@ Um desenho único de onde roda cada peça do Ninho, montado a partir dos design 
 
 As peças compartilhadas (Identidade, Notificações, observabilidade, CI/CD, backup) aparecem desde já, porque a Memória de gastos depende delas. A Identidade e família é o primeiro módulo a subir, junto com a fundação.
 
-**Fontes:** [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md) (hospedagem e mensageria), [ADR 0003](adr/0003-notificacoes-recebe-so-comandos.md) (Notificações recebe só comandos), [ADR 0004](adr/0004-backups-no-s3.md) (backups no S3) [ADR 0005](adr/0005-ambiente-local-espelha-a-nuvem.md) (ambiente local), [ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md) (MVP no PC de casa), [ADR 0008](adr/0008-login-com-supabase-auth-atras-da-acl.md) (login), [ADR 0013](adr/0013-dependente-entra-no-tailscale-da-casa.md) (dependente no Tailscale) e a D4 do design doc da Memória de gastos (fotos no Supabase Storage).
+**Fontes:** [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md) (hospedagem e mensageria), [ADR 0003](adr/0003-notificacoes-recebe-so-comandos.md) (Notificações recebe só comandos), [ADR 0004](adr/0004-backups-no-s3.md) (backups no S3) [ADR 0005](adr/0005-ambiente-local-espelha-a-nuvem.md) (ambiente local), [ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md) (MVP no PC de casa), [ADR 0008](adr/0008-login-com-supabase-auth-atras-da-acl.md) (login), [ADR 0013](adr/0013-dependente-entra-no-tailscale-da-casa.md) (dependente no Tailscale), [ADR 0014](adr/0014-perfil-casa-roda-em-ubuntu.md) (casa em Ubuntu, backup e deploy) e a D4 do design doc da Memória de gastos (fotos no Supabase Storage).
 
 ## Desenho global
 
@@ -116,13 +116,13 @@ Cada linha é uma peça e cada coluna de ambiente diz como ela roda ali. O códi
 | Notificações | Entrega de avisos por Web Push e e-mail | AWS Lightsail (módulo do monólito, depois container Go; fase 2) | Dentro do monólito; o Web Push funciona em `localhost` e o e-mail cai no Mailpit, perfil `fase2` | Não roda (fase 2) | Memória de gastos |
 | SNS | Eventos públicos entre contextos | AWS (cota grátis; fase 2) | Floci (emulador), perfil `fase2` | Não roda (fase 2) | Memória de gastos |
 | SQS + DLQ | Uma fila por consumidor e comandos para Notificações | AWS (cota grátis; fase 2) | Floci (emulador), perfil `fase2` | Não roda (fase 2) | Memória de gastos |
-| S3 | Backups criptografados | AWS (pago, centavos) | Não roda: o dump semanal é só da produção | Pasta do OneDrive no lugar do S3: dump diário criptografado, 8 semanas | Todos |
+| S3 | Backups criptografados | AWS (pago, centavos) | Não roda: o dump semanal é só da produção | Google Drive da conta do Ninho no lugar do S3: dump diário criptografado, enviado pelo rclone, 8 semanas | Todos |
 | Postgres | Banco transacional e outbox | Supabase (grátis) | CLI do Supabase, mesma versão da nuvem | Segunda pilha da CLI do Supabase (`ninho-casa`), com os dados da família e sem reset | Identidade e família, Memória de gastos |
 | Auth (provedor de login) | Contas, link mágico e código, sessão | Supabase (grátis), com o SMTP de uma conta Gmail dedicada | Auth da CLI do Supabase; os e-mails caem na caixa de teste da CLI | Auth da pilha `ninho-casa`, com o mesmo SMTP do Gmail e a URL de retorno no endereço do Tailscale | Identidade e família |
 | Storage | Arquivos dos usuários (fotos) | Supabase (grátis) | CLI do Supabase, mesma API da nuvem | Pilha `ninho-casa`; a URL assinada usa o endereço do Tailscale | Memória de gastos |
 | MongoDB Atlas | Documentos com expiração | Atlas (grátis; fase 2) | Imagem `mongo`, perfil `fase2` | Não roda (fase 2) | Memória de gastos |
 | Upstash Redis | Cache, placar e rate limit | Upstash (grátis; fase 2) | Imagem `redis`, perfil `fase2` | Não roda (fase 2) | Memória de gastos |
-| GitHub Actions | CI, deploy e dump semanal | GitHub (grátis) | Não roda; os testes de integração usam na máquina as mesmas imagens do CI, pelo Testcontainers | Só o CI, no GitHub; `scripts/casa-up` sobe a pilha e o Agendador de Tarefas do Windows faz o backup | Todos |
+| GitHub Actions | CI, deploy e dump semanal | GitHub (grátis) | Não roda; os testes de integração usam na máquina as mesmas imagens do CI, pelo Testcontainers | Só o CI, no GitHub. No PC, o systemd sobe a pilha com `scripts/casa-up`, faz o backup diário e busca a `main` com o CI verde para instalar | Todos |
 | Observabilidade | Traces, métricas, erros e eventos de produto | Grafana Cloud, Sentry, PostHog (grátis) | `grafana/otel-lgtm` no lugar do Grafana Cloud, perfil `obs` (opcional); Sentry e PostHog desligados | Desligada; logs no Docker. O PostHog entra se a medição do MVP precisar | Todos |
 
 A coluna "Módulos que usam" cresce a cada design doc novo. Um componente novo só entra no desenho global se nenhum dos que já existem servir, e entra na tabela com os três ambientes preenchidos.
@@ -306,7 +306,7 @@ Fonte: [ADR 0005](adr/0005-ambiente-local-espelha-a-nuvem.md). As mesmas peças 
 
 ```mermaid
 flowchart LR
-  subgraph HOST["Máquina do mantenedor · [Nó: Windows + WSL 2, Docker Desktop]"]
+  subgraph HOST["Máquina do mantenedor · [Nó: Ubuntu, Docker Engine]"]
     subgraph NAV["Navegador · [Nó: localhost]"]
       PWA["<b>PWA</b><br/>[Contêiner: React]"]
     end
@@ -369,7 +369,7 @@ Custo: US$ 0. Nenhuma ferramenta local exige conta paga ou token.
 
 ### Perfil casa: a família usa o MVP no PC antes da nuvem
 
-Fonte: [ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md). Uma segunda pilha, separada da de desenvolvimento, com os dados reais da família, até a mudança para a nuvem.
+Fontes: [ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md) e [ADR 0014](adr/0014-perfil-casa-roda-em-ubuntu.md). Uma segunda pilha, separada da de desenvolvimento, com os dados reais da família, até a mudança para a nuvem.
 
 ```mermaid
 flowchart LR
@@ -377,7 +377,7 @@ flowchart LR
     subgraph CEL["Celulares dos responsáveis · [Nó: Chrome + Tailscale]"]
       PWA["<b>PWA</b><br/>[Contêiner: React]"]
     end
-    subgraph PC["PC do mantenedor · [Nó: Windows + WSL 2]"]
+    subgraph PC["PC do mantenedor · [Nó: Ubuntu, Docker Engine]"]
       SERVE["<b>tailscale serve</b><br/>[Nó de infraestrutura]<br/>HTTPS *.ts.net"]
       CADDY["<b>Caddy</b><br/>[Nó de infraestrutura]<br/>serve o build do PWA"]
       MONO["<b>Monólito modular</b><br/>[Contêiner: NestJS]<br/>imagem do Lightsail"]
@@ -385,10 +385,12 @@ flowchart LR
         PG[("<b>Banco transacional</b><br/>[Contêiner: PostgreSQL]")]
         ST[("<b>Armazenamento de objetos</b><br/>[Contêiner: Supabase Storage]<br/>cupons")]
       end
-      BK["<b>Backup diário</b><br/>[Nó de infraestrutura: Agendador de Tarefas]"]
+      BK["<b>Backup diário</b><br/>[Nó de infraestrutura: timer do systemd, age, rclone]"]
+      DEP["<b>Deploy</b><br/>[Nó de infraestrutura: timer do systemd]<br/>a cada 4 horas"]
     end
   end
-  OD[("<b>OneDrive</b><br/>[Nó: dumps criptografados, 8 semanas]")]
+  GD[("<b>Google Drive</b><br/>[Nó: conta do Ninho,<br/>dumps criptografados, 8 semanas]")]
+  GH["<b>GitHub</b><br/>[Nó de infraestrutura: main e CI]"]
 
   PWA -- "HTTPS" --> SERVE
   SERVE --> CADDY
@@ -398,12 +400,15 @@ flowchart LR
   MONO --> ST
   BK --> PG
   BK --> ST
-  BK --> OD
+  BK -- "HTTPS" --> GD
+  DEP -- "busca a main com o CI verde [HTTPS]" --> GH
+  DEP -- "instala" --> MONO
+  DEP -- "instala" --> CADDY
 
   classDef conteiner fill:#438DD5,stroke:#2E6295,color:#fff
   classDef infra fill:#ffffff,stroke:#666666,color:#000
   class PWA,MONO,PG,ST conteiner
-  class SERVE,CADDY,BK,OD infra
+  class SERVE,CADDY,BK,DEP,GD,GH infra
   style TS fill:#ffffff,stroke:#888888
   style CEL fill:#ffffff,stroke:#888888
   style PC fill:#ffffff,stroke:#888888
@@ -416,7 +421,8 @@ flowchart LR
 | Monólito | Imagem do Lightsail, `restart: unless-stopped` | US$ 0 |
 | PWA | Build do Vite servido pelo Caddy | US$ 0 |
 | Entrada HTTPS | Tailscale Personal (`tailscale serve`), para os três membros da família, só nas portas publicadas ([ADR 0013](adr/0013-dependente-entra-no-tailscale-da-casa.md)) | US$ 0 |
-| Backup | Dump diário criptografado numa pasta do OneDrive, 8 semanas | US$ 0 |
+| Backup | Dump diário criptografado com `age`, enviado pelo rclone ao Google Drive da conta do Ninho, 8 semanas ([ADR 0014](adr/0014-perfil-casa-roda-em-ubuntu.md)) | US$ 0 |
+| Deploy | Timer do systemd que busca a `main` com o CI verde, faz um backup, migra e troca a versão ([ADR 0014](adr/0014-perfil-casa-roda-em-ubuntu.md)) | US$ 0 |
 | Fase 2 | Não roda na casa; começa na nuvem | |
 
 A mudança para a nuvem acontece quando o critério de parada do PRD do módulo for avaliado e a fase 2 for começar, ou antes, se o PC atrapalhar o uso. O roteiro está no ADR 0006.
