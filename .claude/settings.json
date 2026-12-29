@@ -17,5 +17,18 @@
       "Read(.claude/dados-sensiveis.local.txt)",
       "Read(~/.claude/dados-sensiveis.txt)"
     ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PROJECT_DIR}/scripts/verificar.sh\" 1>&2 || { echo \"Verificação falhou.\"; exit 2; }",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
   }
 }

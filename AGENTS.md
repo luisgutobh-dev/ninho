@@ -10,6 +10,7 @@ Vale para qualquer agente de código. O que é só do Claude fica no `CLAUDE.md`
 - **Decisões:** decisão que alguém pode questionar vira ADR em `docs/adr/`. ADR aceito não muda; um novo o substitui.
 - **Consolidação:** quando um passo muda uma decisão anterior, o documento anterior é atualizado no mesmo PR.
 - **Lições:** não entram nos documentos de modelo.
+- **Pronto:** um card só termina com a [Definition of Done](docs/definition-of-done.md) cumprida. Os princípios para o Spec Kit estão na [constitution](.specify/memory/constitution.md).
 
 ## Comandos
 
@@ -24,6 +25,8 @@ O monólito NestJS fica em `src/` e o PWA em `pwa/`, no mesmo repositório (npm 
 | `npm run dev` | Sobe o PWA em `http://localhost:5173` |
 | `npm run build` | Gera `dist/` (monólito) e `pwa/dist/` (PWA) |
 | `npm run fronteiras` | Só as seis regras de fronteira, em `.dependency-cruiser.cjs`; `testes/fronteiras.test.ts` prova que cada uma falha |
+
+No Claude Code, o hook `Stop` roda a verificação rápida sempre que o agente tenta encerrar e o faz continuar se ela falhar. É um freio, não uma garantia: ele desiste depois de 2 minutos ou de 8 tentativas seguidas, e confere a pasta em que a sessão começou. Por isso, abra o worktree com `claude --worktree`, e não no meio da sessão. Num clone ou worktree novo, rode `npm ci` primeiro.
 
 O `--mutacao` chega com a Memória de gastos.
 
