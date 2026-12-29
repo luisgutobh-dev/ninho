@@ -1,0 +1,8 @@
+{
+  "name": "ninho-revisor",
+  "private": true,
+  "description": "O Claude Code do revisor de segurança, com a versão e o hash presos no lockfile",
+  "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.358"
+  }
+}

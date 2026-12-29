@@ -20,5 +20,6 @@ jobs:
     with:
       scan-args: |-
         --lockfile=package-lock.json
+        --lockfile=.github/revisor/package-lock.json
       fail-on-vuln: false
       upload-sarif: true

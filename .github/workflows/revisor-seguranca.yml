@@ -1,0 +1,64 @@
+name: Revisor de segurança
+
+# Roda uma vez, quando a etiqueta entra. Para revisar de novo, tire a etiqueta e ponha outra vez.
+# Não é check obrigatório: ele comenta, e quem decide é o mantenedor.
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  revisar:
+    name: Revisor de segurança
+    # PR de fork não roda. O GitHub também não entrega segredo a ele.
+    if: github.event.label.name == 'revisar-seguranca' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # A credencial mora neste environment. Lá o mantenedor pode exigir a aprovação dele a cada revisão.
+    environment: revisor-seguranca
+    permissions:
+      contents: read
+      pull-requests: write # só para comentar
+    steps:
+      # O commit que o GitHub monta para o PR: o primeiro pai é a main.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: ninho
+          fetch-depth: 2
+          persist-credentials: false
+      # O plugin fica preso a uma versão. Suba junto com a do docs/processos.md.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: luisgutobh-dev/pipedev
+          ref: c14ce324b19689b6ef3b23893c96d64b2035b75d # 2.7.1
+          path: pipedev
+          persist-credentials: false
+      # Versão e hash presos no lockfile. Fica fora da pasta que o revisor lê.
+      - name: Instalar o Claude Code
+        run: |
+          cp -r ninho/.github/revisor "$RUNNER_TEMP/revisor"
+          npm ci --prefix "$RUNNER_TEMP/revisor"
+          echo "$RUNNER_TEMP/revisor/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Separar o que será revisado
+        working-directory: ninho
+        run: |
+          scripts/separar-pr.sh "$GITHUB_EVENT_PATH"
+          # Configuração e atalho do PR não chegam ao revisor. O que mudou neles continua no diff.
+          rm -rf .claude
+          find . -path ./.git -prune -o -type l -exec rm {} +
+      - name: Revisar
+        id: revisar
+        timeout-minutes: 15 # menor que o do job, para sobrar tempo de avisar no PR
+        working-directory: ninho
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: scripts/revisar-seguranca.sh "$GITHUB_WORKSPACE/pipedev" "$RUNNER_TEMP/comentario.md" "$COMMIT"
+      - name: Comentar no PR
+        if: always() && steps.revisar.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.html_url }}
+        run: gh pr comment "$PR" --body-file "$RUNNER_TEMP/comentario.md"
