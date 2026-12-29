@@ -94,8 +94,8 @@ A fundação vem antes. O walking skeleton (5) precisa do 1, do 2 e do ambiente 
   2. As seis regras do ADR 0011 no dependency-cruiser, com um teste que prova que cada uma falha quando violada.
   3. Hook `Stop`, `docs/definition-of-done.md` e constitution do Spec Kit. O plugin `pipedev` já está habilitado; skills próprias em `.claude/skills/` só entram quando houver uma necessidade que ele não cubra.
 - **2. CI e segurança automática (3 cards)**
-  1. `verificar.sh --tudo` obrigatório em todo PR, ao lado do CI da documentação, que continua.
-  2. Bloqueio de dependência vulnerável, varredura agendada, Dependabot também para o npm e uma varredura de segredos no histórico inteiro (o bloqueio de segredo já está ligado no GitHub).
+  1. `verificar.sh --tudo` em todo PR, ao lado do CI da documentação, que continua. Os dois ficam marcados como obrigatórios na regra da `main`.
+  2. CodeQL, que procura falhas de segurança no próprio código, em todo PR e numa execução agendada; bloqueio de dependência vulnerável, varredura agendada, Dependabot também para o npm e uma varredura de segredos no histórico inteiro (o bloqueio de segredo já está ligado no GitHub).
   3. Revisor de PR com a skill `pipedev:revisao-seguranca-pr`: plugin habilitado no CI, credencial como segredo do GitHub e a etiqueta `revisar-seguranca`. Ele roda só nos PRs com a etiqueta, com teto de US$ 1 por revisão (decidido pelo mantenedor em 28/12/2026; o teto é ajustado depois dos 3 primeiros cards). O agente põe a etiqueta ao abrir um PR que cruza uma fronteira de confiança, e o mantenedor confere antes do merge.
 - **3. Ambiente local e observabilidade (3 cards)**
   1. `supabase/config.toml`, `compose.yaml`, `.env.example`, `scripts/dev-up` e o README de como subir, com a conferência de migrações do ADR 0010 no CI.
