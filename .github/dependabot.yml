@@ -22,6 +22,10 @@ updates:
     groups:
       npm:
         update-types: [minor, patch]
+    # Os tipos acompanham a menor versão de Node aceita (engines no package.json). A maior sobe à mão, junto com ela.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: npm
   # O Claude Code do revisor de segurança. Mensal, porque sai versão quase todo dia.
