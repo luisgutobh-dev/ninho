@@ -4,7 +4,7 @@ Data: 04/12/2026
 
 ## Status
 
-Aceita em 10/12/2026. Não substitui o [ADR 0002](0002-hospedagem-e-infraestrutura.md): a hospedagem de produção continua a mesma. Este ADR cria uma etapa anterior a ela. Substituída em parte pelo [ADR 0013](0013-dependente-entra-no-tailscale-da-casa.md): a regra "Usuários do Tailscale"; e pelo [ADR 0014](0014-perfil-casa-roda-em-ubuntu.md): a regra "Backup diário", o destino do backup (OneDrive) e o que inicia com o Windows.
+Aceita em 10/12/2026. Não substitui o [ADR 0002](0002-hospedagem-e-infraestrutura.md): a hospedagem de produção continua a mesma. Este ADR cria uma etapa anterior a ela. Substituída em parte pelo [ADR 0013](0013-dependente-entra-no-tailscale-da-casa.md): a regra "Usuários do Tailscale"; e pelo [ADR 0014](0014-perfil-casa-roda-em-ubuntu.md): a regra "Backup diário", o destino do backup (OneDrive) e o que inicia com o Windows; e pelo [ADR 0015](0015-backup-da-casa-espera-a-memoria-de-gastos.md): o backup com teste de restauração antes de a família começar.
 
 ## Contexto
 

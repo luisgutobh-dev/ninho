@@ -105,9 +105,10 @@ Ordem neste ciclo (corte B): 1, 2, 3, 4, 5, 8. O 2 vem logo depois do esqueleto,
 - [ ] ADR de fronteira entre módulos: um schema por contexto e teste de arquitetura (mantenedor, antes do ciclo)
 - [ ] ADR do offline, D2 (mantenedor, antes do escopo 2): proposta no [ADR 0012](../adr/0012-anotacao-offline-com-fila-propria.md)
 - [ ] Linha de base de esquecidos medida no fechamento de dezembro (mantenedor, janeiro de 2027)
+- [ ] Destino do backup da casa escolhido num ADR novo ([ADR 0015](../adr/0015-backup-da-casa-espera-a-memoria-de-gastos.md)) (mantenedor, começo do ciclo)
 - [ ] Métrica de proteção decidida (PRD, pergunta 9) (mantenedor, antes do escopo 8)
 
-**Infraestrutura nova do módulo** ([infraestrutura.md](../infraestrutura.md#o-que-está-onde)): o Postgres e a pilha de casa vêm da etapa 1. Novo neste ciclo: nada. O bucket `cupons` no Storage fica para o ciclo da foto (escopo 7). Se a etapa 1 não montar o perfil casa (Tailscale, Caddy, pilha `ninho-casa`, backup diário), ele vira um escopo de infraestrutura no início deste ciclo, com mais 2 cards: 16 no total, ~2,7 semanas, ainda dentro das 3.
+**Infraestrutura nova do módulo** ([infraestrutura.md](../infraestrutura.md#o-que-está-onde)): o Postgres e a pilha de casa vêm da etapa 1. Novo neste ciclo: o backup diário da casa, com restauração testada, adiado do ciclo da Identidade ([ADR 0015](../adr/0015-backup-da-casa-espera-a-memoria-de-gastos.md)). É 1 card de infraestrutura ([#123](https://github.com/luisgutobh-dev/ninho/issues/123)), pronto antes de a flag `memoria-de-gastos` ser ligada para a família (escopo 8): 15 cards no total, ~2,5 semanas, dentro das 3. O bucket `cupons` no Storage fica para o ciclo da foto (escopo 7). Se a etapa 1 não montar o perfil casa (Tailscale, Caddy, pilha `ninho-casa`), ele vira um escopo de infraestrutura no início deste ciclo, com mais 2 cards: 17 no total, ~2,8 semanas, ainda dentro das 3.
 
 ## 10. Conta do apetite
 
