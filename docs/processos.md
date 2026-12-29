@@ -40,16 +40,16 @@ A ordem e as condições de entrada estão no [roadmap do PRD](prd.md#roadmap).
   - constitution do Spec Kit;
   - `scripts/verificar.sh`: a rápida roda tipos, lint, dependency-cruiser e os testes dos passos 1 e 2 do [ADR 0007](adr/0007-ordem-de-desenvolvimento-de-cada-card.md), sem Docker; `--tudo` acrescenta os do passo 3 e é a que o CI roda. O hook `Stop` do `.claude/settings.json` entra no mesmo card;
   - CI no GitHub Actions, com fitness functions no dependency-cruiser (RNT-20);
-  - segurança automática: bloqueio de segredo no código e de PR que traz dependência vulnerável, com uma varredura agendada;
+  - segurança automática: bloqueio de segredo no código e de PR que traz dependência vulnerável, e CodeQL no próprio código, com uma varredura agendada;
   - autorização por rota: o guarda que nega por padrão e o teste que enumera as rotas, no walking skeleton ([design doc da Identidade](design/identidade-e-familia-design-doc.md#o-guarda-de-autorização));
   - a mutação não entra na fundação: a Identidade é generic. A ferramenta e o `scripts/verificar.sh --mutacao` chegam com a Memória de gastos, o primeiro módulo core, e a execução semanal no CI começa quando o Ninho estiver em uso;
   - observabilidade com OpenTelemetry e telemetria de tokens do Claude Code;
   - ambiente local espelhando a nuvem pelo [ADR 0005](adr/0005-ambiente-local-espelha-a-nuvem.md): `compose.yaml`, `supabase/config.toml`, `.env.example` e `scripts/dev-up`;
   - infraestrutura base por código pelo [ADR 0002](adr/0002-hospedagem-e-infraestrutura.md): contas, Lightsail, Supabase, segredos e deploy por OIDC; bucket de backups e dump semanal pelo [ADR 0004](adr/0004-backups-no-s3.md);
   - controles de custo de [`docs/infraestrutura.md`](infraestrutura.md): AWS Budgets com alertas e ação em 100%, Cost Anomaly Detection, alertas de cota gratuita e alarmes do CloudWatch;
-  - revisor de PR no CI com `opus` e esforço médio, rodando a skill `pipedev:revisao-seguranca-pr` (OWASP: modelo de ameaças com STRIDE e Top 10:2025), que chega pelo plugin a partir da versão 2.1.0 do pipedev ([pipedev#4](https://github.com/luisgutobh-dev/pipedev/pull/4)). A GitHub Action só enxerga o repositório, então o plugin precisa estar habilitado também no CI;
+  - revisor de PR no CI com `opus` e esforço médio, só nos PRs com a etiqueta `revisar-seguranca` e com teto de US$ 1 por revisão (28/12/2026, para poupar os limites do plano Pro; o agente põe a etiqueta quando o PR cruza uma fronteira de confiança, e o mantenedor confere antes do merge), rodando a skill `pipedev:revisao-seguranca-pr` (OWASP: modelo de ameaças com STRIDE e Top 10:2025), que chega pelo plugin a partir da versão 2.1.0 do pipedev ([pipedev#4](https://github.com/luisgutobh-dev/pipedev/pull/4)). A GitHub Action só enxerga o repositório, então o plugin precisa estar habilitado também no CI;
   - walking skeleton: login → família → tela inicial vazia, com papéis, já em hexagonal. Ele é a primeira fatia da Identidade e família, e não uma tela descartável; as fatias seguintes do módulo (convite, troca de papel, remoção, perfil) completam o MVP dele.
-- **Escopo de fundação, etapa em casa ([ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md)):** a Identidade e família e, em seguida, a Memória de gastos começam rodando no PC do mantenedor, no perfil casa. Nessa etapa, a fundação entrega CI, fitness functions, ambiente local, perfil casa e backup no OneDrive; a infraestrutura de nuvem, o deploy por OIDC e os controles de custo da AWS entram antes da mudança para a nuvem, que acontece quando a fase 2 for começar.
+- **Escopo de fundação, etapa em casa ([ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md)):** a Identidade e família e, em seguida, a Memória de gastos começam rodando no PC do mantenedor, no perfil casa. Nessa etapa, a fundação entrega CI, fitness functions, ambiente local, perfil casa, deploy buscado pelo próprio PC a cada merge e backup no Google Drive da conta Gmail do Ninho (decisões de 28/12/2026; o PC agora é Ubuntu, e um ADR novo registra a troca antes do ciclo); a infraestrutura de nuvem, o deploy por OIDC e os controles de custo da AWS entram antes da mudança para a nuvem, que acontece quando a fase 2 for começar.
 - **Numeração:** desde a versão 2.0.0 do pipedev (24/12/2026), a fundação deixou de ser o passo 10 e os passos seguintes desceram um número. Os ADRs aceitos antes disso (0005, 0006, 0007 e 0011) não mudam e citam a numeração antiga: neles, "passo 10" é o escopo de fundação, "passo 11" são os cards e "passo 14" é a operação.
 - **Passo 10:** issues no GitHub e o quadro "Ninho" no GitHub Projects.
 - **Passo 11:** a spec do card, quando precisar, segue o Spec Kit ou o AgileSpec. A ordem de camadas é a do [ADR 0007](adr/0007-ordem-de-desenvolvimento-de-cada-card.md): casos de uso com adaptadores em memória, tela sobre eles, adaptador real com banco de teste, produção. Na revisão, todo PR que cruza uma fronteira de confiança (rota nova, papel, dado da família, integração externa, chamada a LLM) passa pela skill `pipedev:revisao-seguranca-pr`, que lê o modelo de ameaças do Ninho; se o PR muda o modelo de ameaças, a atualização entra no mesmo PR.
@@ -62,7 +62,7 @@ A ordem e as condições de entrada estão no [roadmap do PRD](prd.md#roadmap).
 - **Passo 13:** os SLOs são os dos RNF-P-01 a 03.
 - **Passo 14:** uso, funil e retenção por módulo no PostHog.
 
-## Onde estamos (24/12/2026)
+## Onde estamos (28/12/2026)
 
 O primeiro módulo a passar pela fase B é a Identidade e família, e é no pitch do primeiro ciclo dele (passo 9) que entra o escopo de fundação. A Memória de gastos, que já andou até o passo 8, espera a Identidade e família estar no ar para entrar nos cards.
 
@@ -74,8 +74,9 @@ O primeiro módulo a passar pela fase B é a Identidade e família, e é no pitc
 | 5 | Feito (24/12): [PRD do módulo](prd/identidade-e-familia.md) aceito, com os critérios de aceite dos RF-I-01 a 06 |
 | 6 | Feito (24/12): [event storming](dominio/event-storming-identidade-e-familia.md), [canvas da Identidade](dominio/canvas-identidade.md), glossário e mapa de contextos aprovados pelo mantenedor (issue #66, PR #68) |
 | 7 | Feito (24/12): [design doc](design/identidade-e-familia-design-doc.md) aceito, com o nível 3 em hexagonal e as decisões D3 a D6 do mantenedor (issue #69) |
-| 8 | Feito (24/12): [ADR 0008](adr/0008-login-com-supabase-auth-atras-da-acl.md) aceito, provedor do link mágico (issue #70); [ADR 0013](adr/0013-dependente-entra-no-tailscale-da-casa.md), dependente no Tailscale do perfil casa |
-| 9 a 14 | Não começados; o pitch do ciclo 1 inclui o escopo de fundação, e o walking skeleton é a primeira fatia do módulo |
+| 8 | Feito (24/12): [ADR 0008](adr/0008-login-com-supabase-auth-atras-da-acl.md) aceito, provedor do link mágico (issue #70); [ADR 0013](adr/0013-dependente-entra-no-tailscale-da-casa.md), dependente no Tailscale do perfil casa. Falta um ADR novo antes do ciclo: o PC de casa em Ubuntu (backup, inicialização e deploy) |
+| 9 | Feito (28/12): pitch do [ciclo 1](ciclos/identidade-e-familia-ciclo-1.md) aprovado, com o escopo de fundação; apetite de 3 semanas, fundação e login (issue #105) |
+| 10 a 14 | Não começados |
 
 **Memória de gastos (03/12/2026)**
 
