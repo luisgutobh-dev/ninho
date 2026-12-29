@@ -12,3 +12,15 @@ updates:
         patterns: ["*"]
     commit-message:
       prefix: ci
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    # Um PR só para as versões menores. As maiores vêm separadas, porque podem quebrar.
+    groups:
+      npm:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: npm
