@@ -6,6 +6,6 @@ const banco = new Pool();
 const app = express();
 
 app.get('/prova', async (pedido, resposta) => {
-  const linhas = await banco.query("SELECT * FROM prova WHERE nome = '" + String(pedido.query.nome) + "'");
+  const linhas = await banco.query("SELECT * FROM prova WHERE nome = '" + (pedido.query.nome as string) + "'");
   resposta.json(linhas.rows);
 });
