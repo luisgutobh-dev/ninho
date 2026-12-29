@@ -587,7 +587,7 @@ O Ninho atende uma família, mas o modelo é multi-família (`familia_id` em tud
 | RNF-P-06 Resposta da API | Uma consulta por índice por pedido; meta de 20 ms no guarda (seção 11) | Neste doc |
 | RNF-P-08 Privacidade | E-mail só para o próprio e o administrador; `familia_id` só do `QuemEOMembro`; criação de família fechada | D5 |
 | RNF-P-09 Segurança | Token do provedor validado no backend, segredos fora do código, HTTPS (seção 10) | D1, ADR 0008 |
-| RNF-P-10 Backup | O esquema `identidade` e o de autenticação do provedor entram no dump (ADR 0004 na nuvem, ADR 0006 na casa) | ADR 0004, ADR 0006 |
+| RNF-P-10 Backup | O esquema `identidade` e o de autenticação do provedor entram no dump (ADR 0004 na nuvem, ADR 0014 na casa) | ADR 0004, [ADR 0014](../adr/0014-perfil-casa-roda-em-ubuntu.md) |
 | RNF-P-11 Custo | Nenhuma peça paga: provedor no plano gratuito, SMTP do Gmail dedicado | D1 e D2, ADR 0008 |
 | RNF-P-12 Idioma, fuso e moeda | Datas do convite exibidas em America/Sao_Paulo; textos em português | Neste doc |
 | RNF-P-13 Usabilidade | Convidar em 3 toques (Família, Convidar, Copiar); código de 6 dígitos no lugar do link quando ele abre fora do PWA | D3 |

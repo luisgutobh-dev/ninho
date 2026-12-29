@@ -51,7 +51,7 @@ Já descrita no design doc, que este pitch não repete:
 | --- | --- |
 | **O link e o código pelo endereço do Tailscale, no Android:** URL de retorno, navegador interno do app de e-mail e PWA instalado nunca foram testados juntos | Spike S1, antes do ciclo |
 | Token validado pelas chaves públicas: exige chave de assinatura assimétrica na CLI do Supabase (ADR 0008) | Spike S1; se a CLI não oferecer, o backend valida com o segredo do projeto, como o ADR já prevê |
-| **O PC do mantenedor agora é Ubuntu, e os ADRs 0005 e 0006 foram escritos para Windows com WSL:** o Agendador de Tarefas não existe, e o OneDrive não tem cliente oficial para Linux | Backup decidido pelo mantenedor em 28/12/2026: Google Drive da conta Gmail do Ninho, enviado pelo rclone. Registrar num ADR novo antes do ciclo (seção 9) |
+| **O PC do mantenedor agora é Ubuntu, e os ADRs 0005 e 0006 foram escritos para Windows com WSL:** o Agendador de Tarefas não existe, e o OneDrive não tem cliente oficial para Linux | Backup decidido pelo mantenedor em 28/12/2026: Google Drive da conta Gmail do Ninho, enviado pelo rclone. Registrado no [ADR 0014](../adr/0014-perfil-casa-roda-em-ubuntu.md), que precisa do aceite antes do ciclo |
 | A fundação crescer sem fim | Lista fechada na seção 7; o que não está nela não entra neste ciclo |
 | Um agente rodar um comando de desenvolvimento na pilha com dados reais | Resolvido no shaping: pilha `ninho-casa` separada, e os scripts de desenvolvimento recusam esse `project_id` (ADR 0006) |
 | Prisma e migrações da CLI do Supabase divergirem | Resolvido no shaping: o CI confere que o `prisma migrate diff` sai vazio (ADR 0010) |
@@ -137,7 +137,8 @@ O Storage não entra: a Identidade não guarda arquivos.
 | --- | --- | --- |
 | S1. No Android, com o PWA instalado pelo endereço do Tailscale, dá para entrar pelo link e pelo código, e a CLI do Supabase assina o token com chave assimétrica? | 1 dia, antes do ciclo, nos celulares dos três membros (ADR 0008) e numa pilha sem dados reais | Se só o código funcionar, o link fica para o computador; se nenhum funcionar, o ADR 0008 volta a ser discutido antes do ciclo |
 
-- [ ] ADR do PC em Ubuntu, no lugar das regras de Windows dos ADRs 0005 e 0006 (mantenedor, antes do ciclo). Ele registra o backup no Google Drive pelo rclone, a inicialização automática e o deploy buscado pelo próprio PC, e responde a três pontos: a credencial do rclone que fica no PC (o ADR 0006 recusou o S3 por isso), a chave de criptografia guardada fora do PC e a mesma conta Gmail servindo ao login e ao backup. O PR dele atualiza `docs/infraestrutura.md`
+- [ ] Aceite do [ADR 0014](../adr/0014-perfil-casa-roda-em-ubuntu.md), o PC em Ubuntu: inicialização, backup e deploy (mantenedor, antes do ciclo)
+- [ ] Aplicativo do rclone registrado e publicado no Google, com um envio que ainda funcione depois de 8 dias (mantenedor, antes do ciclo). No modo de teste, o acesso expira em uma semana; se não der para publicar, o destino do backup volta a ser decidido
 - [ ] Conta Gmail dedicada ao Ninho, com verificação em duas etapas e senha de app (mantenedor, antes do spike S1)
 - [ ] Tailscale no PC e nos celulares dos três membros (mantenedor, antes do spike S1)
 - [x] Pitch aprovado (mantenedor, 28/12/2026)
