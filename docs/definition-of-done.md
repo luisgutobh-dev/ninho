@@ -55,3 +55,5 @@ Alguns itens dependem de cards da fundação. Até o card ser mesclado, o PR diz
 ## Passo do processo
 
 Um passo de 1 a 14 está pronto quando o "Portão" dele, no [processo do pipedev](https://github.com/luisgutobh-dev/pipedev/blob/main/processo/processo.md), foi cumprido, com as [adaptações do Ninho](processos.md#adaptações), e o "Onde estamos" foi atualizado. O portão que pede aprovação é sempre do mantenedor.
+
+Linha de prova do card 2.1.
