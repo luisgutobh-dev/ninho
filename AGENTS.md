@@ -30,7 +30,7 @@ No Claude Code, o hook `Stop` roda a verificação rápida sempre que o agente t
 
 O `--mutacao` chega com a Memória de gastos.
 
-O CI confere a documentação em cada PR: links e âncoras entre arquivos e diagramas Mermaid. Para conferir os diagramas antes do PR: `scripts/verificar-mermaid.sh` (pede Node e Chrome, com o caminho em `PUPPETEER_EXECUTABLE_PATH`).
+O CI roda `scripts/verificar.sh --tudo` em cada PR e na `main` (check `Verificação do código`), e o PR só entra com ele verde. Ele também confere a documentação: links e âncoras entre arquivos e diagramas Mermaid. Para conferir os diagramas antes do PR: `scripts/verificar-mermaid.sh` (pede Node e Chrome, com o caminho em `PUPPETEER_EXECUTABLE_PATH`).
 
 ## O que não dá para descobrir lendo o repositório
 
