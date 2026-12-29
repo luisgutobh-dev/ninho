@@ -4,11 +4,12 @@ import type { Server } from 'node:http';
 import request from 'supertest';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { AppModule } from '../../app.module.js';
+import { Postgres } from '../postgres/postgres.js';
 
 let app: INestApplication<Server>;
 
 beforeAll(async () => {
-  const modulo = await Test.createTestingModule({ imports: [AppModule] }).compile();
+  const modulo = await Test.createTestingModule({ imports: [AppModule] }).overrideProvider(Postgres).useValue({}).compile();
   app = modulo.createNestApplication();
   await app.init();
 });

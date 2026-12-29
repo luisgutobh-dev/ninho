@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# Sobe o ambiente de desenvolvimento (ADR 0005): Postgres, Auth e a caixa de e-mail de teste.
+#   scripts/dev-up        o básico
+#   scripts/dev-up --obs  com o Grafana local, em http://127.0.0.1:3001
+# Pode rodar de novo quando quiser: ele não apaga nada.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+falhar() {
+  echo "Parei: $1" >&2
+  exit 1
+}
+
+obs=nao
+case "${1:-}" in
+  "") ;;
+  --obs) obs=sim ;;
+  *) falhar "uso: scripts/dev-up [--obs]" ;;
+esac
+
+# A pilha da casa (ninho-casa) tem os dados da família: script de desenvolvimento nunca toca nela (ADR 0006).
+# Só ninho-dev passa. O config.json e o config.jsonc tomariam o lugar do config.toml.
+if ! grep -qx 'project_id = "ninho-dev"' supabase/config.toml ||
+  [ "${SUPABASE_PROJECT_ID:-ninho-dev}" != ninho-dev ] ||
+  [ -e supabase/config.json ] || [ -e supabase/config.jsonc ]; then
+  falhar "este script só roda com o projeto ninho-dev, do supabase/config.toml."
+fi
+
+# A CLI também lê esta variável de um .env; exportada aqui, vale a nossa.
+export SUPABASE_PROJECT_ID=ninho-dev
+export SUPABASE_TELEMETRY_DISABLED=1
+supabase() { node_modules/.bin/supabase --workdir "$PWD" "$@"; }
+[ -x node_modules/.bin/supabase ] || falhar "faltam as dependências: rode npm ci."
+docker info >/dev/null 2>&1 || falhar "o Docker não respondeu. Ele está ligado, e o seu usuário está no grupo docker?"
+
+# Sem esta rede, a CLI abriria o banco e o login para toda a rede de casa.
+rede=ninho-dev-local
+opcao=com.docker.network.bridge.host_binding_ipv4
+docker network inspect "$rede" >/dev/null 2>&1 ||
+  docker network create --opt "$opcao=127.0.0.1" "$rede" >/dev/null
+[ "$(docker network inspect "$rede" --format "{{index .Options \"$opcao\"}}")" = 127.0.0.1 ] ||
+  falhar "a rede $rede do Docker não prende as portas ao PC. Apague-a com: docker network rm $rede"
+
+echo "Subindo o Supabase local. Na primeira vez ele baixa as imagens, e pode levar alguns minutos."
+supabase start --network-id "$rede"
+# O start só aplica as migrações num banco novo.
+supabase migration up
+
+[ "$obs" = nao ] || docker compose --profile obs up --detach --wait
+[ -e .env ] || cp .env.example .env
+
+echo
+echo "Pronto. Suba o monólito com npm run start:dev."
+echo "E-mails de teste: http://127.0.0.1:54324"
+[ "$obs" = nao ] || echo "Grafana: http://127.0.0.1:3001"

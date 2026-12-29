@@ -1,0 +1,12 @@
+# O que o desenvolvimento usa além da CLI do Supabase (ADR 0005). Suba pelo scripts/dev-up.
+# O perfil fase2 (filas, MongoDB, Redis e e-mail) entra com a fase 2.
+name: ninho-dev
+
+services:
+  obs:
+    profiles: [obs]
+    image: grafana/otel-lgtm:0.44.0
+    ports:
+      - "127.0.0.1:3001:3000" # Grafana
+      - "127.0.0.1:4317:4317" # OTLP por gRPC
+      - "127.0.0.1:4318:4318" # OTLP por HTTP

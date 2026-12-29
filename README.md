@@ -4,6 +4,21 @@ App da família para o dia a dia, no navegador e no celular (PWA mais um app And
 
 O código está no começo: por enquanto só o esqueleto do monólito (`src/`) e do PWA (`pwa/`). Os comandos estão no [AGENTS.md](AGENTS.md#comandos).
 
+## Como rodar na sua máquina
+
+Pede Linux com Docker Engine (testado no Ubuntu) e a versão do Node indicada no [AGENTS.md](AGENTS.md#comandos).
+
+```bash
+npm ci
+scripts/dev-up      # Postgres, Auth e caixa de e-mail de teste; cria o .env
+npm run start:dev   # monólito, em http://127.0.0.1:3000/saude
+npm run dev         # PWA, em http://localhost:5173 (em outro terminal)
+```
+
+- Os e-mails de login não saem da máquina: aparecem em `http://127.0.0.1:54324`.
+- `scripts/dev-up --obs` sobe também o Grafana local, em `http://127.0.0.1:3001`.
+- Para parar, `npx supabase stop` e `docker compose --profile obs down`. Os dados do banco ficam guardados.
+
 ## Documentação
 
 Os documentos em `docs/` são a fonte da verdade do projeto. Toda mudança neles entra por pull request.

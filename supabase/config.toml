@@ -1,0 +1,41 @@
+# Pilha de desenvolvimento (ADR 0005). A da casa tem outra pasta, outro project_id e outras portas (ADR 0006).
+# Suba com scripts/dev-up, que prende as portas ao próprio PC. O que não usamos fica desligado.
+project_id = "ninho-dev"
+
+[api]
+enabled = true # é a porta de entrada do Auth
+port = 54321
+schemas = ["public"]
+max_rows = 100
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.seed]
+enabled = false
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+
+# Caixa de e-mail de teste: nada sai do PC. Abra em http://127.0.0.1:54324.
+[local_smtp]
+enabled = true
+port = 54324
+
+[realtime]
+enabled = false
+
+[studio]
+enabled = false
+
+[storage]
+enabled = false # a Identidade não guarda arquivos; entra com a Memória de gastos
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false

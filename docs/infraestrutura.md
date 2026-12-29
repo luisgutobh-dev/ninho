@@ -355,7 +355,7 @@ flowchart LR
 
 | Peça na nuvem | Local | Fase |
 | --- | --- | --- |
-| Postgres e Storage (Supabase) | CLI do Supabase, mesmas imagens | MVP |
+| Postgres, Auth e Storage (Supabase) | CLI do Supabase, mesmas imagens, com as portas presas ao próprio PC pelo `scripts/dev-up`. O Storage fica desligado até a Memória de gastos | MVP |
 | Monólito (Lightsail) | Processo no host; a mesma imagem Docker no perfil `app` | MVP |
 | PWA (Vercel) | Vite em `localhost` (service worker e Web Push funcionam sem HTTPS) | MVP |
 | Grafana Cloud | `grafana/otel-lgtm`, perfil `obs` | MVP, opcional |
