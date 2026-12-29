@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Verificação do repositório (RNT-20). Roda tudo e no fim diz o que falhou.
 #   scripts/verificar.sh         rápida: tipos, lint e testes, sem Docker
-#   scripts/verificar.sh --tudo  completa, a que o CI roda; ganha os testes com Docker no card #118
+#   scripts/verificar.sh --tudo  completa, a que o CI vai rodar (card #115); ganha os testes com Docker no card #118
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
