@@ -38,7 +38,7 @@ A ordem e as condições de entrada estão no [roadmap do PRD](prd.md#roadmap).
 - **Passo 7:** o estilo é monólito modular, um módulo por bounded context, hexagonal dentro de cada um (RNT-02). Os níveis 1 e 2 do C4 do Ninho inteiro ficam em [`docs/arquitetura.md`](arquitetura.md).
 - **Escopo de fundação (passo 9, no pitch do primeiro ciclo da Identidade e família):** a fundação do Ninho tem, além do que o processo pede:
   - constitution do Spec Kit;
-  - `scripts/verificar.sh`: a rápida roda tipos, lint, dependency-cruiser e os testes dos passos 1 e 2 do [ADR 0007](adr/0007-ordem-de-desenvolvimento-de-cada-card.md), sem Docker; `--tudo` acrescenta os do passo 3 e é a que o CI roda. O hook `Stop` do `.claude/settings.json` entra no mesmo card;
+  - `scripts/verificar.sh`: a rápida roda tipos, lint, dependency-cruiser e os testes dos passos 1 e 2 do [ADR 0007](adr/0007-ordem-de-desenvolvimento-de-cada-card.md), sem Docker; `--tudo` acrescenta os do passo 3 e é a que o CI roda. O hook `Stop` do `.claude/settings.json` entra no card 1.3, depois das regras de fronteira;
   - CI no GitHub Actions, com fitness functions no dependency-cruiser (RNT-20);
   - segurança automática: bloqueio de segredo no código e de PR que traz dependência vulnerável, e CodeQL no próprio código, com uma varredura agendada;
   - autorização por rota: o guarda que nega por padrão e o teste que enumera as rotas, no walking skeleton ([design doc da Identidade](design/identidade-e-familia-design-doc.md#o-guarda-de-autorização));
@@ -51,7 +51,7 @@ A ordem e as condições de entrada estão no [roadmap do PRD](prd.md#roadmap).
   - walking skeleton: login → família → tela inicial vazia, com papéis, já em hexagonal. Ele é a primeira fatia da Identidade e família, e não uma tela descartável; as fatias seguintes do módulo (convite, troca de papel, remoção, perfil) completam o MVP dele.
 - **Escopo de fundação, etapa em casa ([ADR 0006](adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md)):** a Identidade e família e, em seguida, a Memória de gastos começam rodando no PC do mantenedor, no perfil casa. Nessa etapa, a fundação entrega CI, fitness functions, ambiente local, perfil casa, deploy buscado pelo próprio PC a cada merge e backup no Google Drive da conta Gmail do Ninho (decisões de 28/12/2026; registradas no [ADR 0014](adr/0014-perfil-casa-roda-em-ubuntu.md)); a infraestrutura de nuvem, o deploy por OIDC e os controles de custo da AWS entram antes da mudança para a nuvem, que acontece quando a fase 2 for começar.
 - **Numeração:** desde a versão 2.0.0 do pipedev (24/12/2026), a fundação deixou de ser o passo 10 e os passos seguintes desceram um número. Os ADRs aceitos antes disso (0005, 0006, 0007 e 0011) não mudam e citam a numeração antiga: neles, "passo 10" é o escopo de fundação, "passo 11" são os cards e "passo 14" é a operação.
-- **Passo 10:** issues no GitHub e o quadro "Ninho" no GitHub Projects. As etiquetas de estado do processo (`card`, `pronto`, `em-andamento`, `em-revisao`) valem desde o primeiro card. Depois dos 3 primeiros, o ritmo medido substitui a hipótese de 6 cards por semana do [pitch](ciclos/identidade-e-familia-ciclo-1.md#2-apetite).
+- **Passo 10:** issues no GitHub e o quadro "Ninho" no GitHub Projects. As etiquetas de estado do processo (`card`, `pronto`, `em-andamento`, `em-revisao`) valem desde o primeiro card. Um card nasce só com `card`; `pronto` entra depois que o mantenedor o revisa, e é aí que o lead time começa a contar. Os da fundação levam também `fundacao`. Depois dos 3 primeiros, o ritmo medido substitui a hipótese de 6 cards por semana do [pitch](ciclos/identidade-e-familia-ciclo-1.md#2-apetite).
 - **Passo 11:** a spec do card, quando precisar, segue o Spec Kit ou o AgileSpec. A ordem de camadas é a do [ADR 0007](adr/0007-ordem-de-desenvolvimento-de-cada-card.md): casos de uso com adaptadores em memória, tela sobre eles, adaptador real com banco de teste, produção. Na revisão, todo PR que cruza uma fronteira de confiança (rota nova, papel, dado da família, integração externa, chamada a LLM) passa pela skill `pipedev:revisao-seguranca-pr`, que lê o modelo de ameaças do Ninho; se o PR muda o modelo de ameaças, a atualização entra no mesmo PR.
 - **Passo 11, execução sem acompanhamento:** no máximo 60 turnos e US$ 3 por card, com Sonnet e esforço médio. O mantenedor usa o plano Pro e não quer atingir os limites da janela nem da semana, então:
   - um card por vez, e no máximo um por janela de 5 horas;
@@ -62,7 +62,7 @@ A ordem e as condições de entrada estão no [roadmap do PRD](prd.md#roadmap).
 - **Passo 13:** os SLOs são os dos RNF-P-01 a 03.
 - **Passo 14:** uso, funil e retenção por módulo no PostHog.
 
-## Onde estamos (28/12/2026)
+## Onde estamos (29/12/2026)
 
 O primeiro módulo a passar pela fase B é a Identidade e família, e é no pitch do primeiro ciclo dele (passo 9) que entra o escopo de fundação. A Memória de gastos, que já andou até o passo 8, espera a Identidade e família estar no ar para entrar nos cards.
 
@@ -76,7 +76,8 @@ O primeiro módulo a passar pela fase B é a Identidade e família, e é no pitc
 | 7 | Feito (24/12): [design doc](design/identidade-e-familia-design-doc.md) aceito, com o nível 3 em hexagonal e as decisões D3 a D6 do mantenedor (issue #69) |
 | 8 | Feito (24/12): [ADR 0008](adr/0008-login-com-supabase-auth-atras-da-acl.md) aceito, provedor do link mágico (issue #70); [ADR 0013](adr/0013-dependente-entra-no-tailscale-da-casa.md), dependente no Tailscale do perfil casa. [ADR 0014](adr/0014-perfil-casa-roda-em-ubuntu.md), PC de casa em Ubuntu (backup, inicialização e deploy), aceito em 28/12 |
 | 9 | Feito (28/12): pitch do [ciclo 1](ciclos/identidade-e-familia-ciclo-1.md) aprovado, com o escopo de fundação; apetite de 3 semanas, fundação e login (issue #105) |
-| 10 a 14 | Não começados |
+| 10 | Em andamento (29/12): os 17 cards ([#112](https://github.com/luisgutobh-dev/ninho/issues/112) a [#128](https://github.com/luisgutobh-dev/ninho/issues/128)) e o teste rápido S1 ([#111](https://github.com/luisgutobh-dev/ninho/issues/111)) estão no [milestone do ciclo 1](https://github.com/luisgutobh-dev/ninho/milestone/1), à espera da revisão do mantenedor |
+| 11 a 14 | Não começados |
 
 **Memória de gastos (03/12/2026)**
 
