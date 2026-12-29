@@ -73,7 +73,7 @@ Forças em jogo:
 
 **Backup**
 
-- Um timer do systemd roda todo dia, com `Persistent=true`: faz o dump do Postgres (com o esquema de autenticação), copia o Storage quando houver, criptografa com `age` e envia pelo rclone.
+- Um backup a cada 24 horas (definido pelo mantenedor em 28/12/2026), por um timer do systemd com `Persistent=true`: faz o dump do Postgres (com o esquema de autenticação), copia o Storage quando houver, criptografa com `age` e envia pelo rclone.
 - Ficam as cópias de 8 semanas. As mais antigas são apagadas de vez, sem passar pela lixeira (RNF-P-15), e só depois de o envio do dia dar certo.
 - **Credencial do rclone:** fica no PC, fora do repositório, legível só pelo usuário do serviço, com o escopo `drive.file`, que só alcança os arquivos criados pelo próprio rclone. Diferente da chave da AWS, ela não gera cobrança, e as cópias estão criptografadas. O pior caso é alguém com acesso ao PC apagar as cópias.
 - **Chave privada do `age`:** guardada pelo administrador em dois lugares fora do PC e fora da conta Gmail do Ninho (por exemplo, gerenciador de senhas e papel). Entra no PC só durante um teste de restauração.
@@ -84,7 +84,8 @@ Forças em jogo:
 
 - Um timer olha a `main` a cada 4 horas (definido pelo mantenedor em 28/12/2026) e ao ligar o PC. Para não esperar, o mantenedor roda o mesmo script à mão. Se há commit novo e todos os checks obrigatórios dele passaram, o PC instala; se algum ainda roda ou falhou, espera. A consulta é anônima e cabe no [limite de 60 por hora](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api).
 - A cópia do repositório usada no deploy é separada da pasta de desenvolvimento e aponta só para a `main`.
-- Ordem: construir a imagem, fazer um backup, rodar `supabase migration up`, trocar a versão e conferir se a aplicação responde. Se não responder, volta para a imagem anterior.
+- Ordem: construir a imagem, se houver migração fazer uma cópia de segurança do banco no próprio PC, rodar `supabase migration up`, trocar a versão e conferir se a aplicação responde. Se não responder, volta para a imagem anterior.
+- Essa cópia não conta como o backup do dia: não vai para o Google Drive e é apagada em 7 dias.
 - A migração não é desfeita junto com a imagem. Por isso, toda migração precisa funcionar também com a versão anterior do código.
 
 **Avisos:** backup ou deploy que falha manda e-mail ao mantenedor, pelo SMTP do ADR 0008. Como a própria conta pode ser a causa da falha, `scripts/casa-status` mostra a data do último backup e a versão instalada.

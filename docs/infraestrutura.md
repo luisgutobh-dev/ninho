@@ -421,8 +421,8 @@ flowchart LR
 | Monólito | Imagem do Lightsail, `restart: unless-stopped` | US$ 0 |
 | PWA | Build do Vite servido pelo Caddy | US$ 0 |
 | Entrada HTTPS | Tailscale Personal (`tailscale serve`), para os três membros da família, só nas portas publicadas ([ADR 0013](adr/0013-dependente-entra-no-tailscale-da-casa.md)) | US$ 0 |
-| Backup | Dump diário criptografado com `age`, enviado pelo rclone ao Google Drive da conta do Ninho, 8 semanas ([ADR 0014](adr/0014-perfil-casa-roda-em-ubuntu.md)) | US$ 0 |
-| Deploy | Timer do systemd que busca a `main` com o CI verde, faz um backup, migra e troca a versão ([ADR 0014](adr/0014-perfil-casa-roda-em-ubuntu.md)) | US$ 0 |
+| Backup | Um dump a cada 24 horas, criptografado com `age`, enviado pelo rclone ao Google Drive da conta do Ninho, 8 semanas ([ADR 0014](adr/0014-perfil-casa-roda-em-ubuntu.md)) | US$ 0 |
+| Deploy | Timer do systemd que busca a `main` com o CI verde, copia o banco no próprio PC se houver migração, migra e troca a versão ([ADR 0014](adr/0014-perfil-casa-roda-em-ubuntu.md)) | US$ 0 |
 | Fase 2 | Não roda na casa; começa na nuvem | |
 
 A mudança para a nuvem acontece quando o critério de parada do PRD do módulo for avaliado e a fase 2 for começar, ou antes, se o PC atrapalhar o uso. O roteiro está no ADR 0006.
