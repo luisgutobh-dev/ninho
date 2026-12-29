@@ -13,6 +13,7 @@ PRD do 6º módulo do Ninho, o primeiro a chegar à família (etapa 1 do [roadma
 | 0.2 | 09/12/2026 | Respostas do mantenedor: login por link mágico no e-mail, o dependente entra sozinho, preferências de aviso numa segunda fase com as Notificações, apetite definido no shaping, sessão de 30 dias aceita |
 | 0.3 | 24/12/2026 | Decisões do [design doc](../design/identidade-e-familia-design-doc.md) (issue #69): o e-mail leva o link mágico e um código (RF-I-05, D3, 10/12); só a primeira família pode ser criada (RF-I-01, D5, 23/12) |
 | 1.0 | 24/12/2026 | Aceito; histórico de papéis e remoções e acessos negados guardados por 12 meses (23/12) |
+| 1.1 | 29/12/2026 | Quem cria a família informa também o próprio nome (RF-I-01); quem foi removido entra como conta sem família (RF-I-04) |
 
 ## Resumo
 
@@ -116,9 +117,9 @@ Família, membro, papel (responsável administrador, responsável, dependente), 
 
 **Critérios de aceite de RF-I-01**
 
-- Dado uma pessoa logada sem família, quando ela informa o nome e cria a família, então a família existe e ela é responsável administrador.
+- Dado uma pessoa logada sem família, quando ela informa o nome da família e o próprio nome e cria a família, então a família existe e ela é responsável administrador, com o nome que informou (decisão de 29/12).
 - Dado uma pessoa que já é membro de uma família, quando tenta criar outra, então o Ninho recusa e mostra a família dela.
-- Dado o nome da família vazio, quando a pessoa tenta criar, então nada é criado e o campo é apontado.
+- Dado o nome da família ou o da pessoa vazio, quando a pessoa tenta criar, então nada é criado e o campo é apontado.
 - Dado que já existe uma família no Ninho, quando uma conta sem família tenta criar outra, então o Ninho recusa e diz que só se entra por convite (decisão de 23/12).
 
 **Critérios de aceite de RF-I-02**
@@ -137,6 +138,7 @@ Família, membro, papel (responsável administrador, responsável, dependente), 
 **Critérios de aceite de RF-I-04**
 
 - Dado o administrador, quando remove um membro, então o próximo pedido dessa pessoa é negado, mesmo com a sessão aberta.
+- Dado um membro removido, quando entra de novo pelo e-mail, então é tratado como conta sem família: não vê nada da família antiga e pode aceitar um convite novo (decisão de 29/12).
 - Dado um membro removido, quando os outros abrem os módulos, então o que ele criou continua lá, com o nome dele.
 - Dado um membro que não é o único administrador, quando escolhe sair da família, então sai como se tivesse sido removido.
 - Dado o único administrador, quando tenta sair, então o Ninho recusa, como no RF-I-03.

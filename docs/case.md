@@ -183,7 +183,7 @@ Cada tipo de documento é escrito uma vez de verdade no Ninho e fica versionado 
 O progresso do Ninho fica no GitHub Issues com um quadro no GitHub Projects.
 
 - **Por que o GitHub:** fica junto do código, é gratuito, cada PR fecha a issue que resolve, e o Claude Code lê e escreve issues direto (CLI `gh` ou MCP do GitHub). Dá para mandar o agente "pegar a próxima issue pronta".
-- **Organização:** um milestone por etapa de construção; labels por bounded context (`conciliacao`, `consumo`, `rotina`, `despensa`, `agenda`, `notificacoes`, `identidade`) e por tipo (`feature`, `bug`, `adr`, `spike`, `doc`).
+- **Organização:** um milestone por etapa de construção; labels por bounded context (`conciliacao`, `consumo`, `rotina`, `despensa`, `agenda`, `notificacoes`, `identidade`) e por tipo (`feature`, `fundacao`, `bug`, `adr`, `spike`, `doc`).
 - **Quadro:** Backlog, Pronto para o agente, Em andamento, Em revisão, Feito; campos de etapa e de estimativa.
 - **Modelos de issue:** feature (com critério de aceite e link para a spec), bug, ADR e spike.
 - **Alternativas:** Linear tem a melhor experiência e também tem MCP, mas separa o trabalho do código; Jira é o que muitas empresas usam, mas é pesado para um projeto pessoal.

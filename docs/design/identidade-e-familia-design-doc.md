@@ -1,6 +1,6 @@
 # Design doc: Identidade e família
 
-24/12/2026 · Aceito, versão 1.0
+29/12/2026 · Aceito, versão 1.1 (1.0 em 24/12; a 1.1 pede o nome da pessoa ao criar a família, seção 6.2, e deixa quem foi removido entrar como conta sem família, seção 6.1)
 
 Como construir o que o [PRD da Identidade e família](../prd/identidade-e-familia.md) pede. Parte do que já foi decidido: o domínio do módulo ([event storming](../dominio/event-storming-identidade-e-familia.md), [canvas da Identidade](../dominio/canvas-identidade.md), [glossário](../dominio/glossario.md#identidade) e [mapa de contextos](../dominio/mapa-de-contextos.md)), os ADRs [0002](../adr/0002-hospedagem-e-infraestrutura.md), [0005](../adr/0005-ambiente-local-espelha-a-nuvem.md), [0006](../adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md), [0007](../adr/0007-ordem-de-desenvolvimento-de-cada-card.md), [0008](../adr/0008-login-com-supabase-auth-atras-da-acl.md), [0009](../adr/0009-front-pwa-em-react-com-vite.md), [0010](../adr/0010-acesso-a-dados-com-prisma.md), [0011](../adr/0011-fronteira-entre-modulos.md) e [0013](../adr/0013-dependente-entra-no-tailscale-da-casa.md), e os protótipos `Familia` e `FamiliaEstados` ([design](README.md)). Para cada decisão ainda aberta, mostra as alternativas e uma recomendação; a escolha é do mantenedor, e as que pedem ADR estão marcadas na seção 8.
 
@@ -221,9 +221,9 @@ Uma linha por porta de saída. Pelo [ADR 0007](../adr/0007-ordem-de-desenvolvime
 
 O guarda é o adaptador de entrada que cumpre o RNF-I-01 para o Ninho inteiro, e por isso mora na Identidade e é registrado como guard global do NestJS.
 
-1. Toda rota declara quem pode chamá-la com um decorator: `@Permite('administrador')`, `@Permite('responsavel', 'administrador')`, `@PermiteMembro()` (os três papéis), `@SemFamilia()` (conta autenticada sem família, só para criar a família e aceitar convite) ou `@Publica()` (só as rotas de abrir o convite). Rota sem decorator é negada com 403 e quebra o teste do item 4.
+1. Toda rota declara quem pode chamá-la com um decorator: `@Permite('administrador')`, `@Permite('responsavel', 'administrador')`, `@PermiteMembro()` (os três papéis), `@SemFamilia()` (conta autenticada sem família, só para criar a família e aceitar convite), `@ContaAutenticada()` (qualquer conta com sessão válida, só no `GET /v1/eu`) ou `@Publica()` (só as rotas de abrir o convite). Rota sem decorator é negada com 403 e quebra o teste do item 4.
 2. Para toda rota que não é `@Publica()`, o guarda pede ao `VerificadorDeSessao` a conta do token e chama `QuemEOMembro(ContaId)`, que lê o membro ativo da conta no Postgres. O resultado (MembroId, papel, FamiliaId) vai para o contexto do pedido; o `familia_id` de todas as consultas do Ninho sai dali, nunca do corpo ou da URL.
-3. Se não houver sessão válida, o membro estiver removido ou o papel não bastar, o guarda nega e grava `AcessoNegado` na auditoria. As rotas de dados financeiros e de consumo respondem 404 ao dependente, para não revelar que existem (como já faz a Memória de gastos); as outras respondem 401 (sem sessão) ou 403 (papel).
+3. Se não houver sessão válida, o membro estiver removido ou o papel não bastar, o guarda nega e grava `AcessoNegado` na auditoria. Quem foi removido conta como conta sem família no `GET /v1/eu` e nas rotas `@SemFamilia()`, e é negado em todas as de membro (6.1). As rotas de dados financeiros e de consumo respondem 404 ao dependente, para não revelar que existem (como já faz a Memória de gastos); as outras respondem 401 (sem sessão) ou 403 (papel).
 4. Um teste no CI enumera as rotas registradas no NestJS (`DiscoveryService`) e confere que cada uma tem decorator e uma linha na matriz de autorização do módulo dono: os três papéis, o membro removido e o pedido sem sessão, cada um com o status esperado. Falta de linha quebra o build (RNF-I-01).
 5. O caso de uso confere de novo o que é regra de domínio (por exemplo, "só o administrador troca papel"). O guarda é a primeira barreira, e não a única.
 
@@ -361,7 +361,7 @@ sequenceDiagram
   A->>DB: QuemEOMembro(conta)
   alt é membro ativo
     A-->>P: membro, papel, família → tela Hoje
-  else sem família
+  else sem família, ou removido dela
     A-->>P: 200 com "sem família" → tela Criar família (ou volta ao convite aberto)
   end
 ```
@@ -369,14 +369,15 @@ sequenceDiagram
 - **Link e código no mesmo e-mail (D3, decidido em 10/12):** no Android, tocar no link dentro do app de e-mail costuma abrir um navegador interno, e a sessão fica lá, fora do PWA instalado. O código resolve: a pessoa digita no PWA que já está aberto. O link continua valendo para quem abre o e-mail no computador.
 - **Sessão (RNF-I-02):** o PWA renova o token de acesso sozinho com o de renovação. A sessão dura até a pessoa sair do aparelho ou ser removida, o que cumpre "pelo menos 30 dias" (D1).
 - **Link ou código vencido ou já usado:** o provedor recusa, e o PWA mostra "Este link já foi usado ou venceu" com o botão de pedir outro (critério de aceite do RF-I-05).
+- **Quem foi removido entra como conta sem família** (decidido pelo mantenedor em 29/12/2026): o `GET /v1/eu` responde 200 com "sem família", sem revelar nada da família antiga, e a pessoa pode aceitar um convite novo, que cria outro membro. As rotas de membro continuam negadas (6.4), e a conta sem família é apagada em 7 dias, como as outras (D5).
 - **Recuperar o acesso** é o mesmo fluxo: não existe senha para esquecer.
 - **Sem internet:** a tela Entrar avisa que precisa de conexão; quem já está entrado continua usando o que funciona offline (RNF-P-04).
 
 ### 6.2 Criar a família (RF-I-01)
 
 1. A tela Criar família só aparece para conta sem família.
-2. `POST /v1/familia { nome }` com `@SemFamilia()`. O caso de uso confere se a criação de família está aberta nesta instalação (D5), se a conta já é membro ativo (se for, 409 com a família dela) e se o nome não está vazio (422 apontando o campo).
-3. Na mesma transação: cria a família, o membro com papel `administrador` e a primeira cor livre, grava `FamiliaCriada` e o histórico.
+2. `POST /v1/familia { nome, seuNome }` com `@SemFamilia()`: a tela pede o nome da família e o da pessoa, porque todo Perfil tem nome (decidido pelo mantenedor em 29/12/2026). O caso de uso confere se a criação de família está aberta nesta instalação (D5), se a conta já é membro ativo (se for, 409 com a família dela) e se os dois nomes são válidos: família de 1 a 60 caracteres, pessoa de 1 a 40 (422 apontando o campo).
+3. Na mesma transação: cria a família, o membro com papel `administrador`, o nome informado e a primeira cor livre, grava `FamiliaCriada` e o histórico.
 4. O índice único parcial em `membro(conta_id)` fecha a corrida de dois toques seguidos.
 
 ### 6.3 Convidar e aceitar (RF-I-02, RNF-I-04)
@@ -429,7 +430,7 @@ sequenceDiagram
     Q->>DB: membro ativo da conta (índice conta_id, estado)
     alt removido ou sem membro
       G->>DB: AcessoNegado (removido)
-      G-->>P: 401, e o PWA leva para a tela Entrar
+      G-->>P: 401, e o PWA consulta o GET /v1/eu (6.1)
     else papel não basta
       G->>DB: AcessoNegado (papel)
       G-->>P: 403, ou 404 nas rotas financeiras para o dependente
@@ -463,7 +464,7 @@ Convenções: tudo sob `/v1`, JSON, contrato em OpenAPI no repositório e testad
 
 | Método e rota | Quem | Faz | Requisito |
 | --- | --- | --- | --- |
-| `GET /v1/eu` | Conta autenticada | Membro, papel e família, ou "sem família" | RF-I-05 |
+| `GET /v1/eu` | Conta autenticada, inclusive a de quem foi removido | Membro, papel e família, ou "sem família" | RF-I-05 |
 | `POST /v1/familia` | Conta sem família | Cria a família | RF-I-01 |
 | `GET /v1/familia` | Membro | Nome, membros ativos (nome, cor, papel; e-mail só para o administrador e para o próprio), convites pendentes para o administrador | RF-I-02, RF-I-06 |
 | `POST /v1/convites` | Administrador | Cria o convite e devolve o link uma vez | RF-I-02 |

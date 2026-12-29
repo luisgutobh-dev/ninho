@@ -43,7 +43,7 @@ flowchart LR
 | # | Evento | Comando ou política | Ator | Contexto | Fase |
 | --- | --- | --- | --- | --- | --- |
 | 1 | `ContaAutenticada` | `PedirLinkMagico` e abrir o link que chegou no e-mail (RF-I-05). Acontece no provedor de login e entra na Identidade pela ACL | Pessoa (com ou sem família) | Provedor de login → Identidade | Walking skeleton |
-| 2 | `FamiliaCriada` | `CriarFamilia`, recusado se a pessoa já é membro de uma família ou se o nome está vazio (RF-I-01). Quem cria entra como membro com o papel administrador no mesmo evento | Pessoa autenticada sem família | Identidade | Walking skeleton |
+| 2 | `FamiliaCriada` | `CriarFamilia`, recusado se a pessoa já é membro de uma família ou se o nome da família ou o da pessoa está vazio (RF-I-01). Quem cria entra como membro com o papel administrador no mesmo evento | Pessoa autenticada sem família | Identidade | Walking skeleton |
 | 3 | `ConviteCriado` | `Convidar` com o papel escolhido; o convite vale 7 dias e serve uma vez (RF-I-02, RNF-I-04) | Administrador | Identidade | MVP |
 | 4 | `ConviteCancelado` | `CancelarConvite` | Administrador | Identidade | MVP |
 | 5 | `MembroAdicionado` | `AceitarConvite`, recusado se o convite foi usado, venceu ou foi cancelado (RF-I-02). O convite passa a usado no mesmo evento | Pessoa convidada, já autenticada | Identidade | MVP |
