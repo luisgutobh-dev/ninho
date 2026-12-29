@@ -13,7 +13,18 @@ Vale para qualquer agente de código. O que é só do Claude fica no `CLAUDE.md`
 
 ## Comandos
 
-Ainda não há código. O escopo de fundação cria `scripts/verificar.sh` (rápida; `--tudo` para a completa) e preenche esta seção. O `--mutacao` chega com a Memória de gastos.
+O monólito NestJS fica em `src/` e o PWA em `pwa/`, no mesmo repositório (npm workspaces). Pede Node 22 (a partir do 22.22.2), 24 (a partir do 24.15) ou 26.
+
+| Comando | O que faz |
+| --- | --- |
+| `npm ci` | Instala as dependências dos dois |
+| `scripts/verificar.sh` | Verificação rápida: tipos, lint e testes, sem Docker. Rode antes de todo PR |
+| `scripts/verificar.sh --tudo` | A completa. Por enquanto roda o mesmo que a rápida; os testes com Docker entram com o ambiente local (card 3.1) |
+| `npm run start:dev` | Sobe o monólito com recarga em `http://127.0.0.1:3000` (rota de saúde: `/saude`) |
+| `npm run dev` | Sobe o PWA em `http://localhost:5173` |
+| `npm run build` | Gera `dist/` (monólito) e `pwa/dist/` (PWA) |
+
+As regras de fronteira do ADR 0011 entram na verificação com o card 1.2. O `--mutacao` chega com a Memória de gastos.
 
 O CI confere a documentação em cada PR: links e âncoras entre arquivos e diagramas Mermaid. Para conferir os diagramas antes do PR: `scripts/verificar-mermaid.sh` (pede Node e Chrome, com o caminho em `PUPPETEER_EXECUTABLE_PATH`).
 

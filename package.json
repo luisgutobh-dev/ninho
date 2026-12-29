@@ -1,0 +1,44 @@
+{
+  "name": "ninho",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Monólito modular do Ninho (NestJS). O PWA fica no workspace pwa/.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "pwa"
+  ],
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  },
+  "scripts": {
+    "start:dev": "nest start --watch",
+    "dev": "npm run dev --workspace pwa",
+    "build": "nest build && npm run build --workspace pwa",
+    "tipos": "tsc --noEmit && npm run tipos --workspace pwa",
+    "lint": "eslint --max-warnings 0 .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.8.0",
+    "@nestjs/core": "^12.8.0",
+    "@nestjs/platform-express": "^12.8.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@nestjs/cli": "^12.1.0",
+    "@nestjs/testing": "^12.8.0",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "@types/supertest": "^7.2.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "supertest": "^7.3.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.79.0",
+    "vitest": "^5.1.2"
+  }
+}
