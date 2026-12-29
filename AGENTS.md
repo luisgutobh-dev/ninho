@@ -14,7 +14,7 @@ Vale para qualquer agente de código. O que é só do Claude fica no `CLAUDE.md`
 
 ## Comandos
 
-O monólito NestJS fica em `src/` e o PWA em `pwa/`, no mesmo repositório (npm workspaces). Pede Node 22 (a partir do 22.22.2), 24 (a partir do 24.15) ou 26.
+O monólito NestJS fica em `src/` e o PWA em `pwa/`, no mesmo repositório (npm workspaces). Pede Node 22 (a partir do 22.22.3), 24 (a partir do 24.15) ou 26.
 
 | Comando | O que faz |
 | --- | --- |
