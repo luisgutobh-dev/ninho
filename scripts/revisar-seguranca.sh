@@ -7,7 +7,7 @@ set -uo pipefail
 
 plugin=$1
 comentario=$2
-teto=1 # US$ por revisão, decidido em docs/processos.md
+teto=0.05 # prova do card 117, nunca mesclar
 
 incompleta() {
   printf '## Revisão de segurança incompleta\n\nEste PR **não foi revisado** por completo: %s.\n' "$1" >"$comentario"
