@@ -2,7 +2,7 @@
 
 App da família para o dia a dia, no navegador e no celular (PWA mais um app Android de captura), com seis módulos: Identidade e família (login e pessoas, o primeiro a entrar, porque todos os outros dependem dele), Memória de gastos, Rotina, Agenda e lembretes, Consumo e Despensa. É também um case de estudo de system design.
 
-Por enquanto este repositório guarda só a documentação. O código entra na primeira etapa de construção.
+O código está no começo: por enquanto só o esqueleto do monólito (`src/`) e do PWA (`pwa/`). Os comandos estão no [AGENTS.md](AGENTS.md#comandos).
 
 ## Documentação
 
