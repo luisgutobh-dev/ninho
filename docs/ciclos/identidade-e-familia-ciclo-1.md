@@ -1,6 +1,6 @@
 # Identidade e família: pitch do ciclo 1
 
-28/12/2026 · formato Shape Up · status: rascunho, aguardando aprovação do pitch · apetite decidido em 28/12/2026: **3 semanas, fundação e login**
+28/12/2026 · formato Shape Up · status: aprovado em 28/12/2026 · apetite decidido em 28/12/2026: **3 semanas, fundação e login**
 
 Fontes: [PRD do módulo](../prd/identidade-e-familia.md) · [design doc](../design/identidade-e-familia-design-doc.md) · [infraestrutura](../infraestrutura.md#identidade-e-família) · [escopo de fundação do Ninho](../processos.md#adaptações) · ADRs [0005](../adr/0005-ambiente-local-espelha-a-nuvem.md), [0006](../adr/0006-mvp-roda-no-pc-de-casa-antes-da-nuvem.md), [0007](../adr/0007-ordem-de-desenvolvimento-de-cada-card.md), [0008](../adr/0008-login-com-supabase-auth-atras-da-acl.md), [0009](../adr/0009-front-pwa-em-react-com-vite.md), [0010](../adr/0010-acesso-a-dados-com-prisma.md), [0011](../adr/0011-fronteira-entre-modulos.md), [0013](../adr/0013-dependente-entra-no-tailscale-da-casa.md)
 
@@ -140,7 +140,8 @@ O Storage não entra: a Identidade não guarda arquivos.
 - [ ] ADR do PC em Ubuntu, no lugar das regras de Windows dos ADRs 0005 e 0006 (mantenedor, antes do ciclo). Ele registra o backup no Google Drive pelo rclone, a inicialização automática e o deploy buscado pelo próprio PC, e responde a três pontos: a credencial do rclone que fica no PC (o ADR 0006 recusou o S3 por isso), a chave de criptografia guardada fora do PC e a mesma conta Gmail servindo ao login e ao backup. O PR dele atualiza `docs/infraestrutura.md`
 - [ ] Conta Gmail dedicada ao Ninho, com verificação em duas etapas e senha de app (mantenedor, antes do spike S1)
 - [ ] Tailscale no PC e nos celulares dos três membros (mantenedor, antes do spike S1)
-- [ ] Pitch aprovado e cards escritos no passo 10 (mantenedor, antes do ciclo)
+- [x] Pitch aprovado (mantenedor, 28/12/2026)
+- [ ] Cards escritos no passo 10 (mantenedor, antes do ciclo)
 
 ## 10. Conta do apetite
 
