@@ -1,0 +1,12 @@
+// Um arquivo por módulo nesta pasta, cada um no próprio esquema do Postgres (ADRs 0010 e 0011).
+generator cliente {
+  provider               = "prisma-client"
+  output                 = "../../src/plataforma/postgres/gerado"
+  moduleFormat           = "esm"
+  importFileExtension    = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["identidade"]
+}

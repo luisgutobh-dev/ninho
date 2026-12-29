@@ -158,3 +158,10 @@ vite.config.ts.timestamp-*
 
 # Lista local de dados sensíveis (hook do plugin pipedev): nunca vai para o Git
 .claude/dados-sensiveis.local.txt
+
+# Cliente do Prisma, gerado no npm install
+src/plataforma/postgres/gerado/
+
+# Sobras da CLI do Supabase
+supabase/.temp/
+supabase/.branches/

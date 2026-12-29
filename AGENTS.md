@@ -18,15 +18,25 @@ O monólito NestJS fica em `src/` e o PWA em `pwa/`, no mesmo repositório (npm 
 
 | Comando | O que faz |
 | --- | --- |
-| `npm ci` | Instala as dependências dos dois |
+| `npm ci` | Instala as dependências dos dois e gera o cliente do Prisma |
+| `scripts/dev-up` | Sobe o ambiente local: Postgres, Auth e a caixa de e-mail de teste. Com `--obs`, também o Grafana. Pede Docker e não apaga nada |
 | `scripts/verificar.sh` | Verificação rápida: tipos, lint, fronteiras do ADR 0011 e testes, sem Docker. Rode antes de todo PR |
-| `scripts/verificar.sh --tudo` | A completa. Por enquanto roda o mesmo que a rápida; os testes com Docker entram com o ambiente local (card 3.1) |
-| `npm run start:dev` | Sobe o monólito com recarga em `http://127.0.0.1:3000` (rota de saúde: `/saude`) |
+| `scripts/verificar.sh --tudo` | A completa: a rápida e os testes com Docker, num Postgres descartável com a imagem do Supabase |
+| `npm run start:dev` | Sobe o monólito com recarga, depois do `scripts/dev-up`, em `http://127.0.0.1:3000` (rota de saúde: `/saude`) |
 | `npm run dev` | Sobe o PWA em `http://localhost:5173` |
 | `npm run build` | Gera `dist/` (monólito) e `pwa/dist/` (PWA) |
 | `npm run fronteiras` | Só as seis regras de fronteira, em `.dependency-cruiser.cjs`; `testes/fronteiras.test.ts` prova que cada uma falha |
 
 No Claude Code, o hook `Stop` roda a verificação rápida sempre que o agente tenta encerrar e o faz continuar se ela falhar. É um freio, não uma garantia: ele desiste depois de 2 minutos ou de 8 tentativas seguidas, e confere a pasta em que a sessão começou. Por isso, abra o worktree com `claude --worktree`, e não no meio da sessão. Num clone ou worktree novo, rode `npm ci` primeiro.
+
+**Mudar o banco (ADR 0010):** mude o esquema em `prisma/schema/` e gere a migração, com o ambiente local no ar:
+
+```bash
+npx supabase migration new nome_da_mudanca   # cria o arquivo em supabase/migrations/
+node --env-file=.env node_modules/prisma/build/index.js migrate diff --from-config-datasource --to-schema prisma/schema --script
+```
+
+Copie o SQL para o arquivo criado, revise e aplique com `scripts/dev-up`. Nunca use `prisma migrate dev`, `prisma migrate deploy` nem `prisma db push`. Se o esquema mudar sem a migração, o `--tudo` falha e mostra o SQL que falta. O `supabase start` direto abre as portas para toda a rede de casa: use sempre o `scripts/dev-up`.
 
 O `--mutacao` chega com a Memória de gastos.
 
