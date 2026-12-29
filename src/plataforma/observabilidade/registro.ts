@@ -49,20 +49,20 @@ export class Registro implements LoggerService {
   }
 
   private gravar(nivel: string, mensagem: unknown, extras: unknown[]) {
-    const linha: Record<string, unknown> = {
+    const fixos = {
       hora: new Date().toISOString(),
       nivel,
       modulo: this.modulo,
       traceId: trace.getActiveSpan()?.spanContext().traceId ?? null,
-      familiaId: null,
+      mensagem: this.texto(mensagem),
     };
+    const variaveis: Record<string, unknown> = { familiaId: null };
     for (const parte of [mensagem, ...extras]) {
-      if (parte instanceof Error) Object.assign(linha, descrever(parte));
-      else if (typeof parte === 'string' && ehPilha(parte)) linha['pilha'] = soOsPassos(parte);
-      else if (typeof parte === 'object' && parte !== null) Object.assign(linha, mascarar(parte));
+      if (parte instanceof Error) Object.assign(variaveis, descrever(parte));
+      else if (typeof parte === 'string' && ehPilha(parte)) variaveis['pilha'] = soOsPassos(parte);
+      else if (typeof parte === 'object' && parte !== null) Object.assign(variaveis, mascarar(parte));
     }
-    linha['mensagem'] = this.texto(mensagem);
-    process.stdout.write(`${JSON.stringify(linha)}\n`);
+    process.stdout.write(`${JSON.stringify({ ...fixos, ...variaveis, ...fixos })}\n`);
   }
 
   private texto(mensagem: unknown) {
