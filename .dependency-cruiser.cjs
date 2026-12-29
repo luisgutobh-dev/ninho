@@ -2,7 +2,7 @@
 // Pacote que não está instalado aparece só pelo nome; instalado, com node_modules/ na frente.
 const pacote = (nomes) => `(^|node_modules/)(${nomes})(/|$)`;
 const PRISMA = pacote('@prisma|prisma|\\.prisma');
-// O cliente gerado do Prisma mora aqui (ADR 0010).
+// Onde o card do ambiente local (#118) gera o cliente do Prisma; o ADR 0010 só pede plataforma/postgres/.
 const PRISMA_GERADO = '^src/plataforma/postgres/gerado/';
 
 /** @type {import('dependency-cruiser').IConfiguration} */
