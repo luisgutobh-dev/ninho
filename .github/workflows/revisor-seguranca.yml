@@ -1,0 +1,54 @@
+name: Revisor de segurança
+
+# Roda uma vez, quando a etiqueta entra. Para revisar de novo, tire a etiqueta e ponha outra vez.
+# Não é check obrigatório: ele comenta, e quem decide é o mantenedor.
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  revisar:
+    name: Revisor de segurança
+    # PR de fork não roda. O GitHub também não entrega segredo a ele.
+    if: github.event.label.name == 'revisar-seguranca' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write # só para comentar
+    steps:
+      # O commit que o GitHub monta para o PR: o primeiro pai é a main.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: ninho
+          fetch-depth: 2
+          persist-credentials: false
+      # O plugin fica preso a uma versão. Suba junto com a do docs/processos.md.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: luisgutobh-dev/pipedev
+          ref: c14ce324b19689b6ef3b23893c96d64b2035b75d # 2.7.1
+          path: pipedev
+          persist-credentials: false
+      - run: npm install --global @anthropic-ai/claude-code@2.1.358
+      - name: Separar o que será revisado
+        working-directory: ninho
+        run: |
+          mkdir revisao
+          git diff HEAD^1 HEAD > revisao/pr.diff
+          jq -r '"# " + .pull_request.title + "\n\n" + (.pull_request.body // "")' "$GITHUB_EVENT_PATH" > revisao/descricao.md
+      - name: Revisar
+        id: revisar
+        working-directory: ninho
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: scripts/revisar-seguranca.sh "$GITHUB_WORKSPACE/pipedev" "$RUNNER_TEMP/comentario.md"
+      - name: Comentar no PR
+        if: always() && steps.revisar.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.html_url }}
+        run: gh pr comment "$PR" --body-file "$RUNNER_TEMP/comentario.md"
