@@ -12,7 +12,7 @@ const workflow = existsSync(caminho) ? semComentarios(readFileSync(caminho, 'utf
 describe('check "Verificação do código" (RNT-20, RNT-21)', () => {
   it('roda a verificação completa, sem engolir a falha', () => {
     expect(workflow).toContain('run: scripts/verificar.sh --tudo\n');
-    expect(workflow).not.toMatch(/continue-on-error|\n\s*if:/);
+    expect(workflow).not.toMatch(/continue-on-error|\n\s*(- )?if:/);
   });
 
   it('roda em todo PR e na main, sem filtro de caminhos', () => {
