@@ -42,7 +42,7 @@ Esta lista junta o que o [processo](processos.md) e os ADRs já decidiram. Se el
 
 ## O que ainda não existe
 
-Alguns itens dependem de cards da fundação. Até o card ser mesclado, o PR diz que o item ainda não se aplica.
+Alguns itens dependem de cards da fundação. Até o card ser mesclado, o PR diz que o item ainda não se aplica. O card que entrega um item tira a linha dele desta tabela no mesmo PR.
 
 | Item | Chega com |
 | --- | --- |
