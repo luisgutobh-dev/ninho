@@ -38,7 +38,7 @@ node --env-file=.env node_modules/prisma/build/index.js migrate diff --from-conf
 
 Copie o SQL para o arquivo criado, revise e aplique com `scripts/dev-up`. Nunca use `prisma migrate dev`, `prisma migrate deploy` nem `prisma db push`. Se o esquema mudar sem a migração, o `--tudo` falha e mostra o SQL que falta. O `supabase start` direto abre as portas para toda a rede de casa: use sempre o `scripts/dev-up`.
 
-**Gravar log (RNT-15):** só pelo `Registro`, de `src/plataforma/observabilidade/`. Cada linha é um JSON com `nivel`, `traceId`, `modulo` e `familiaId`. A mensagem é um texto fixo e o que varia vai nos dados: `new Registro('identidade').log('convite criado', { familiaId, membroId })`. Só os campos da lista em `registro.ts` aparecem, e a mensagem de um erro é omitida. Nunca ponha nome na mensagem: num texto solto, só o e-mail é mascarado. Para ver os traces, suba com `scripts/dev-up --obs` e abra Explore > Tempo no Grafana.
+**Gravar log (RNT-15):** só pelo `Registro`, de `src/plataforma/observabilidade/`. Cada linha é um JSON com `nivel`, `traceId`, `modulo` e `familiaId`. A mensagem é um texto fixo (variável não compila) e o que varia vai nos dados: `new Registro('identidade').info('convite criado', { familiaId, membroId })`. Só aparecem os campos da lista em `registro.ts`, no formato de cada um, e a mensagem de um erro é omitida. Para ver os traces, suba com `scripts/dev-up --obs` e abra Explore > Tempo no Grafana.
 
 **Feature flags (RNT-19):** `flagLigada('nome-do-modulo')`, lida da variável `FLAG_NOME_DO_MODULO`. Só `true` liga.
 

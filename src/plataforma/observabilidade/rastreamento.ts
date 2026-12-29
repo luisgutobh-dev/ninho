@@ -1,4 +1,4 @@
-import { Injectable, type NestMiddleware, type OnModuleDestroy } from '@nestjs/common';
+import { Injectable, type OnModuleDestroy } from '@nestjs/common';
 import { context, SpanKind, SpanStatusCode, trace } from '@opentelemetry/api';
 import { AsyncLocalStorageContextManager } from '@opentelemetry/context-async-hooks';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
@@ -32,28 +32,28 @@ export class Rastreamento implements OnModuleDestroy {
   }
 }
 
-/** Abre um span por pedido e grava uma linha de log no fim. Só a rota aparece: o endereço pode ter dado pessoal. */
-@Injectable()
-export class RastrearPedido implements NestMiddleware {
-  private readonly registro = new Registro('plataforma');
+const registro = new Registro('plataforma');
 
-  use(pedido: Request, resposta: Response, seguir: NextFunction) {
-    const inicio = performance.now();
-    const span = trace.getTracer('ninho').startSpan(pedido.method, { kind: SpanKind.SERVER });
-    const contexto = trace.setSpan(context.active(), span);
+/**
+ * Abre um span por pedido e grava uma linha de log no fim. Só a rota aparece: o endereço pode ter dado pessoal.
+ * Entra antes de tudo, para o pedido recusado na leitura do corpo também aparecer.
+ */
+export function rastrearPedido(pedido: Request, resposta: Response, seguir: NextFunction) {
+  const inicio = performance.now();
+  const span = trace.getTracer('ninho').startSpan(pedido.method, { kind: SpanKind.SERVER });
+  const contexto = trace.setSpan(context.active(), span);
 
-    resposta.once('close', () => {
-      const rota = (pedido.route as { path?: string } | undefined)?.path ?? 'desconhecida';
-      const status = resposta.statusCode;
-      span.updateName(`${pedido.method} ${rota}`);
-      span.setAttributes({ 'http.request.method': pedido.method, 'http.route': rota, 'http.response.status_code': status });
-      if (status >= 500) span.setStatus({ code: SpanStatusCode.ERROR });
-      span.end();
-      context.with(contexto, () =>
-        this.registro.log('pedido', { metodo: pedido.method, rota, status, duracaoMs: Math.round(performance.now() - inicio) }),
-      );
-    });
+  resposta.once('close', () => {
+    const rota = (pedido.route as { path?: string } | undefined)?.path ?? 'desconhecida';
+    const status = resposta.statusCode;
+    span.updateName(`${pedido.method} ${rota}`);
+    span.setAttributes({ 'http.request.method': pedido.method, 'http.route': rota, 'http.response.status_code': status });
+    if (status >= 500) span.setStatus({ code: SpanStatusCode.ERROR });
+    span.end();
+    context.with(contexto, () =>
+      registro.info('pedido', { metodo: pedido.method, rota, status, duracaoMs: Math.round(performance.now() - inicio) }),
+    );
+  });
 
-    context.with(contexto, seguir);
-  }
+  context.with(contexto, seguir);
 }

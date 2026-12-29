@@ -1,4 +1,4 @@
-import type { INestApplication } from '@nestjs/common';
+import { Controller, Post, type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -6,6 +6,8 @@ import request from 'supertest';
 import { afterEach, expect, it, vi } from 'vitest';
 import { AppModule } from '../../app.module.js';
 import { Postgres } from '../postgres/postgres.js';
+import { rastrearPedido } from './rastreamento.js';
+import { Registro } from './registro.js';
 
 interface Pedido {
   resourceSpans: { scopeSpans: { spans: { traceId: string; name: string; attributes: unknown[] }[] }[] }[];
@@ -23,6 +25,14 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 
+@Controller('teste')
+class ControladorDeTeste {
+  @Post()
+  gravar() {
+    new Registro('identidade').info('dentro do pedido');
+  }
+}
+
 async function subir(endereco: string | undefined) {
   vi.stubEnv('OTEL_EXPORTER_OTLP_ENDPOINT', endereco);
   saida = '';
@@ -30,8 +40,10 @@ async function subir(endereco: string | undefined) {
     saida += String(texto);
     return true;
   });
-  const modulo = await Test.createTestingModule({ imports: [AppModule] }).overrideProvider(Postgres).useValue({}).compile();
+  const modulo = await Test.createTestingModule({ imports: [AppModule], controllers: [ControladorDeTeste] })
+    .overrideProvider(Postgres).useValue({}).compile();
   app = modulo.createNestApplication<INestApplication<Server>>({ logger: false });
+  app.use(rastrearPedido);
   await app.init();
   return app;
 }
@@ -87,6 +99,22 @@ it('o endereço pedido não vai para o log nem para o trace, só a rota', async 
 
   expect(spans).toHaveLength(2);
   expect(saida + JSON.stringify(spans)).not.toContain('responsavel.a');
+});
+
+it('o log de dentro do pedido tem o mesmo trace id, mesmo depois de ler o corpo', async () => {
+  const servidor = await subir(undefined);
+  await request(servidor.getHttpServer()).post('/teste').send({ qualquer: 'corpo' }).expect(201);
+  const { traceId } = await logDoPedido();
+  const deDentro = saida.split('\n').find((l) => l.includes('dentro do pedido')) ?? '{}';
+  expect(traceId).toMatch(/^[0-9a-f]{32}$/);
+  expect(JSON.parse(deDentro)).toMatchObject({ traceId });
+});
+
+it('o pedido recusado na leitura do corpo também aparece, sem o corpo', async () => {
+  const servidor = await subir(undefined);
+  await request(servidor.getHttpServer()).post('/teste').type('json').send('{"nome": "Responsável A"').expect(400);
+  expect(await logDoPedido()).toMatchObject({ rota: 'desconhecida', status: 400 });
+  expect(saida).not.toContain('Responsável A');
 });
 
 it.each([

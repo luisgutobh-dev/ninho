@@ -2,72 +2,98 @@ import type { LoggerService } from '@nestjs/common';
 import { trace } from '@opentelemetry/api';
 import { ErroDeAmbiente } from './erro-de-ambiente.js';
 
-// Só estes campos chegam ao log. Nome, e-mail, valor e estabelecimento nunca entram na lista (RNT-15).
-const CAMPOS = ['familiaId', 'membroId', 'papel', 'resultado', 'motivo', 'metodo', 'rota', 'status', 'duracaoMs'] as const;
-type Dados = Partial<Record<(typeof CAMPOS)[number], string | number | boolean>>;
+const ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const CODIGO = /^[a-z][a-z0-9_-]{0,60}$/;
+
+// Só estes campos chegam ao log, e só com este formato. Nome, e-mail, valor e estabelecimento nunca entram aqui (RNT-15).
+const CAMPOS = {
+  familiaId: ID,
+  membroId: ID,
+  papel: CODIGO,
+  resultado: CODIGO,
+  motivo: CODIGO,
+  metodo: /^[A-Z]{3,10}$/,
+  rota: /^(\/[\w/:{}*.-]*|desconhecida)$/,
+  status: /^\d{3}$/,
+  duracaoMs: /^\d+$/,
+};
+type Dados = Partial<Record<keyof typeof CAMPOS, string | number>>;
 
 const MASCARADO = '[mascarado]';
-const EMAIL = /[^\s@<>"']+@[^\s@<>"']+/g;
-// Id, papel ou rota: sem espaço, acento nem arroba.
-const CODIGO = /^[\w./:{}*-]{1,200}$/;
 
 function mascarar(dados: object) {
-  return Object.fromEntries(
-    Object.entries(dados).map(([campo, valor]: [string, unknown]) => {
-      const permitido = (CAMPOS as readonly string[]).includes(campo);
-      const seguro = typeof valor === 'number' || typeof valor === 'boolean' || (typeof valor === 'string' && CODIGO.test(valor));
-      return [campo, permitido && seguro ? valor : MASCARADO];
-    }),
-  );
+  const saida: Record<string, unknown> = {};
+  let foraDaLista = 0;
+  for (const [campo, valor] of Object.entries(dados) as [string, unknown][]) {
+    const formato = Object.hasOwn(CAMPOS, campo) ? CAMPOS[campo as keyof typeof CAMPOS] : undefined;
+    // O nome do campo também pode ser um dado: fora da lista, só conta.
+    if (!formato) foraDaLista++;
+    else saida[campo] = (typeof valor === 'string' || typeof valor === 'number') && formato.test(String(valor)) ? valor : MASCARADO;
+  }
+  return foraDaLista ? { ...saida, camposOmitidos: foraDaLista } : saida;
 }
 
-const ehPilha = (texto: string) => /\n\s+at /.test(texto);
-/** Só as linhas de onde o erro passou: a primeira traz a mensagem, que pode ter dado pessoal. */
-const soOsPassos = (pilha = '') => pilha.split('\n').filter((linha) => /^\s+at /.test(linha)).join('\n');
-const descrever = (erro: Error) => ({ erro: erro.name, pilha: soOsPassos(erro.stack) });
+/** O tipo, o código e onde aconteceu. A mensagem fica de fora, porque pode ter dado pessoal. */
+function descrever(erro: Error) {
+  const codigo = (erro as { code?: unknown }).code;
+  const passos = (erro.stack ?? '').replace(erro.message, '').split('\n').filter((linha) => /^\s+at /.test(linha));
+  return {
+    erro: /^\w+$/.test(erro.constructor.name) ? erro.constructor.name : 'Error',
+    ...(typeof codigo === 'string' && /^[A-Z][A-Z0-9_]+$/.test(codigo) ? { codigo } : {}),
+    pilha: passos.join('\n'),
+  };
+}
+
+function gravar(nivel: string, modulo: string, mensagem: string, variaveis: object) {
+  const fixos = {
+    hora: new Date().toISOString(),
+    nivel,
+    modulo,
+    traceId: trace.getActiveSpan()?.spanContext().traceId ?? null,
+    mensagem,
+  };
+  process.stdout.write(`${JSON.stringify({ ...fixos, familiaId: null, ...variaveis })}\n`);
+}
+
+/** Aceita só texto escrito no código: uma variável, ou um texto montado com ela, não compila. */
+type TextoFixo<T extends string> = Record<never, never> extends Record<T, 1> ? never : T;
 
 /**
  * O único jeito de gravar log no monólito: uma linha de JSON por evento, na saída padrão.
- * A mensagem é um texto fixo; o que varia vai nos dados. O que não se sabe ser seguro sai mascarado.
- *   new Registro('identidade').log('convite criado', { familiaId, membroId })
+ * A mensagem é fixa; o que varia vai nos dados.
+ *   new Registro('identidade').info('convite criado', { familiaId, membroId })
  */
-export class Registro implements LoggerService {
+export class Registro {
   constructor(private readonly modulo: string) {}
 
-  log(mensagem: string, dados?: Dados): void;
-  log(mensagem: unknown, ...extras: unknown[]): void;
-  log(mensagem: unknown, ...extras: unknown[]) {
-    this.gravar('info', mensagem, extras);
+  info<T extends string>(mensagem: TextoFixo<T>, dados: Dados = {}) {
+    gravar('info', this.modulo, mensagem, mascarar(dados));
   }
 
-  warn(mensagem: unknown, ...extras: unknown[]) {
-    this.gravar('aviso', mensagem, extras);
+  aviso<T extends string>(mensagem: TextoFixo<T>, dados: Dados = {}) {
+    gravar('aviso', this.modulo, mensagem, mascarar(dados));
   }
 
-  error(mensagem: unknown, ...extras: unknown[]) {
-    this.gravar('erro', mensagem, extras);
+  erro<T extends string>(mensagem: TextoFixo<T>, erro: unknown, dados: Dados = {}) {
+    const detalhes = erro instanceof Error ? descrever(erro) : { erro: typeof erro };
+    const ambiente = erro instanceof ErroDeAmbiente ? { ajuda: erro.message } : {};
+    gravar('erro', this.modulo, mensagem, { ...mascarar(dados), ...detalhes, ...ambiente });
+  }
+}
+
+/** Os logs do próprio Nest. Os avisos dele são textos do framework; já um erro pode trazer qualquer coisa. */
+export class RegistroDoNest implements LoggerService {
+  private readonly registro = new Registro('nest');
+
+  log(mensagem: unknown) {
+    gravar('info', 'nest', typeof mensagem === 'string' ? mensagem : MASCARADO, {});
   }
 
-  private gravar(nivel: string, mensagem: unknown, extras: unknown[]) {
-    const fixos = {
-      hora: new Date().toISOString(),
-      nivel,
-      modulo: this.modulo,
-      traceId: trace.getActiveSpan()?.spanContext().traceId ?? null,
-      mensagem: this.texto(mensagem),
-    };
-    const variaveis: Record<string, unknown> = { familiaId: null };
-    for (const parte of [mensagem, ...extras]) {
-      if (parte instanceof Error) Object.assign(variaveis, descrever(parte));
-      else if (typeof parte === 'string' && ehPilha(parte)) variaveis['pilha'] = soOsPassos(parte);
-      else if (typeof parte === 'object' && parte !== null) Object.assign(variaveis, mascarar(parte));
-    }
-    process.stdout.write(`${JSON.stringify({ ...fixos, ...variaveis, ...fixos })}\n`);
+  warn(mensagem: unknown) {
+    gravar('aviso', 'nest', typeof mensagem === 'string' ? mensagem : MASCARADO, {});
   }
 
-  private texto(mensagem: unknown) {
-    if (mensagem instanceof ErroDeAmbiente) return mensagem.message;
-    if (typeof mensagem !== 'string' || ehPilha(mensagem)) return MASCARADO;
-    return mensagem.replace(EMAIL, MASCARADO);
+  error(erro: unknown) {
+    this.registro.erro('erro não tratado', erro);
   }
 }

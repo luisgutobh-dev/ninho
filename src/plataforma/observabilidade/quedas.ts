@@ -4,7 +4,7 @@ import { Registro } from './registro.js';
 export function registrarQuedas() {
   const registro = new Registro('plataforma');
   process.on('uncaughtException', (erro) => {
-    registro.error(erro);
+    registro.erro('o Ninho caiu', erro);
     process.exit(1);
   });
 }

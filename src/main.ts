@@ -2,10 +2,12 @@ import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { registrarQuedas } from './plataforma/observabilidade/quedas.js';
-import { Registro } from './plataforma/observabilidade/registro.js';
+import { rastrearPedido } from './plataforma/observabilidade/rastreamento.js';
+import { RegistroDoNest } from './plataforma/observabilidade/registro.js';
 
 registrarQuedas();
-const app = await NestFactory.create(AppModule, { logger: new Registro('nest') });
+const app = await NestFactory.create(AppModule, { logger: new RegistroDoNest() });
+app.use(rastrearPedido);
 // Fecha as conexões com o banco ao parar.
 app.enableShutdownHooks();
 // Só a própria máquina: nada fica aberto na rede de casa por engano (ADR 0006).

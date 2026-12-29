@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ErroDeAmbiente } from './erro-de-ambiente.js';
-import { Registro } from './registro.js';
+import { Registro, RegistroDoNest } from './registro.js';
 
 let saida = '';
 beforeEach(() => {
@@ -13,57 +13,66 @@ beforeEach(() => {
 afterEach(() => vi.restoreAllMocks());
 
 const registro = new Registro('identidade');
+const nest = new RegistroDoNest();
 const linha = () => JSON.parse(saida) as Record<string, unknown>;
+const FAMILIA = '0b5f3c1e-9a1d-4c55-8f0e-2d6f1f3a7b10';
 
 describe('log em JSON (RNT-15)', () => {
   it('traz nível, trace id, módulo e família, numa linha só', () => {
-    registro.log('convite criado', { familiaId: 'f-1', membroId: 'm-1' });
+    registro.info('convite criado', { familiaId: FAMILIA, motivo: 'convite_vencido' });
     expect(saida.match(/\n/g)).toHaveLength(1);
     expect(linha()).toMatchObject({
       nivel: 'info',
       modulo: 'identidade',
       mensagem: 'convite criado',
       traceId: null,
-      familiaId: 'f-1',
-      membroId: 'm-1',
+      familiaId: FAMILIA,
+      motivo: 'convite_vencido',
     });
+  });
+
+  it('só compila com mensagem fixa', () => {
+    const nome: string = 'Responsável A';
+    // @ts-expect-error a mensagem não aceita variável
+    registro.info(nome);
+    // @ts-expect-error nem texto montado com variável
+    registro.info(`convite de ${nome}`);
   });
 });
 
 describe('dado pessoal mascarado (RNT-15)', () => {
-  // O tipo já recusa estes campos; o `as never` simula quem passar por cima dele.
+  const email = 'responsavel.a@exemplo.test';
+  const nome = 'Responsável A';
+  // O tipo já recusa vários destes; o `as never` simula quem passar por cima dele.
   it.each<[string, () => void]>([
-    ['em campos que não são da lista', () => registro.log('entrou', { email: 'responsavel.a@exemplo.test', nome: 'Responsável A' } as never)],
-    ['num campo da lista usado errado', () => registro.log('entrou', { membroId: 'Responsável A', motivo: 'responsavel.a@exemplo.test' })],
-    ['dentro de um objeto aninhado', () => registro.log('entrou', { membroId: { nome: 'Responsável A', email: 'responsavel.a@exemplo.test' } } as never)],
-    ['num objeto no lugar da mensagem', () => registro.log({ nome: 'Responsável A', email: 'responsavel.a@exemplo.test' })],
-    ['na mensagem de um erro', () => registro.error(new Error('Responsável A <responsavel.a@exemplo.test> já existe'))],
-    ['num erro passado como dado', () => registro.error('falhou', new Error('Responsável A <responsavel.a@exemplo.test>'))],
-    ['num texto de stack', () => registro.error('falhou', new Error('Responsável A, responsavel.a@exemplo.test').stack)],
-    ['num texto solto depois da mensagem', () => registro.warn('falhou', 'Responsável A responsavel.a@exemplo.test')],
+    ['em campos que não são da lista', () => registro.info('entrou', { email, nome } as never)],
+    ['no nome do campo', () => registro.info('entrou', { [email]: true, [nome]: 1 } as never)],
+    ['num campo da lista usado errado', () => registro.info('entrou', { membroId: nome, motivo: email, papel: 'Joana' })],
+    ['dentro de um objeto', () => registro.info('entrou', { membroId: { nome, email } } as never)],
+    ['na mensagem de um erro', () => registro.erro('falhou', new Error(`${nome} <${email}> já existe`))],
+    ['numa mensagem que imita a pilha', () => registro.erro('falhou', new Error(`falhou\n    at ${nome} (${email}:1:1)`))],
+    ['num texto lançado como erro', () => registro.erro('falhou', `${nome} ${email}`)],
+    ['num objeto lançado como erro', () => registro.erro('falhou', { nome, [email]: true })],
+    ['num erro que chega pelo Nest', () => nest.error(new Error(`${nome} ${email}`))],
+    ['num texto que chega como erro pelo Nest', () => nest.error(`${nome} ${email}`)],
+    ['num objeto que chega pelo Nest', () => nest.warn({ nome, email })],
   ])('%s', (_, gravar) => {
     gravar();
     expect(saida).not.toBe('');
-    expect(saida).not.toContain('responsavel.a@exemplo.test');
-    expect(saida).not.toContain('Responsável A');
-  });
-
-  it('tira o e-mail até do texto da mensagem', () => {
-    registro.log('link enviado para responsavel.a@exemplo.test');
-    expect(linha()['mensagem']).toBe('link enviado para [mascarado]');
+    expect(saida).not.toMatch(/responsavel\.a|Responsável A|Joana/);
   });
 });
 
 describe('erros', () => {
-  it('guarda o tipo e onde aconteceu, sem a mensagem', () => {
-    registro.error(new TypeError('qualquer coisa'));
-    expect(linha()).toMatchObject({ nivel: 'erro', erro: 'TypeError' });
+  it('guarda o tipo, o código e onde aconteceu, sem a mensagem', () => {
+    registro.erro('falhou', Object.assign(new TypeError('qualquer coisa'), { code: 'EADDRINUSE' }));
+    expect(linha()).toMatchObject({ nivel: 'erro', mensagem: 'falhou', erro: 'TypeError', codigo: 'EADDRINUSE' });
     expect(linha()['pilha']).toContain('registro.test.ts');
     expect(saida).not.toContain('qualquer coisa');
   });
 
-  it('mostra a mensagem do erro de ambiente, que nós escrevemos', () => {
-    registro.error(new ErroDeAmbiente('Falta a DATABASE_URL.'));
-    expect(linha()['mensagem']).toBe('Falta a DATABASE_URL.');
+  it('mostra a ajuda do erro de ambiente, que nós escrevemos', () => {
+    registro.erro('o Ninho caiu', new ErroDeAmbiente('Falta a DATABASE_URL.'));
+    expect(linha()['ajuda']).toBe('Falta a DATABASE_URL.');
   });
 });

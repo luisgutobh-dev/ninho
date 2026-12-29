@@ -1,9 +1,5 @@
-import { Module, type MiddlewareConsumer, type NestModule } from '@nestjs/common';
-import { RastrearPedido, Rastreamento } from './rastreamento.js';
+import { Module } from '@nestjs/common';
+import { Rastreamento } from './rastreamento.js';
 
 @Module({ providers: [Rastreamento] })
-export class ObservabilidadeModule implements NestModule {
-  configure(consumidor: MiddlewareConsumer) {
-    consumidor.apply(RastrearPedido).forRoutes('{*rota}');
-  }
-}
+export class ObservabilidadeModule {}
