@@ -35,7 +35,12 @@ jobs:
           ref: c14ce324b19689b6ef3b23893c96d64b2035b75d # 2.7.1
           path: pipedev
           persist-credentials: false
-      - run: npm install --global @anthropic-ai/claude-code@2.1.358
+      # Versão e hash presos no lockfile. Fica fora da pasta que o revisor lê.
+      - name: Instalar o Claude Code
+        run: |
+          cp -r ninho/.github/revisor "$RUNNER_TEMP/revisor"
+          npm ci --prefix "$RUNNER_TEMP/revisor"
+          echo "$RUNNER_TEMP/revisor/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Separar o que será revisado
         working-directory: ninho
         run: |
@@ -48,7 +53,8 @@ jobs:
         working-directory: ninho
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-        run: scripts/revisar-seguranca.sh "$GITHUB_WORKSPACE/pipedev" "$RUNNER_TEMP/comentario.md"
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: scripts/revisar-seguranca.sh "$GITHUB_WORKSPACE/pipedev" "$RUNNER_TEMP/comentario.md" "$COMMIT"
       - name: Comentar no PR
         if: always() && steps.revisar.outcome != 'skipped'
         env:

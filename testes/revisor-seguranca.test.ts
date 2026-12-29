@@ -19,7 +19,7 @@ function revisarCom(claude: string) {
   pastas.push(pasta);
   writeFileSync(join(pasta, 'claude'), `#!/usr/bin/env bash\n${claude}\n`, { mode: 0o755 });
   const comentario = join(pasta, 'comentario.md');
-  const { status, stderr } = spawnSync('bash', [join(raiz, 'scripts/revisar-seguranca.sh'), '/plugin', comentario], {
+  const { status, stderr } = spawnSync('bash', [join(raiz, 'scripts/revisar-seguranca.sh'), '/plugin', comentario, 'c0mm1t'], {
     cwd: pasta,
     encoding: 'utf8',
     env: { ...process.env, PATH: `${pasta}:${process.env.PATH ?? ''}`, CLAUDE_CODE_OAUTH_TOKEN: 'token-ficticio' },
@@ -37,11 +37,12 @@ const responder = (resposta: object) => `cat <<'FIM'\n${JSON.stringify(resposta)
 describe('revisor de segurança (RNT-21)', () => {
   it('leva ao PR a revisão que terminou', () => {
     const { status, comentario } = revisarCom(
-      responder({ subtype: 'success', is_error: false, result: '## Revisão de segurança\n\nNenhum achado.', total_cost_usd: 0.42 }),
+      responder({ subtype: 'success', is_error: false, result: '## Revisão de segurança\n\nNenhum achado.\n\nRevisão completa: sim', total_cost_usd: 0.42 }),
     );
     expect(status).toBe(0);
     expect(comentario).toContain('Nenhum achado.');
     expect(comentario).toContain('US$ 0.42');
+    expect(comentario).toContain('commit c0mm1t');
     expect(comentario).not.toContain('incompleta');
   });
 
@@ -52,6 +53,19 @@ describe('revisor de segurança (RNT-21)', () => {
     expect(status).toBe(1);
     expect(comentario).toContain('Revisão de segurança incompleta');
     expect(comentario).toContain('teto de US$ 1');
+    expect(comentario).toContain('commit c0mm1t');
+  });
+
+  // Aconteceu na prova com teto baixo: o Claude vê o orçamento acabando, resume e termina com sucesso.
+  it.each([
+    ['diz que não leu tudo', 'Achado 1.\n\nRevisão completa: não', 0.3],
+    ['não diz se leu tudo', 'Achado 1.', 0.3],
+    ['passa do teto', 'Achado 1.\n\nRevisão completa: sim', 1.2],
+  ])('publica como incompleta a revisão que %s', (_, result, total_cost_usd) => {
+    const { status, comentario } = revisarCom(responder({ subtype: 'success', is_error: false, result, total_cost_usd }));
+    expect(status).toBe(1);
+    expect(comentario).toMatch(/^## Revisão de segurança incompleta\n/);
+    expect(comentario).toContain('Achado 1.');
   });
 
   it.each([
@@ -112,6 +126,11 @@ describe('workflow do revisor', () => {
     expect(workflow).toContain('contents: read\n');
     expect(workflow.match(/[a-z-]+: write/g)).toEqual(['pull-requests: write']);
     expect(workflow).not.toMatch(/pr (merge|review)/);
+  });
+
+  it('instala o Claude Code pelo lockfile', () => {
+    expect(workflow).toMatch(/npm ci /);
+    expect(workflow).not.toMatch(/npm (install|i) /);
   });
 
   it('entrega a credencial só ao passo que revisa', () => {

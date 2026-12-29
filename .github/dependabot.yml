@@ -24,3 +24,12 @@ updates:
         update-types: [minor, patch]
     commit-message:
       prefix: npm
+  # O Claude Code do revisor de segurança. Mensal, porque sai versão quase todo dia.
+  - package-ecosystem: npm
+    directory: /.github/revisor
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: revisor
