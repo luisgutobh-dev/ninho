@@ -32,6 +32,14 @@ O `--mutacao` chega com a Memória de gastos.
 
 O CI roda `scripts/verificar.sh --tudo` em cada PR e na `main` (check `Verificação do código`), e o PR só entra com ele verde. Ele também confere a documentação: links e âncoras entre arquivos e diagramas Mermaid. Para conferir os diagramas antes do PR: `scripts/verificar-mermaid.sh` (pede Node e Chrome, com o caminho em `PUPPETEER_EXECUTABLE_PATH`).
 
+O CI também procura falhas de segurança em cada PR:
+
+- `Dependências vulneráveis` reprova o PR que traz pacote com vulnerabilidade alta ou crítica, inclusive de desenvolvimento. O log do check diz o pacote.
+- O CodeQL comenta no PR a falha que achar no código. Alerta de segurança alto ou crítico barra o merge.
+- Toda segunda-feira, o CodeQL e a varredura de dependências rodam na `main`, e o que acharem vira alerta na aba de segurança do GitHub.
+
+Corrija o achado. Dispensar um alerta é decisão do mantenedor, com motivo e prazo por escrito.
+
 ## O que não dá para descobrir lendo o repositório
 
 - C4: os níveis 1 e 2 do sistema inteiro ficam em `docs/arquitetura.md`; o nível 3, só no design doc de cada módulo.
