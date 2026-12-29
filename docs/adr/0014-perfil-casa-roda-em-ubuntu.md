@@ -41,7 +41,7 @@ Forças em jogo:
 | Opção | Prós | Contras |
 | --- | --- | --- |
 | **Google Drive da conta Gmail do Ninho, pelo rclone** | Conta que o ADR 0008 já exige; [15 GB grátis](https://support.google.com/drive/answer/9312312), muito acima do volume; o acesso pode ficar restrito aos arquivos que o próprio rclone criou | Login e backup na mesma conta; exige registrar um aplicativo no Google; credencial de longa duração no PC |
-| OneDrive do mantenedor, pelo rclone | Conta separada da do login | Conta pessoal misturada com o Ninho; mais uma conta envolvida; o acesso expira após 90 dias sem uso |
+| OneDrive, pelo rclone | Conta separada da do login; [não exige registrar aplicativo](https://rclone.org/onedrive/) | Pela configuração padrão do rclone, a credencial no PC lê e escreve no OneDrive inteiro, então pede uma conta Microsoft só do Ninho; o acesso expira após 90 dias sem uso |
 | Bucket S3 do ADR 0004 | O mesmo destino de produção | Chave da AWS no PC, já recusada no ADR 0006, e a AWS começaria antes da hora |
 | Outro disco ou pendrive | Sem nuvem nem credencial | Fica na mesma casa; depende de alguém lembrar |
 
