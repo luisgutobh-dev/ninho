@@ -37,8 +37,8 @@ A ordem e as condições de entrada estão no [roadmap do PRD](prd.md#roadmap).
 - **Passo 4:** os protótipos são feitos no canvas de design do Claude; o link e as fontes (`.dc.html`) estão em [`docs/design/`](design/README.md).
 - **Passo 7:** o estilo é monólito modular, um módulo por bounded context, hexagonal dentro de cada um (RNT-02). Os níveis 1 e 2 do C4 do Ninho inteiro ficam em [`docs/arquitetura.md`](arquitetura.md).
 - **Escopo de fundação (passo 9, no pitch do primeiro ciclo da Identidade e família):** a fundação do Ninho tem, além do que o processo pede:
-  - constitution do Spec Kit;
-  - `scripts/verificar.sh`: a rápida roda tipos, lint, dependency-cruiser e os testes dos passos 1 e 2 do [ADR 0007](adr/0007-ordem-de-desenvolvimento-de-cada-card.md), sem Docker; `--tudo` acrescenta os do passo 3 e é a que o CI roda. O hook `Stop` do `.claude/settings.json` entra no card 1.3, depois das regras de fronteira;
+  - [constitution do Spec Kit](../.specify/memory/constitution.md), que só aponta para os ADRs e documentos, e a [Definition of Done](definition-of-done.md);
+  - `scripts/verificar.sh`: a rápida roda tipos, lint, dependency-cruiser e os testes dos passos 1 e 2 do [ADR 0007](adr/0007-ordem-de-desenvolvimento-de-cada-card.md), sem Docker; `--tudo` acrescenta os do passo 3 e é a que o CI roda. O hook `Stop` do `.claude/settings.json` roda a rápida quando o agente tenta encerrar e o faz continuar se ela falhar;
   - CI no GitHub Actions, com fitness functions no dependency-cruiser (RNT-20);
   - segurança automática: bloqueio de segredo no código e de PR que traz dependência vulnerável, e CodeQL no próprio código, com uma varredura agendada;
   - autorização por rota: o guarda que nega por padrão e o teste que enumera as rotas, no walking skeleton ([design doc da Identidade](design/identidade-e-familia-design-doc.md#o-guarda-de-autorização));
@@ -76,8 +76,9 @@ O primeiro módulo a passar pela fase B é a Identidade e família, e é no pitc
 | 7 | Feito (24/12): [design doc](design/identidade-e-familia-design-doc.md) aceito, com o nível 3 em hexagonal e as decisões D3 a D6 do mantenedor (issue #69) |
 | 8 | Feito (24/12): [ADR 0008](adr/0008-login-com-supabase-auth-atras-da-acl.md) aceito, provedor do link mágico (issue #70); [ADR 0013](adr/0013-dependente-entra-no-tailscale-da-casa.md), dependente no Tailscale do perfil casa. [ADR 0014](adr/0014-perfil-casa-roda-em-ubuntu.md), PC de casa em Ubuntu (backup, inicialização e deploy), aceito em 28/12 |
 | 9 | Feito (28/12): pitch do [ciclo 1](ciclos/identidade-e-familia-ciclo-1.md) aprovado, com o escopo de fundação; apetite de 3 semanas, fundação e login (issue #105) |
-| 10 | Em andamento (29/12): os 17 cards ([#112](https://github.com/luisgutobh-dev/ninho/issues/112) a [#128](https://github.com/luisgutobh-dev/ninho/issues/128)) e o teste rápido S1 ([#111](https://github.com/luisgutobh-dev/ninho/issues/111)) estão no [milestone do ciclo 1](https://github.com/luisgutobh-dev/ninho/milestone/1), à espera da revisão do mantenedor |
-| 11 a 14 | Não começados |
+| 10 | Em andamento (29/12): os 17 cards ([#112](https://github.com/luisgutobh-dev/ninho/issues/112) a [#128](https://github.com/luisgutobh-dev/ninho/issues/128)) e o teste rápido S1 ([#111](https://github.com/luisgutobh-dev/ninho/issues/111)) estão no [milestone do ciclo 1](https://github.com/luisgutobh-dev/ninho/milestone/1). O mantenedor revisou os três do escopo 1; faltam os outros 14 |
+| 11 | Em andamento (29/12): só os três cards do escopo 1, que tornam o repositório capaz de se verificar sozinho. Os outros esperam o S1 |
+| 12 a 14 | Não começados |
 
 **Memória de gastos (03/12/2026)**
 
