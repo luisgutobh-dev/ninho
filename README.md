@@ -6,7 +6,7 @@ O código está no começo: por enquanto só o esqueleto do monólito (`src/`) e
 
 ## Como rodar na sua máquina
 
-Pede Linux com Docker Engine (testado no Ubuntu) e a versão do Node indicada no [AGENTS.md](AGENTS.md#comandos).
+Pede Linux com Docker Engine e Docker Compose (testado no Ubuntu) e a versão do Node indicada no [AGENTS.md](AGENTS.md#comandos).
 
 ```bash
 npm ci
@@ -27,12 +27,12 @@ Com o Grafana local no ar (`scripts/dev-up --obs`), abra o Claude Code na pasta 
 OTEL_RESOURCE_ATTRIBUTES=card=3.3 claude --settings observabilidade/claude-code.json
 ```
 
-O painel fica em `http://127.0.0.1:3001/d/ninho-agente` e mostra tokens e custo por sessão, com até 1 minuto de atraso. Sem o card, a sessão aparece do mesmo jeito, só que sem número.
+O painel fica em `http://127.0.0.1:3001/d/ninho-agente` e mostra tokens e custo por sessão, com até 2 minutos de atraso. Ele soma só o período escolhido no alto da tela, que começa em 7 dias: num card mais longo, aumente. Sem o card, a sessão aparece do mesmo jeito, só que sem número.
 
-- **O que é enviado:** só números (tokens, custo, tempo) com o modelo e o id da sessão, e só para o seu PC. Texto de prompt e de resposta não sai, e o coletor apaga o seu e-mail e a sua conta antes de guardar.
+- **O que é enviado:** só contagens (tokens, custo, tempo, linhas, commits, PRs), e só para o seu PC. Elas vão com o id da sessão, o modelo, o terminal, a versão do sistema e os nomes de skills, agentes e ferramentas usados. Texto de prompt e de resposta não sai, e o coletor apaga o seu e-mail e a sua conta antes de guardar.
 - **O custo é uma estimativa** pelo preço da API. No plano Pro ele não é cobrança: serve para comparar cards.
 - **Com o Grafana parado**, o Claude Code funciona igual, mas os números daquela hora se perdem.
-- **Os números ficam 90 dias.** Para apagá-los, pare o Grafana e rode `docker volume rm ninho-dev_obs`.
+- **Os números ficam 90 dias.** Para apagar tudo o que o Grafana guardou, inclusive os traces do Ninho, pare-o e rode `docker volume rm ninho-dev_obs`.
 
 ## Documentação
 

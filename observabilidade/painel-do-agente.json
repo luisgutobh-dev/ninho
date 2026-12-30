@@ -297,7 +297,31 @@
             "properties": [
               {
                 "id": "custom.width",
-                "value": 320
+                "value": 310
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Card"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Última atividade"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 190
               }
             ]
           }

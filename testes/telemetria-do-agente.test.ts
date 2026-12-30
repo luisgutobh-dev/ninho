@@ -9,7 +9,11 @@ const env = () => (JSON.parse(ler('observabilidade/claude-code.json')) as { env:
 
 it('a telemetria só vai para a própria máquina', () => {
   const enderecos = Object.entries(env()).filter(([nome]) => nome.endsWith('_ENDPOINT'));
-  expect(enderecos).toEqual([['OTEL_EXPORTER_OTLP_ENDPOINT', 'http://127.0.0.1:4318']]);
+  // O endereço próprio das métricas venceria o geral: sem ele aqui, um que já existisse no PC valeria.
+  expect(enderecos).toEqual([
+    ['OTEL_EXPORTER_OTLP_ENDPOINT', 'http://127.0.0.1:4318'],
+    ['OTEL_EXPORTER_OTLP_METRICS_ENDPOINT', 'http://127.0.0.1:4318/v1/metrics'],
+  ]);
   expect(ler('compose.yaml')).not.toMatch(/OTEL_EXPORTER|GF_AUTH|https?:/);
   expect(ler('observabilidade/otelcol.yaml')).not.toMatch(/exporters|endpoint/);
 });
@@ -24,6 +28,12 @@ it('só saem métricas: os eventos e traces, onde o texto dos prompts poderia ir
   for (const conteudo of ['USER_PROMPTS', 'ASSISTANT_RESPONSES', 'TOOL_DETAILS', 'TOOL_CONTENT', 'RAW_API_BODIES']) {
     expect(env()[`OTEL_LOG_${conteudo}`], conteudo).toBe('0');
   }
+});
+
+it('cada envio traz só o que foi gasto desde o anterior, que é como o painel soma', () => {
+  expect(env()['OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE']).toBe('delta');
+  expect(ler('compose.yaml')).toContain('otlp-native-delta-ingestion');
+  expect(ler('observabilidade/painel-do-agente.json')).not.toMatch(/increase\(|rate\(/);
 });
 
 it('o coletor apaga o e-mail e a conta de quem roda o Claude Code', () => {
