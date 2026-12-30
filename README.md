@@ -17,7 +17,22 @@ npm run dev         # PWA, em http://localhost:5173 (em outro terminal)
 
 - Os e-mails de login não saem da máquina: aparecem em `http://127.0.0.1:54324`.
 - `scripts/dev-up --obs` sobe também o Grafana local, em `http://127.0.0.1:3001`.
-- Para parar, `npx supabase stop` e `docker compose --profile obs down`. Os dados do banco ficam guardados.
+- Para parar, `npx supabase stop` e `docker compose --profile obs down`. Os dados do banco e do Grafana ficam guardados.
+
+### Ver os tokens e o custo do Claude Code
+
+Com o Grafana local no ar (`scripts/dev-up --obs`), abra o Claude Code na pasta do repositório assim, com o número do card:
+
+```bash
+OTEL_RESOURCE_ATTRIBUTES=card=3.3 claude --settings observabilidade/claude-code.json
+```
+
+O painel fica em `http://127.0.0.1:3001/d/ninho-agente` e mostra tokens e custo por sessão, com até 1 minuto de atraso. Sem o card, a sessão aparece do mesmo jeito, só que sem número.
+
+- **O que é enviado:** só números (tokens, custo, tempo) com o modelo e o id da sessão, e só para o seu PC. Texto de prompt e de resposta não sai, e o coletor apaga o seu e-mail e a sua conta antes de guardar.
+- **O custo é uma estimativa** pelo preço da API. No plano Pro ele não é cobrança: serve para comparar cards.
+- **Com o Grafana parado**, o Claude Code funciona igual, mas os números daquela hora se perdem.
+- **Os números ficam 90 dias.** Para apagá-los, pare o Grafana e rode `docker volume rm ninho-dev_obs`.
 
 ## Documentação
 

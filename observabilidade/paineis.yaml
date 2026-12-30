@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: Ninho
+    type: file
+    options:
+      path: /otel-lgtm/ninho/painel-do-agente.json

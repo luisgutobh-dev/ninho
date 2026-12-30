@@ -358,7 +358,7 @@ flowchart LR
 | Postgres, Auth e Storage (Supabase) | CLI do Supabase, mesmas imagens, com as portas presas ao próprio PC pelo `scripts/dev-up`. O Storage fica desligado até a Memória de gastos | MVP |
 | Monólito (Lightsail) | Processo no host; a mesma imagem Docker no perfil `app` | MVP |
 | PWA (Vercel) | Vite em `localhost` (service worker e Web Push funcionam sem HTTPS) | MVP |
-| Grafana Cloud | `grafana/otel-lgtm`, perfil `obs` | MVP, opcional |
+| Grafana Cloud | `grafana/otel-lgtm`, perfil `obs`. Recebe também tokens e custo do Claude Code (RNT-24), sem conteúdo nem conta | MVP, opcional |
 | Sentry e PostHog | Desligados (sem DSN nem chave) | MVP |
 | SNS e SQS | Floci, perfil `fase2` (spike antes) | Fase 2 |
 | MongoDB Atlas, Upstash Redis | Imagens `mongo` e `redis`, perfil `fase2` | Fase 2 |
