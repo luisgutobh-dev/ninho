@@ -1,7 +1,7 @@
-import { Controller, Post, type INestApplication } from '@nestjs/common';
+import { Controller, Get, Post, type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { createServer, type Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
+import { connect, type AddressInfo } from 'node:net';
 import request from 'supertest';
 import { afterEach, expect, it, vi } from 'vitest';
 import { AppModule } from '../../app.module.js';
@@ -16,6 +16,7 @@ interface Pedido {
 let app: INestApplication<Server> | undefined;
 let coletor: Server | undefined;
 let saida = '';
+let chegouNaLenta = () => {};
 
 afterEach(async () => {
   await app?.close();
@@ -30,6 +31,12 @@ class ControladorDeTeste {
   @Post()
   gravar() {
     new Registro('identidade').info('dentro do pedido');
+  }
+
+  @Get('lenta')
+  esperar() {
+    chegouNaLenta();
+    return new Promise(() => undefined);
   }
 }
 
@@ -115,6 +122,25 @@ it('o pedido recusado na leitura do corpo também aparece, sem o corpo', async (
   await request(servidor.getHttpServer()).post('/teste').type('json').send('{"nome": "Responsável A"').expect(400);
   expect(await logDoPedido()).toMatchObject({ rota: 'desconhecida', status: 400 });
   expect(saida).not.toContain('Responsável A');
+});
+
+it('o pedido que o cliente interrompe não aparece como 200', async () => {
+  const { spans, endereco } = await subirColetor();
+  const servidor = await subir(endereco);
+  const chegou = new Promise<void>((pronto) => (chegouNaLenta = pronto));
+  await servidor.listen(0, '127.0.0.1');
+  const cliente = connect((servidor.getHttpServer().address() as AddressInfo).port, '127.0.0.1');
+  cliente.write('GET /teste/lenta HTTP/1.1\r\nHost: ninho\r\n\r\n');
+  await chegou;
+  cliente.destroy();
+
+  const log = await logDoPedido();
+  expect(log).toMatchObject({ rota: '/teste/lenta', resultado: 'interrompido' });
+  expect(log).not.toHaveProperty('status');
+  await servidor.close();
+  app = undefined;
+  expect(JSON.stringify(spans)).toContain('interrompido');
+  expect(JSON.stringify(spans)).not.toContain('status_code');
 });
 
 it.each([

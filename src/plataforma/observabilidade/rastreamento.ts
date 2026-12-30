@@ -45,13 +45,23 @@ export function rastrearPedido(pedido: Request, resposta: Response, seguir: Next
 
   resposta.once('close', () => {
     const rota = (pedido.route as { path?: string } | undefined)?.path ?? 'desconhecida';
-    const status = resposta.statusCode;
+    // Conexão cortada antes do fim: o status ainda seria o 200 padrão, que não aconteceu.
+    const interrompido = !resposta.writableFinished;
+    const status = resposta.headersSent ? resposta.statusCode : undefined;
     span.updateName(`${pedido.method} ${rota}`);
-    span.setAttributes({ 'http.request.method': pedido.method, 'http.route': rota, 'http.response.status_code': status });
-    if (status >= 500) span.setStatus({ code: SpanStatusCode.ERROR });
+    span.setAttributes({ 'http.request.method': pedido.method, 'http.route': rota });
+    if (status) span.setAttribute('http.response.status_code', status);
+    if (interrompido) span.setAttribute('error.type', 'interrompido');
+    if (interrompido || (status && status >= 500)) span.setStatus({ code: SpanStatusCode.ERROR });
     span.end();
     context.with(contexto, () =>
-      registro.info('pedido', { metodo: pedido.method, rota, status, duracaoMs: Math.round(performance.now() - inicio) }),
+      registro.info('pedido', {
+        metodo: pedido.method,
+        rota,
+        ...(status ? { status } : {}),
+        ...(interrompido ? { resultado: 'interrompido' } : {}),
+        duracaoMs: Math.round(performance.now() - inicio),
+      }),
     );
   });
 

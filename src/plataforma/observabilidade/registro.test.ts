@@ -19,7 +19,7 @@ const FAMILIA = '0b5f3c1e-9a1d-4c55-8f0e-2d6f1f3a7b10';
 
 describe('log em JSON (RNT-15)', () => {
   it('traz nível, trace id, módulo e família, numa linha só', () => {
-    registro.info('convite criado', { familiaId: FAMILIA, motivo: 'convite_vencido' });
+    registro.info('convite criado', { familiaId: FAMILIA, motivo: 'sem_sessao' });
     expect(saida.match(/\n/g)).toHaveLength(1);
     expect(linha()).toMatchObject({
       nivel: 'info',
@@ -27,7 +27,7 @@ describe('log em JSON (RNT-15)', () => {
       mensagem: 'convite criado',
       traceId: null,
       familiaId: FAMILIA,
-      motivo: 'convite_vencido',
+      motivo: 'sem_sessao',
     });
   });
 
@@ -37,6 +37,10 @@ describe('log em JSON (RNT-15)', () => {
     registro.info(nome);
     // @ts-expect-error nem texto montado com variável
     registro.info(`convite de ${nome}`);
+    // @ts-expect-error a ajuda do erro de ambiente segue a mesma regra
+    new ErroDeAmbiente(nome);
+    // @ts-expect-error nem texto montado com variável
+    new ErroDeAmbiente(`falta ${nome}`);
   });
 });
 
@@ -48,9 +52,16 @@ describe('dado pessoal mascarado (RNT-15)', () => {
     ['em campos que não são da lista', () => registro.info('entrou', { email, nome } as never)],
     ['no nome do campo', () => registro.info('entrou', { [email]: true, [nome]: 1 } as never)],
     ['num campo da lista usado errado', () => registro.info('entrou', { membroId: nome, motivo: email, papel: 'Joana' })],
+    ['num código que não é da lista', () => registro.info('entrou', { papel: 'joana', motivo: 'joana', resultado: 'joana' })],
     ['dentro de um objeto', () => registro.info('entrou', { membroId: { nome, email } } as never)],
     ['na mensagem de um erro', () => registro.erro('falhou', new Error(`${nome} <${email}> já existe`))],
     ['numa mensagem que imita a pilha', () => registro.erro('falhou', new Error(`falhou\n    at ${nome} (${email}:1:1)`))],
+    ['numa mensagem que imita a pilha e muda depois', () => {
+      const erro = new Error(`falhou\n    at ${nome} (${email}:1:1)\n    at joana (/joana.ts:1:1)`);
+      expect(erro.stack).toContain('joana'); // a pilha fica com a mensagem antiga
+      erro.message = 'outra';
+      registro.erro('falhou', erro);
+    }],
     ['num texto lançado como erro', () => registro.erro('falhou', `${nome} ${email}`)],
     ['num objeto lançado como erro', () => registro.erro('falhou', { nome, [email]: true })],
     ['num erro que chega pelo Nest', () => nest.error(new Error(`${nome} ${email}`))],
@@ -59,7 +70,7 @@ describe('dado pessoal mascarado (RNT-15)', () => {
   ])('%s', (_, gravar) => {
     gravar();
     expect(saida).not.toBe('');
-    expect(saida).not.toMatch(/responsavel\.a|Responsável A|Joana/);
+    expect(saida).not.toMatch(/responsavel\.a|Responsável A|joana/i);
   });
 });
 
