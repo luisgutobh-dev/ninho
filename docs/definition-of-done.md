@@ -46,7 +46,6 @@ Alguns itens dependem de cards da fundação. Até o card ser mesclado, o PR diz
 
 | Item | Chega com |
 | --- | --- |
-| Feature flags | [#119](https://github.com/luisgutobh-dev/ninho/issues/119) |
 | Matriz de autorização | [#125](https://github.com/luisgutobh-dev/ninho/issues/125) |
 | Mutação | Memória de gastos |
 
