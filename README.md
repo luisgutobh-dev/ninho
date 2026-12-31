@@ -33,6 +33,7 @@ sudo systemctl enable --now "ninho-casa@$USER"   # daqui em diante, sobe sozinha
 
 - `scripts/casa-status` mostra a versão instalada e o que está no ar. Se algo falhou ao ligar, `journalctl -u "ninho-casa@$USER"` diz o quê.
 - O PWA fica em `http://127.0.0.1:15380` e o monólito em `http://127.0.0.1:15300/saude`, só neste PC. O acesso pelo celular chega com o card #122.
+- Mudou o `casa/supabase/config.toml`? O `casa-up` não o aplica numa pilha no ar: em `~/ninho-casa`, rode antes `npx supabase --workdir casa stop`, sem `--no-backup`, que os dados ficam. O `casa-status` acusa se o login no ar ainda aceitar senha.
 - Os segredos são criados na primeira vez, em `~/.config/ninho-casa`. Não os copie para o repositório nem os apague: sem eles, todos precisam entrar de novo.
 - Deixe a suspensão automática desligada na tomada, nas configurações de energia do Ubuntu.
 - Para conferir que nada responde na rede de casa, com a casa no ar, copie `scripts/casa-portas` para outro computador com Linux no mesmo Wi-Fi e rode `bash casa-portas <IP do PC>`. Num celular, `http://<IP do PC>:15380` não pode abrir.

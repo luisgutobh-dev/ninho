@@ -79,6 +79,11 @@ docker network inspect "$rede" >/dev/null 2>&1 ||
   falhar "a rede $rede do Docker não prende as portas ao PC."
 
 echo "Subindo o banco e o login da casa. O aviso de segurança da CLI é genérico: aqui a rede é presa ao PC e as chaves são próprias."
+# Ao ligar o PC, o Docker religa os contêineres antes deste script, e o start falha com o banco ainda iniciando.
+for _ in {1..30}; do
+  [ -n "$(docker ps --quiet --filter label=com.supabase.cli.project=ninho-casa --filter health=starting)" ] || break
+  sleep 2
+done
 # A saída do start traz os segredos, e no systemd ela iria para o log.
 supabase --workdir casa start --network-id "$rede" >/dev/null
 # Com a pilha já no ar, o start deixa como está um contêiner que parou.

@@ -11,4 +11,5 @@ app.use(rastrearPedido);
 // Fecha as conexões com o banco ao parar.
 app.enableShutdownHooks();
 // Só a própria máquina: nada fica aberto na rede de casa por engano (ADR 0006). A imagem Docker muda isso.
-await app.listen(Number(process.env['PORT'] ?? 3000), process.env['ESCUTAR_EM'] ?? '127.0.0.1');
+// O || cobre também a variável vazia, com que o Node abriria para todos.
+await app.listen(Number(process.env['PORT'] ?? 3000), process.env['ESCUTAR_EM'] || '127.0.0.1');

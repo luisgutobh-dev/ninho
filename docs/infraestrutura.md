@@ -412,7 +412,7 @@ flowchart LR
 
 | Peça | No PC, perfil casa | Custo |
 | --- | --- | --- |
-| Postgres, Storage, Auth | Segunda pilha da CLI do Supabase (`ninho-casa`), sem reset; o Auth envia pelo SMTP do Gmail (ADR 0008). A chave de assinatura e os outros segredos do Auth são próprios, criados no PC pelo `scripts/casa-up` em `~/.config/ninho-casa`: os padrões da CLI são públicos e abririam a administração do Auth. O Storage fica desligado até a Memória de gastos | US$ 0 |
+| Postgres, Storage, Auth | Segunda pilha da CLI do Supabase (`ninho-casa`), sem reset; o Auth envia pelo SMTP do Gmail (ADR 0008). A chave de assinatura e os outros segredos do Auth são próprios, criados no PC pelo `scripts/casa-up` em `~/.config/ninho-casa`: os padrões da CLI são públicos e abririam a administração do Auth. O Auth recusa senha e exige confirmar o e-mail. O Storage fica desligado até a Memória de gastos | US$ 0 |
 | Monólito | Imagem do Lightsail (`Dockerfile`), `restart: unless-stopped`, sem root e com o disco só para leitura | US$ 0 |
 | PWA | Build do Vite servido pelo Caddy | US$ 0 |
 | Entrada HTTPS | Tailscale Personal (`tailscale serve`), para os três membros da família, só nas portas publicadas ([ADR 0013](adr/0013-dependente-entra-no-tailscale-da-casa.md)) | US$ 0 |
@@ -422,12 +422,12 @@ flowchart LR
 
 **Inicialização:** o serviço `ninho-casa@<usuário>` do systemd roda o `scripts/casa-up` ao ligar o PC, a partir de `~/ninho-casa`, uma cópia do repositório separada da de desenvolvimento.
 
-**Portas**, todas só em `127.0.0.1`, pela rede Docker `ninho-casa-local`, que troca o endereço padrão de publicação. O `scripts/casa-portas` confere de outro aparelho.
+**Portas**, todas só em `127.0.0.1`, pela rede Docker `ninho-casa-local`, que troca o endereço padrão de publicação. O `scripts/casa-status` acusa a que abrir para fora do PC, e o `scripts/casa-portas` confere de outro aparelho.
 
 | Porta | Peça |
 | --- | --- |
 | 15300 | Monólito |
-| 15321 | API do Supabase, com o Auth |
+| 15321 | API do Supabase, com o Auth. No Tailscale entra só o caminho `/auth/v1` (card #122) |
 | 15322 | Postgres |
 | 15380 | PWA |
 

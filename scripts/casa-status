@@ -21,6 +21,18 @@ conferir "Monólito" pedir http://127.0.0.1:15300/saude
 conferir "PWA" pedir http://127.0.0.1:15380/
 conferir "Banco" docker exec supabase_db_ninho-casa pg_isready --username postgres
 
+# Quem subir a pilha sem o casa-up pode abrir o banco e o login para a rede de casa.
+if portas=$(docker ps --filter name=ninho-casa --format '{{.Ports}}' 2>/dev/null); then
+  abertas=$(tr ',' '\n' <<<"$portas" | tr -d ' ' | grep -e '->' | grep -v '^127\.0\.0\.1:' | paste -sd ' ')
+  if [ -z "$abertas" ]; then linha "Portas" "só neste PC"; else
+    linha "Portas" "ABERTAS PARA FORA DO PC: $abertas"
+    erro=1
+  fi
+else
+  linha "Portas" "NÃO DEU PARA CONFERIR"
+  erro=1
+fi
+
 # A chave padrão da CLI é pública: com ela, qualquer pessoa forja uma sessão.
 auth=$(pedir http://127.0.0.1:15321/auth/v1/.well-known/jwks.json)
 kid=$(grep -o '"kid": *"[^"]*"' <<<"$auth" | head -1 | cut -d'"' -f4)
@@ -31,6 +43,14 @@ elif grep -qF "\"$kid\"" "$HOME/.config/ninho-casa/chaves.json" 2>/dev/null; the
   linha "Login" "no ar, com a chave da casa"
 else
   linha "Login" "A CHAVE NÃO É A DA CASA. Não use até corrigir."
+  erro=1
+fi
+
+# O Auth no ar guarda a configuração de quando foi criado. O ambiente dele traz segredos: só contar, nunca mostrar.
+certas=$(docker inspect supabase_auth_ninho-casa --format '{{range .Config.Env}}{{println .}}{{end}}' 2>/dev/null |
+  grep -cxE 'GOTRUE_MAILER_AUTOCONFIRM=false|GOTRUE_HOOK_PASSWORD_VERIFICATION_ATTEMPT_ENABLED=true')
+if [ "$certas" = 2 ]; then linha "Senha" "recusada, só link ou código"; else
+  linha "Senha" "O LOGIN AINDA ACEITA, ou não deu para conferir. O README diz como aplicar o config.toml."
   erro=1
 fi
 exit "$erro"

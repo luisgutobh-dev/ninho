@@ -7,7 +7,7 @@ project_id = "ninho-casa"
 # As portas ficam abaixo de 32768. Dali para cima o Linux as empresta a outros programas,
 # e uma delas poderia estar ocupada ao ligar o PC.
 [api]
-enabled = true # é a porta de entrada do Auth
+enabled = true # é a porta de entrada do Auth. O card #122 publica só /auth/v1, nunca a porta inteira
 port = 15321
 schemas = ["public"]
 max_rows = 100
@@ -29,6 +29,15 @@ signing_keys_path = "env(CASA_CHAVES)"
 jwt_secret = "env(CASA_JWT_SECRET)"
 publishable_key = "env(CASA_CHAVE_PUBLICA)"
 secret_key = "env(CASA_CHAVE_DE_SERVICO)"
+
+# O login é só por link ou código (D3). O padrão da CLI aceita cadastro com senha e já o dá por confirmado:
+# dava para criar a conta com o e-mail de outra pessoa. O hook recusa toda senha, mesmo a certa.
+[auth.email]
+enable_confirmations = true
+
+[auth.hook.password_verification_attempt]
+enabled = true
+uri = "pg-functions://postgres/identidade/recusar_senha"
 
 [local_smtp]
 enabled = false # o e-mail de verdade chega com o card #122

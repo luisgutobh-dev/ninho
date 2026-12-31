@@ -18,7 +18,12 @@ const falsos = {
   docker: `case "$1 $2" in
   "network inspect") if [ "$FALSO_SEM_REDE" = sim ] && ! grep -q 'network create' "$FALSO_CHAMADAS"; then exit 1; fi; echo "$FALSO_HOST" ;;
   "image inspect") [ "$FALSO_IMAGEM" = sim ] || exit 1 ;;
-  "ps "*) echo "$FALSO_PARADOS" ;;
+  "ps "*) case "$*" in
+    *Ports*) [ "$FALSO_DOCKER_PS" != falha ] && printf '%b\\n' "$FALSO_PORTAS" ;;
+    *starting*) if [ "$FALSO_INICIANDO" = sim ] && ! grep -q sleep "$FALSO_CHAMADAS"; then echo banco; fi ;;
+    *) echo "$FALSO_PARADOS" ;;
+  esac ;;
+  "inspect supabase_auth_ninho-casa") printf '%b\\n' "$FALSO_AUTH" ;;
   "inspect "*) echo "$FALSO_INSTALADA" ;;
   "exec "*) [ "$FALSO_BANCO" = sim ] ;;
 esac`,
@@ -63,6 +68,8 @@ function casa(extra: { config?: string; arquivo?: string; pasta?: string } = {})
         FALSO_NO_AR: 'sim',
         FALSO_BANCO: 'sim',
         FALSO_INSTALADA: 'ninho-monolito:abc1234',
+        FALSO_AUTH: 'GOTRUE_JWT_SECRET=segredo-do-auth\\nGOTRUE_MAILER_AUTOCONFIRM=false\\nGOTRUE_HOOK_PASSWORD_VERIFICATION_ATTEMPT_ENABLED=true',
+        FALSO_PORTAS: '127.0.0.1:15322->5432/tcp\\n8001/tcp, 127.0.0.1:15321->8000/tcp',
         FALSO_CHAMADAS: join(pasta, 'chamadas'),
         ...env,
       },
@@ -124,6 +131,13 @@ describe('scripts/casa-up', () => {
     expect(casa().rodar('casa-up', { FALSO_PARADOS: 'c0ntainer' }).chamadas).toMatch(/docker .* start c0ntainer/);
   });
 
+  it('ao ligar o PC, espera o banco que o Docker já religou: antes disso, o supabase start falha', () => {
+    const { status, chamadas } = casa().rodar('casa-up', { FALSO_INICIANDO: 'sim' });
+    expect(status).toBe(0);
+    expect(chamadas.indexOf('sleep ')).toBeGreaterThan(-1);
+    expect(chamadas.indexOf('sleep ')).toBeLessThan(chamadas.search(/supabase .*start /));
+  });
+
   it('não constrói de novo uma versão que já tem imagem, para ligar mesmo sem internet', () => {
     expect(casa().rodar('casa-up').chamadas).toMatch(/docker .* build .*ninho-monolito:abc1234/);
     expect(casa().rodar('casa-up', { FALSO_IMAGEM: 'sim' }).chamadas).not.toMatch(/docker .* build /);
@@ -151,6 +165,7 @@ describe('scripts/casa-status', () => {
     writeFileSync(join(segredos, 'chaves.json'), '[{"kid": "da-casa"}]');
     const { status, saida } = rodar('casa-status');
     expect(saida).toMatch(/Versão instalada: +abc1234\n/);
+    expect(saida).not.toContain('segredo-do-auth');
     expect(status).toBe(0);
   });
 
@@ -158,6 +173,11 @@ describe('scripts/casa-status', () => {
     ['o Ninho não responde', { FALSO_NO_AR: 'nao' }, 'FORA DO AR'],
     ['o banco não responde', { FALSO_BANCO: 'nao' }, 'Banco: FORA DO AR'],
     ['não há versão instalada', { FALSO_INSTALADA: '' }, 'Versão instalada: nenhuma'],
+    ['uma porta está aberta para a rede de casa', { FALSO_PORTAS: '127.0.0.1:15321->8000/tcp\\n5433/tcp, 0.0.0.0:15322->5432/tcp' }, 'ABERTAS PARA FORA DO PC: 0.0.0.0:15322->5432/tcp'],
+    ['uma porta está aberta só no IPv6', { FALSO_PORTAS: '127.0.0.1:15322->5432/tcp, [::]:15322->5432/tcp' }, 'ABERTAS PARA FORA DO PC: [::]:15322->5432/tcp'],
+    ['não dá para ler as portas', { FALSO_DOCKER_PS: 'falha' }, 'Portas: NÃO DEU PARA CONFERIR'],
+    ['o Auth no ar é de antes do hook e ainda aceita senha', { FALSO_AUTH: 'GOTRUE_MAILER_AUTOCONFIRM=false' }, 'Senha: O LOGIN AINDA ACEITA'],
+    ['o Auth no ar dá o e-mail por confirmado', { FALSO_AUTH: 'GOTRUE_MAILER_AUTOCONFIRM=true\\nGOTRUE_HOOK_PASSWORD_VERIFICATION_ATTEMPT_ENABLED=true' }, 'Senha: O LOGIN AINDA ACEITA'],
     ['a chave do Auth não é a da casa', { FALSO_KID: 'b81269f1-21d8-4f2e-b719-c2240a840d90' }, 'NÃO É A DA CASA'],
   ])('acusa quando %s', (_, env, aviso) => {
     const { segredos, rodar } = casa();
@@ -218,6 +238,19 @@ describe('a pilha da casa (ADRs 0006 e 0014)', () => {
   it('usa segredos próprios: os padrões da CLI são públicos e abrem a API de administração do Auth', () => {
     const config = ler('casa/supabase/config.toml');
     for (const chave of ['signing_keys_path', 'jwt_secret', 'publishable_key', 'secret_key']) expect(config).toMatch(new RegExp(`^${chave} = "env\\(CASA_\\w+\\)"`, 'm'));
+  });
+
+  it('o login é só por link ou código (D3): o Auth exige confirmar o e-mail e recusa toda senha', () => {
+    const config = ler('casa/supabase/config.toml');
+    expect(config).toMatch(/^\[auth\.email\]\nenable_confirmations = true$/m);
+    expect(config).toMatch(/^\[auth\.hook\.password_verification_attempt\]\nenabled = true\nuri = "pg-functions:\/\/postgres\/identidade\/recusar_senha"$/m);
+  });
+
+  it('as imagens de base têm digest, e o Dependabot as acompanha', () => {
+    const externas = ler('Dockerfile').match(/^FROM \S+:\S+.*$/gm) ?? [];
+    expect(externas.length).toBeGreaterThanOrEqual(2);
+    for (const linha of externas) expect(linha).toMatch(/^FROM [\w./-]+:[\w.-]+@sha256:[0-9a-f]{64} AS /);
+    expect(ler('.github/dependabot.yml')).toMatch(/package-ecosystem: docker\n {4}directory: \/\n/);
   });
 
   it('usa as mesmas migrações do desenvolvimento', () => {

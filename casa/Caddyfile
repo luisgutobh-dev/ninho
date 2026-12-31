@@ -10,6 +10,8 @@
 	encode
 	header X-Content-Type-Options nosniff
 	header -Server
+	# Só arquivos do próprio PWA. O card #122 acrescenta em connect-src os endereços da API e do Auth.
+	header Content-Security-Policy "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
 
 	# Arquivo com hash no nome: nunca muda, e o que falta é 404, não a página inicial.
 	handle /assets/* {

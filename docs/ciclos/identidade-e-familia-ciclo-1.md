@@ -104,7 +104,7 @@ A fundação vem antes. O walking skeleton (5) precisa do 1, do 2 e do ambiente 
   3. [#120](https://github.com/luisgutobh-dev/ninho/issues/120) Telemetria de tokens do Claude Code.
 - **4. A casa no ar (3 cards)**
   1. [#121](https://github.com/luisgutobh-dev/ninho/issues/121) Pilha `ninho-casa`, imagem do monólito, Caddy e `scripts/casa-up`.
-  2. [#122](https://github.com/luisgutobh-dev/ninho/issues/122) `tailscale serve` com a regra de acesso, SMTP do Gmail, modelo do e-mail em português e URLs de retorno.
+  2. [#122](https://github.com/luisgutobh-dev/ninho/issues/122) `tailscale serve` com a regra de acesso, SMTP do Gmail, modelo do e-mail em português e URLs de retorno. Do Supabase, publica só `/auth/v1`; e a política de segurança de conteúdo do PWA ganha os endereços da API e do Auth.
   3. [#124](https://github.com/luisgutobh-dev/ninho/issues/124) (card 4.4) Deploy buscado pelo PC a cada merge. Migração na casa é só `supabase migration up` (ADR 0006), com uma cópia local do banco logo antes (ADR 0014).
 - **5. Walking skeleton (4 cards)**
   1. [#125](https://github.com/luisgutobh-dev/ninho/issues/125) **Autorização por rota**, que é item da fundação, sobre a primeira rota (`GET /v1/eu`): o guarda global que nega por padrão e o teste que enumera as rotas e quebra o build se faltar uma na matriz. A matriz já cobre os três papéis, o removido e o pedido sem sessão, com membros fictícios nos testes. O card cria `docs/seguranca/modelo-de-ameacas.md` a partir da seção 10 do design doc e faz a configuração de produção recusar adaptador em memória (ADR 0007).
