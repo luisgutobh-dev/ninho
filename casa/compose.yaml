@@ -1,0 +1,35 @@
+# O Ninho na casa (ADR 0006): o monólito e o PWA, ao lado da pilha do Supabase. Suba pelo scripts/casa-up.
+name: ninho-casa-app
+
+x-comum: &comum
+  restart: unless-stopped
+  pull_policy: never # a imagem é feita neste PC; uma de mesmo nome na internet não é nossa
+  networks: [casa]
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  monolito:
+    <<: *comum
+    image: ninho-monolito:${NINHO_VERSAO:?suba pelo scripts/casa-up}
+    ports:
+      - "127.0.0.1:15300:3000"
+    environment:
+      # A senha é a padrão da CLI. O banco só responde no próprio PC e na rede dos contêineres da casa.
+      DATABASE_URL: postgresql://postgres:postgres@supabase_db_ninho-casa:5432/postgres
+      FLAG_IDENTIDADE_E_FAMILIA: "false"
+
+  pwa:
+    <<: *comum
+    image: ninho-pwa:${NINHO_VERSAO:?suba pelo scripts/casa-up}
+    ports:
+      - "127.0.0.1:15380:8080"
+
+networks:
+  casa:
+    external: true
+    name: ninho-casa-local

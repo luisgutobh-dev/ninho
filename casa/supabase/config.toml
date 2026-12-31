@@ -1,0 +1,49 @@
+# A pilha da casa: guarda os dados da família (ADR 0006). Suba só pelo scripts/casa-up.
+# Nunca rode aqui supabase db reset nem supabase stop --no-backup: os dois apagam o banco.
+# Mudou algo neste arquivo com a pilha no ar? O casa-up não aplica: pare-a antes com
+# npx supabase --workdir casa stop (sem --no-backup, os dados ficam) e rode o casa-up.
+project_id = "ninho-casa"
+
+# As portas ficam abaixo de 32768. Dali para cima o Linux as empresta a outros programas,
+# e uma delas poderia estar ocupada ao ligar o PC.
+[api]
+enabled = true # é a porta de entrada do Auth
+port = 15321
+schemas = ["public"]
+max_rows = 100
+
+[db]
+port = 15322
+shadow_port = 15320
+major_version = 17
+
+[db.seed]
+enabled = false
+
+# Os valores padrão da CLI são públicos e iguais em toda instalação: com eles, qualquer pessoa que
+# alcance o Auth vira administradora dele. Os da casa são criados pelo casa-up, fora do repositório.
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:15380" # vira o endereço do Tailscale no card #122
+signing_keys_path = "env(CASA_CHAVES)"
+jwt_secret = "env(CASA_JWT_SECRET)"
+publishable_key = "env(CASA_CHAVE_PUBLICA)"
+secret_key = "env(CASA_CHAVE_DE_SERVICO)"
+
+[local_smtp]
+enabled = false # o e-mail de verdade chega com o card #122
+
+[realtime]
+enabled = false
+
+[studio]
+enabled = false
+
+[storage]
+enabled = false # entra com a Memória de gastos
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false

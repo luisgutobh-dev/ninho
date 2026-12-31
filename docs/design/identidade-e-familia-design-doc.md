@@ -621,6 +621,7 @@ O módulo já é a versão simples: nenhuma peça entra por escolha de estudo. F
 | Roubo do token no aparelho (XSS) | Política de segurança de conteúdo restrita no PWA, sem HTML vindo do usuário; token de acesso de 1 h; remoção imediata |
 | Bombardeio de e-mails de login | Limite de envio por e-mail e por IP do próprio provedor; o Ninho não tem rota que dispare e-mail |
 | Chave de serviço do provedor vazada | Só no backend, como segredo do ambiente; nunca no PWA nem no repositório; varredura de segredos no GitHub |
+| Segredos padrão da CLI do Supabase, que são públicos, na pilha da casa | Chave de assinatura, segredo do JWT e chaves da API próprios, criados no PC e fora do Git; o `scripts/casa-status` acusa se a chave de assinatura não for a da casa |
 | Senha de app do SMTP vazada (D2) | Segredo do provedor de login, fora do repositório; conta Gmail dedicada, revogável |
 | Estranho criando família | Criação fechada por configuração (D5); contas sem família apagadas em 7 dias |
 | E-mail ou nome em log | Logs só com MembroId e FamiliaId (RNT-15); `acesso_negado` guarda o padrão da rota, sem ids de recurso |

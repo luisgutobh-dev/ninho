@@ -412,13 +412,24 @@ flowchart LR
 
 | Peça | No PC, perfil casa | Custo |
 | --- | --- | --- |
-| Postgres, Storage, Auth | Segunda pilha da CLI do Supabase (`ninho-casa`), sem reset; o Auth envia pelo SMTP do Gmail (ADR 0008) | US$ 0 |
-| Monólito | Imagem do Lightsail, `restart: unless-stopped` | US$ 0 |
+| Postgres, Storage, Auth | Segunda pilha da CLI do Supabase (`ninho-casa`), sem reset; o Auth envia pelo SMTP do Gmail (ADR 0008). A chave de assinatura e os outros segredos do Auth são próprios, criados no PC pelo `scripts/casa-up` em `~/.config/ninho-casa`: os padrões da CLI são públicos e abririam a administração do Auth. O Storage fica desligado até a Memória de gastos | US$ 0 |
+| Monólito | Imagem do Lightsail (`Dockerfile`), `restart: unless-stopped`, sem root e com o disco só para leitura | US$ 0 |
 | PWA | Build do Vite servido pelo Caddy | US$ 0 |
 | Entrada HTTPS | Tailscale Personal (`tailscale serve`), para os três membros da família, só nas portas publicadas ([ADR 0013](adr/0013-dependente-entra-no-tailscale-da-casa.md)) | US$ 0 |
 | Backup | Ainda não existe. Nenhum gasto real entra antes de um backup automático restaurado com sucesso ([ADR 0015](adr/0015-backup-da-casa-espera-a-memoria-de-gastos.md)) | US$ 0 |
 | Deploy | Timer do systemd que busca a `main` com o CI verde, copia o banco no próprio PC se houver migração, migra e troca a versão ([ADR 0014](adr/0014-perfil-casa-roda-em-ubuntu.md)) | US$ 0 |
 | Fase 2 | Não roda na casa; começa na nuvem | |
+
+**Inicialização:** o serviço `ninho-casa@<usuário>` do systemd roda o `scripts/casa-up` ao ligar o PC, a partir de `~/ninho-casa`, uma cópia do repositório separada da de desenvolvimento.
+
+**Portas**, todas só em `127.0.0.1`, pela rede Docker `ninho-casa-local`, que troca o endereço padrão de publicação. O `scripts/casa-portas` confere de outro aparelho.
+
+| Porta | Peça |
+| --- | --- |
+| 15300 | Monólito |
+| 15321 | API do Supabase, com o Auth |
+| 15322 | Postgres |
+| 15380 | PWA |
 
 A mudança para a nuvem acontece quando o critério de parada do PRD do módulo for avaliado e a fase 2 for começar, ou antes, se o PC atrapalhar o uso. O roteiro está no ADR 0006.
 
