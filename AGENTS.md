@@ -24,7 +24,7 @@ O monólito NestJS fica em `src/` e o PWA em `pwa/`, no mesmo repositório (npm 
 | `scripts/verificar.sh --tudo` | A completa: a rápida e os testes com Docker, num Postgres descartável com a imagem do Supabase |
 | `npm run start:dev` | Sobe o monólito com recarga, depois do `scripts/dev-up`, em `http://127.0.0.1:3000` (rota de saúde: `/saude`) |
 | `npm run dev` | Sobe o PWA em `http://localhost:5173` |
-| `scripts/casa-up` | Sobe a pilha da casa, com os dados da família, na versão desta pasta ([README](README.md#a-casa-o-ninho-que-a-família-usa)). Não apaga nada |
+| `scripts/casa-up` | Sobe a pilha da casa, com os dados da família, e só roda em `~/ninho-casa` ([README](README.md#a-casa-o-ninho-que-a-família-usa)). Não apaga nada |
 | `scripts/casa-status` | Mostra a versão instalada na casa e se cada peça responde |
 | `npm run build` | Gera `dist/` (monólito) e `pwa/dist/` (PWA) |
 | `npm run fronteiras` | Só as seis regras de fronteira, em `.dependency-cruiser.cjs`; `testes/fronteiras.test.ts` prova que cada uma falha |

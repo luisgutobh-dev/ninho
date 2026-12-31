@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Confere, de OUTRO aparelho no mesmo Wi-Fi, que nenhuma porta do Ninho responde no PC (ADR 0014).
 #   casa-portas <IP do PC> [portas]
-# Não depende do repositório: basta copiar este arquivo para um computador com bash.
+# Antes, confira com casa-status que a casa está no ar: desligada, tudo pareceria fechado.
+# Não depende do repositório: basta copiar este arquivo para um computador com Linux.
 set -uo pipefail
 ip=${1:?"uso: casa-portas <IP do PC> [portas]"}
 shift
 # Casa: monólito, API, banco e PWA. Desenvolvimento: idem, painel do Supabase, e-mail de teste e Grafana.
 [ $# -gt 0 ] || set -- 15300 15320 15321 15322 15323 15324 15380 3000 3001 4317 4318 5173 54320 54321 54322 54323 54324
 
+command -v timeout >/dev/null || { echo "Falta o comando timeout, então não dá para concluir nada. Rode num Linux." >&2; exit 2; }
 # Sem isto, um IP errado passaria por "tudo fechado".
 if ! ping -c 1 -W 2 "$ip" >/dev/null 2>&1; then
   echo "O PC $ip não respondeu ao ping, então não dá para concluir nada. Confira o IP e o Wi-Fi." >&2

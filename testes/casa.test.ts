@@ -16,10 +16,11 @@ afterEach(() => {
 
 const falsos = {
   docker: `case "$1 $2" in
-  "network inspect") echo "$FALSO_HOST" ;;
+  "network inspect") if [ "$FALSO_SEM_REDE" = sim ] && ! grep -q 'network create' "$FALSO_CHAMADAS"; then exit 1; fi; echo "$FALSO_HOST" ;;
   "image inspect") [ "$FALSO_IMAGEM" = sim ] || exit 1 ;;
   "ps "*) echo "$FALSO_PARADOS" ;;
-  "inspect "*) echo "ninho-monolito:abc1234" ;;
+  "inspect "*) echo "$FALSO_INSTALADA" ;;
+  "exec "*) [ "$FALSO_BANCO" = sim ] ;;
 esac`,
   git: `case "$*" in *rev-parse*) echo abc1234 ;; *status*) printf '%s' "$FALSO_MUDANCAS" ;; esac`,
   curl: `case "$*" in
@@ -34,10 +35,11 @@ esac`,
 };
 
 /** Uma cópia da casa, com docker, supabase, git e curl de mentira que anotam o que foi pedido. */
-function casa(extra: { config?: string; arquivo?: string } = {}) {
-  const pasta = mkdtempSync(join(tmpdir(), 'casa-'));
-  pastas.push(pasta);
-  for (const nome of ['scripts', 'casa/supabase', 'node_modules/.bin', 'bin', 'home']) mkdirSync(join(pasta, nome), { recursive: true });
+function casa(extra: { config?: string; arquivo?: string; pasta?: string } = {}) {
+  const home = mkdtempSync(join(tmpdir(), 'casa-'));
+  pastas.push(home);
+  const pasta = join(home, extra.pasta ?? 'ninho-casa');
+  for (const nome of ['scripts', 'casa/supabase', 'node_modules/.bin', 'bin']) mkdirSync(join(pasta, nome), { recursive: true });
   for (const nome of ['casa-up', 'casa-status']) cpSync(join(raiz, 'scripts', nome), join(pasta, 'scripts', nome));
   writeFileSync(join(pasta, 'casa/supabase/config.toml'), extra.config ?? ler('casa/supabase/config.toml'));
   if (extra.arquivo) writeFileSync(join(pasta, 'casa/supabase', extra.arquivo), '{}');
@@ -45,7 +47,7 @@ function casa(extra: { config?: string; arquivo?: string } = {}) {
     const caminho = nome === 'supabase' ? 'node_modules/.bin/supabase' : `bin/${nome}`;
     writeFileSync(join(pasta, caminho), `#!/usr/bin/env bash\necho "${nome} [$SUPABASE_PROJECT_ID] $*" >>"${pasta}/chamadas"\n${corpo}\n`, { mode: 0o755 });
   }
-  const segredos = join(pasta, 'home/.config/ninho-casa');
+  const segredos = join(home, '.config/ninho-casa');
   const rodar = (script: string, env: Record<string, string> = {}) => {
     rmSync(join(pasta, 'chamadas'), { force: true });
     const { status, stdout, stderr } = spawnSync('bash', [join(pasta, 'scripts', script)], {
@@ -54,11 +56,14 @@ function casa(extra: { config?: string; arquivo?: string } = {}) {
       env: {
         ...process.env,
         SUPABASE_PROJECT_ID: undefined,
-        HOME: join(pasta, 'home'),
+        HOME: home,
         PATH: `${pasta}/bin:${process.env['PATH']}`,
         FALSO_HOST: '127.0.0.1',
         FALSO_KID: 'da-casa',
         FALSO_NO_AR: 'sim',
+        FALSO_BANCO: 'sim',
+        FALSO_INSTALADA: 'ninho-monolito:abc1234',
+        FALSO_CHAMADAS: join(pasta, 'chamadas'),
         ...env,
       },
     });
@@ -73,6 +78,7 @@ describe('scripts/casa-up', () => {
     ['o config.toml é o do desenvolvimento', { config: 'project_id = "ninho-dev"\n' }, {}],
     ['a variável de ambiente aponta para outro projeto', {}, { SUPABASE_PROJECT_ID: 'ninho-dev' }],
     ['outro arquivo de configuração tomaria o lugar do config.toml', { arquivo: 'config.jsonc' }, {}],
+    ['a pasta é a de desenvolvimento, que pode ter migração não mesclada', { pasta: 'devprojects/ninho' }, {}],
   ])('se recusa a rodar e não toca em nada quando %s', (_, extra, env) => {
     const { status, saida, chamadas } = casa(extra).rodar('casa-up', env);
     expect(status).toBe(1);
@@ -80,13 +86,19 @@ describe('scripts/casa-up', () => {
     expect(chamadas).toBe('');
   });
 
-  it('sobe o banco, aplica as migrações e só depois põe o Ninho no ar, sempre no projeto ninho-casa', () => {
+  it('constrói, sobe o banco, aplica as migrações e só depois põe o Ninho no ar, sempre no projeto ninho-casa', () => {
     const { status, chamadas } = casa().rodar('casa-up');
     expect(status).toBe(0);
-    const ordem = [/supabase .*start .*--network-id ninho-casa-local/, /supabase .*migration up/, /docker .*compose .*up /].map((passo) => chamadas.search(passo));
+    const ordem = [/docker .* build .*ninho-pwa/, /supabase .*start .*--network-id ninho-casa-local/, /supabase .*migration up/, /docker .*compose .*up /].map((passo) => chamadas.search(passo));
     expect(ordem.every((posicao) => posicao >= 0)).toBe(true);
     expect(ordem).toEqual([...ordem].sort((a, b) => a - b));
     for (const linha of chamadas.split('\n').filter((texto) => texto.startsWith('supabase '))) expect(linha).toContain('[ninho-casa]');
+  });
+
+  it('cria a rede com as portas presas ao PC, quando ela ainda não existe', () => {
+    const { status, chamadas } = casa().rodar('casa-up', { FALSO_SEM_REDE: 'sim' });
+    expect(status).toBe(0);
+    expect(chamadas).toContain('network create --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 ninho-casa-local\n');
   });
 
   it('não sobe nada numa rede que abriria as portas para fora do PC', () => {
@@ -144,6 +156,8 @@ describe('scripts/casa-status', () => {
 
   it.each([
     ['o Ninho não responde', { FALSO_NO_AR: 'nao' }, 'FORA DO AR'],
+    ['o banco não responde', { FALSO_BANCO: 'nao' }, 'Banco: FORA DO AR'],
+    ['não há versão instalada', { FALSO_INSTALADA: '' }, 'Versão instalada: nenhuma'],
     ['a chave do Auth não é a da casa', { FALSO_KID: 'b81269f1-21d8-4f2e-b719-c2240a840d90' }, 'NÃO É A DA CASA'],
   ])('acusa quando %s', (_, env, aviso) => {
     const { segredos, rodar } = casa();
@@ -157,9 +171,10 @@ describe('scripts/casa-status', () => {
 
 describe('scripts/casa-portas', () => {
   // Assíncrono, para o servidor do teste poder responder.
-  const conferir = (...args: string[]) =>
+  const conferir = (...args: string[]) => conferirCom(process.env, ...args);
+  const conferirCom = (env: NodeJS.ProcessEnv, ...args: string[]) =>
     new Promise<{ status: number | null; saida: string }>((pronto) => {
-      const processo = spawn('bash', [join(raiz, 'scripts/casa-portas'), ...args]);
+      const processo = spawn('bash', [join(raiz, 'scripts/casa-portas'), ...args], { env });
       let saida = '';
       for (const fluxo of [processo.stdout, processo.stderr]) fluxo.on('data', (parte: Buffer) => (saida += parte.toString()));
       processo.on('close', (status) => pronto({ status, saida }));
@@ -177,6 +192,14 @@ describe('scripts/casa-portas', () => {
   it('não aprova um endereço que não responde: seria um falso "fechada"', async () => {
     expect((await conferir('192.0.2.1', '1')).status).toBe(2);
   }, 15_000);
+
+  it('não aprova num computador sem o comando timeout, como o macOS', async () => {
+    const pasta = mkdtempSync(join(tmpdir(), 'sem-timeout-'));
+    pastas.push(pasta);
+    writeFileSync(join(pasta, 'ping'), '#!/bin/sh\n', { mode: 0o755 });
+    writeFileSync(join(pasta, 'bash'), '#!/bin/sh\nexec /bin/bash "$@"\n', { mode: 0o755 });
+    expect((await conferirCom({ PATH: pasta }, '127.0.0.1', '1')).status).toBe(2);
+  });
 
   it('confere todas as portas da casa', () => {
     const portas = [...ler('casa/supabase/config.toml').matchAll(/port = (\d+)/g), ...ler('casa/compose.yaml').matchAll(/127\.0\.0\.1:(\d+):/g)];
@@ -208,6 +231,12 @@ describe('a pilha da casa (ADRs 0006 e 0014)', () => {
     for (const porta of portas) expect(porta).toContain('"127.0.0.1:');
     expect(compose).toContain('restart: unless-stopped');
     expect(compose).toContain('pull_policy: never');
+  });
+
+  it('só o monólito alcança o banco: o PWA fica em outra rede', () => {
+    const [monolito, pwa] = ler('casa/compose.yaml').split(/^ {2}pwa:$/m);
+    expect(monolito).toMatch(/^ {4}networks: \[casa\]$/m);
+    expect(pwa).toMatch(/^ {4}networks: \[frente\]$/m);
   });
 
   it('o serviço sobe a casa ao ligar o PC, sem ninguém entrar na conta', () => {

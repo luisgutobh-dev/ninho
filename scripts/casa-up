@@ -14,6 +14,9 @@ if ! grep -qx 'project_id = "ninho-casa"' casa/supabase/config.toml ||
   [ -e casa/supabase/config.json ] || [ -e casa/supabase/config.jsonc ]; then
   falhar "este script só roda com o projeto ninho-casa, do casa/supabase/config.toml."
 fi
+# De outra pasta, uma migração ainda não mesclada chegaria aos dados da família (ADR 0014).
+[ "$(pwd -P)" = "$(readlink -f "$HOME/ninho-casa")" ] ||
+  falhar "a pilha ninho-casa só sobe da cópia dela, em ~/ninho-casa. O README diz como criar."
 export SUPABASE_PROJECT_ID=ninho-casa
 export SUPABASE_TELEMETRY_DISABLED=1
 
@@ -28,6 +31,18 @@ supabase() { node_modules/.bin/supabase "$@" </dev/null; }
 command -v node >/dev/null || falhar "não achei o Node."
 [ -x node_modules/.bin/supabase ] || falhar "faltam as dependências: rode npm ci."
 docker info >/dev/null 2>&1 || falhar "o Docker não respondeu. Ele está ligado, e o seu usuário está no grupo docker?"
+
+# Constrói antes de tocar no banco: se falhar, a casa continua como estava (ADR 0014).
+NINHO_VERSAO=$(git rev-parse --short=12 HEAD)
+[ -z "$(git status --porcelain)" ] || NINHO_VERSAO+=-modificada
+export NINHO_VERSAO
+for alvo in monolito pwa; do
+  # Versão que já tem imagem não é refeita: assim a casa volta mesmo sem internet.
+  if [[ $NINHO_VERSAO = *-modificada ]] || ! docker image inspect "ninho-$alvo:$NINHO_VERSAO" >/dev/null 2>&1; then
+    echo "Construindo a imagem ninho-$alvo:$NINHO_VERSAO."
+    docker build --quiet --target "$alvo" --tag "ninho-$alvo:$NINHO_VERSAO" . >/dev/null
+  fi
+done
 
 # Os segredos ficam fora do repositório e são criados uma vez só. Trocar a chave tira todos da conta.
 segredos="$HOME/.config/ninho-casa"
@@ -73,16 +88,6 @@ parados=$(docker ps --all --quiet --filter label=com.supabase.cli.project=ninho-
 # O start só aplica as migrações num banco novo.
 supabase --workdir casa migration up
 
-NINHO_VERSAO=$(git rev-parse --short=12 HEAD)
-[ -z "$(git status --porcelain)" ] || NINHO_VERSAO+=-modificada
-export NINHO_VERSAO
-for alvo in monolito pwa; do
-  # Versão que já tem imagem não é refeita: assim a casa volta mesmo sem internet.
-  if [[ $NINHO_VERSAO = *-modificada ]] || ! docker image inspect "ninho-$alvo:$NINHO_VERSAO" >/dev/null 2>&1; then
-    echo "Construindo a imagem ninho-$alvo:$NINHO_VERSAO."
-    docker build --quiet --target "$alvo" --tag "ninho-$alvo:$NINHO_VERSAO" . >/dev/null
-  fi
-done
 docker compose --file casa/compose.yaml up --detach --wait --wait-timeout 120
 
 # Um contêiner que acabou de ligar leva alguns segundos para responder.

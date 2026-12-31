@@ -14,7 +14,8 @@ conferir() {
 pedir() { curl --silent --fail --max-time 5 "$@"; }
 
 imagem=$(docker inspect ninho-casa-app-monolito-1 --format '{{.Config.Image}}' 2>/dev/null)
-linha "Versão instalada" "${imagem##*:}"
+versao=${imagem##*:}
+linha "Versão instalada" "${versao:-nenhuma}"
 [ -n "$imagem" ] || erro=1
 conferir "Monólito" pedir http://127.0.0.1:15300/saude
 conferir "PWA" pedir http://127.0.0.1:15380/

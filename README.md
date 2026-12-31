@@ -21,7 +21,7 @@ npm run dev         # PWA, em http://localhost:5173 (em outro terminal)
 
 ### A casa: o Ninho que a família usa
 
-Uma segunda pilha, separada da de desenvolvimento, que liga com o PC. Ela roda de uma cópia própria do repositório, sempre em `~/ninho-casa`:
+Uma segunda pilha, separada da de desenvolvimento, que liga com o PC. Ela só roda de uma cópia própria do repositório, em `~/ninho-casa`, que fica na `main`: assim nenhuma migração em desenvolvimento chega aos dados da família.
 
 ```bash
 git clone https://github.com/luisgutobh-dev/ninho.git ~/ninho-casa
@@ -35,7 +35,7 @@ sudo systemctl enable --now "ninho-casa@$USER"   # daqui em diante, sobe sozinha
 - O PWA fica em `http://127.0.0.1:15380` e o monólito em `http://127.0.0.1:15300/saude`, só neste PC. O acesso pelo celular chega com o card #122.
 - Os segredos são criados na primeira vez, em `~/.config/ninho-casa`. Não os copie para o repositório nem os apague: sem eles, todos precisam entrar de novo.
 - Deixe a suspensão automática desligada na tomada, nas configurações de energia do Ubuntu.
-- Para conferir que nada responde na rede de casa, copie `scripts/casa-portas` para outro computador no mesmo Wi-Fi e rode `bash casa-portas <IP do PC>`. Num celular, `http://<IP do PC>:15380` não pode abrir.
+- Para conferir que nada responde na rede de casa, com a casa no ar, copie `scripts/casa-portas` para outro computador com Linux no mesmo Wi-Fi e rode `bash casa-portas <IP do PC>`. Num celular, `http://<IP do PC>:15380` não pode abrir.
 - **Nunca** use nela `supabase db reset` nem `supabase stop --no-backup`: os dois apagam os dados.
 
 ### Ver os tokens e o custo do Claude Code

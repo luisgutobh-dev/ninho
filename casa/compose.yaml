@@ -4,7 +4,6 @@ name: ninho-casa-app
 x-comum: &comum
   restart: unless-stopped
   pull_policy: never # a imagem é feita neste PC; uma de mesmo nome na internet não é nossa
-  networks: [casa]
   read_only: true
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
@@ -16,6 +15,7 @@ services:
   monolito:
     <<: *comum
     image: ninho-monolito:${NINHO_VERSAO:?suba pelo scripts/casa-up}
+    networks: [casa]
     ports:
       - "127.0.0.1:15300:3000"
     environment:
@@ -26,10 +26,12 @@ services:
   pwa:
     <<: *comum
     image: ninho-pwa:${NINHO_VERSAO:?suba pelo scripts/casa-up}
+    networks: [frente]
     ports:
       - "127.0.0.1:15380:8080"
 
 networks:
+  frente: # o PWA só entrega arquivos: não precisa alcançar o banco
   casa:
     external: true
     name: ninho-casa-local
