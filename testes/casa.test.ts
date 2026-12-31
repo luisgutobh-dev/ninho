@@ -253,6 +253,13 @@ describe('a pilha da casa (ADRs 0006 e 0014)', () => {
     expect(ler('.github/dependabot.yml')).toMatch(/package-ecosystem: docker\n {4}directory: \/\n/);
   });
 
+  it('o README e o config.toml ensinam a parar a casa pelo nome: com --workdir, a CLI pede os segredos e falha', () => {
+    for (const arquivo of ['README.md', 'casa/supabase/config.toml']) {
+      expect(ler(arquivo)).toContain('supabase stop --project-id ninho-casa');
+      expect(ler(arquivo)).not.toMatch(/--workdir casa stop/);
+    }
+  });
+
   it('usa as mesmas migrações do desenvolvimento', () => {
     expect(realpathSync(join(raiz, 'casa/supabase/migrations'))).toBe(join(raiz, 'supabase/migrations'));
   });
