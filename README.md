@@ -21,10 +21,10 @@ npm run dev         # PWA, em http://localhost:5173 (em outro terminal)
 
 ### Ver os tokens e o custo do Claude Code
 
-Com o Grafana local no ar (`scripts/dev-up --obs`), abra o Claude Code na pasta do repositório assim, com o número do card:
+Com o Grafana local no ar (`scripts/dev-up --obs`), abra o Claude Code na pasta do repositório assim, com o número da issue do card:
 
 ```bash
-OTEL_RESOURCE_ATTRIBUTES=card=3.3 claude --settings observabilidade/claude-code.json
+OTEL_RESOURCE_ATTRIBUTES=card=121 claude --settings observabilidade/claude-code.json
 ```
 
 O painel fica em `http://127.0.0.1:3001/d/ninho-agente` e mostra tokens e custo por sessão, com até 2 minutos de atraso. Ele soma só o período escolhido no alto da tela, que começa em 7 dias: num card mais longo, aumente. Sem o card, a sessão aparece do mesmo jeito, só que sem número.

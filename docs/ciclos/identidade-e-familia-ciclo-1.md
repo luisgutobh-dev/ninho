@@ -107,10 +107,10 @@ A fundação vem antes. O walking skeleton (5) precisa do 1, do 2 e do ambiente 
   2. [#122](https://github.com/luisgutobh-dev/ninho/issues/122) `tailscale serve` com a regra de acesso, SMTP do Gmail, modelo do e-mail em português e URLs de retorno.
   3. [#124](https://github.com/luisgutobh-dev/ninho/issues/124) (card 4.4) Deploy buscado pelo PC a cada merge. Migração na casa é só `supabase migration up` (ADR 0006), com uma cópia local do banco logo antes (ADR 0014).
 - **5. Walking skeleton (4 cards)**
-  1. [#125](https://github.com/luisgutobh-dev/ninho/issues/125) **Autorização por rota**, que é item da fundação, sobre a primeira rota (`GET /v1/eu`): o guarda global que nega por padrão e o teste que enumera as rotas e quebra o build se faltar uma na matriz. A matriz já cobre os três papéis, o removido e o pedido sem sessão, com membros fictícios nos testes. O card cria `docs/seguranca/modelo-de-ameacas.md` a partir da seção 10 do design doc.
+  1. [#125](https://github.com/luisgutobh-dev/ninho/issues/125) **Autorização por rota**, que é item da fundação, sobre a primeira rota (`GET /v1/eu`): o guarda global que nega por padrão e o teste que enumera as rotas e quebra o build se faltar uma na matriz. A matriz já cobre os três papéis, o removido e o pedido sem sessão, com membros fictícios nos testes. O card cria `docs/seguranca/modelo-de-ameacas.md` a partir da seção 10 do design doc e faz a configuração de produção recusar adaptador em memória (ADR 0007).
   2. [#126](https://github.com/luisgutobh-dev/ninho/issues/126) Entrar pelo link ou código, com o contrato OpenAPI entre o PWA e a API e o teste de que as tabelas do Ninho não aparecem na API de dados do Supabase (ADR 0008).
   3. [#127](https://github.com/luisgutobh-dev/ninho/issues/127) Criar a família e ver a tela Hoje vazia.
-  4. [#128](https://github.com/luisgutobh-dev/ninho/issues/128) Rodar na casa, com o teste E2E e a varredura de acessibilidade.
+  4. [#128](https://github.com/luisgutobh-dev/ninho/issues/128) Rodar na casa, com o teste E2E, a varredura de acessibilidade e o teste de instalar e entrar nos celulares dos outros dois membros.
 
 ## 8. Infraestrutura nova
 
@@ -136,12 +136,12 @@ O Storage não entra: a Identidade não guarda arquivos.
 | --- | --- | --- |
 | S1 ([#111](https://github.com/luisgutobh-dev/ninho/issues/111)). No Android, com o PWA instalado pelo endereço do Tailscale, dá para entrar pelo link e pelo código, e a CLI do Supabase assina o token com chave assimétrica? | 1 dia, antes do ciclo, nos celulares dos três membros (ADR 0008) e numa pilha sem dados reais | Se só o código funcionar, o link fica para o computador; se nenhum funcionar, o ADR 0008 volta a ser discutido antes do ciclo |
 
-**Resposta do S1 (29/12/2026):** link e código funcionam no Android do mantenedor, e o PWA instalado fica com a sessão depois do link aberto no Chrome. A CLI assina com chave assimétrica (ES256). O ADR 0008 não muda. Os celulares dos outros dois membros são testados no card 4.2, por decisão do mantenedor. Detalhes e cuidados para a casa na [nota da issue](https://github.com/luisgutobh-dev/ninho/issues/111#issuecomment-8200706525).
+**Resposta do S1 (29/12/2026):** link e código funcionam no Android do mantenedor, e o PWA instalado fica com a sessão depois do link aberto no Chrome. A CLI assina com chave assimétrica (ES256). O ADR 0008 não muda. Os celulares dos outros dois membros são testados no card 5.4, por decisão do mantenedor (31/12/2026; antes era no 4.2, quando a tela Entrar ainda não existe). Detalhes e cuidados para a casa na [nota da issue](https://github.com/luisgutobh-dev/ninho/issues/111#issuecomment-8200706525).
 
 - [x] Aceite do [ADR 0014](../adr/0014-perfil-casa-roda-em-ubuntu.md), o PC em Ubuntu: inicialização e deploy (mantenedor, 28/12/2026)
 - [x] Conta Gmail dedicada ao Ninho, com verificação em duas etapas e senha de app (mantenedor, antes do spike S1)
 - [x] Tailscale no PC e no celular do mantenedor (antes do spike S1)
-- [ ] Tailscale nos celulares dos outros dois membros (mantenedor, no card 4.2, depois da regra de acesso)
+- [ ] Tailscale nos celulares dos outros dois membros (mantenedor, no card 5.4, com a regra de acesso do 4.2 valendo)
 - [x] Pitch aprovado (mantenedor, 28/12/2026)
 - [ ] Cards escritos no passo 10 (mantenedor, antes do ciclo)
 
