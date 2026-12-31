@@ -1,6 +1,6 @@
 import { ESLint } from 'eslint';
 import { resolve } from 'node:path';
-import { expect, it } from 'vitest';
+import { beforeAll, expect, it } from 'vitest';
 
 // Prova que o lint barra os caminhos que contornam a máscara do Registro (RNT-15).
 
@@ -12,6 +12,9 @@ async function regras(codigo: string) {
   const [resultado] = await eslint.lintText(codigo, { filePath: resolve(raiz, 'src/main.ts') });
   return resultado?.messages.map((m) => m.ruleId);
 }
+
+// A primeira leitura carrega o ESLint e os tipos do projeto: leva uns 5 segundos, o limite de um teste.
+beforeAll(() => regras(''), 30_000);
 
 it.each([
   ['o Logger do Nest', "import { Logger } from '@nestjs/common';\nnew Logger().warn('x');\n", 'no-restricted-imports'],
