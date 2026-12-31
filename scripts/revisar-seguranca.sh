@@ -82,7 +82,8 @@ else
   : >"$comentario"
 fi
 
-printf '%s\n\n---\n_Revisor automático, custo estimado de US$ %.2f. Leu o commit %s; o que entrou depois não foi revisado. A decisão continua sendo do mantenedor._\n' \
+# LC_ALL=C: em português, o printf não aceita o ponto do custo e escreveria 0,00.
+LC_ALL=C printf '%s\n\n---\n_Revisor automático, custo estimado de US$ %.2f. Leu o commit %s; o que entrou depois não foi revisado. A decisão continua sendo do mantenedor._\n' \
   "${texto:0:maximo}" "${custo:-0}" "$commit" >>"$comentario"
 
 if [ -n "$parcial" ]; then
