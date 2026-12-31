@@ -1,0 +1,22 @@
+# Sobe a casa ao ligar o PC, sem ninguém entrar na conta (ADR 0014). O nome depois do @ é o usuário do
+# Linux, e a cópia do repositório fica em ~/ninho-casa. A instalação está no README.
+[Unit]
+Description=Ninho, pilha da casa
+Wants=docker.service
+After=docker.service network.target
+StartLimitIntervalSec=1h
+StartLimitBurst=5
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=%i
+WorkingDirectory=~
+ExecStart=/bin/bash ninho-casa/scripts/casa-up
+# A primeira vez baixa e constrói as imagens.
+TimeoutStartSec=30min
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

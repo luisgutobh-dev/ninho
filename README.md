@@ -19,6 +19,26 @@ npm run dev         # PWA, em http://localhost:5173 (em outro terminal)
 - `scripts/dev-up --obs` sobe também o Grafana local, em `http://127.0.0.1:3001`.
 - Para parar, `npx supabase stop` e `docker compose --profile obs down`. Os dados do banco e do Grafana ficam guardados.
 
+### A casa: o Ninho que a família usa
+
+Uma segunda pilha, separada da de desenvolvimento, que liga com o PC. Ela só roda de uma cópia própria do repositório, em `~/ninho-casa`, que fica na `main`: assim nenhuma migração em desenvolvimento chega aos dados da família.
+
+```bash
+git clone https://github.com/luisgutobh-dev/ninho.git ~/ninho-casa
+cd ~/ninho-casa && npm ci
+scripts/casa-up       # a primeira vez constrói as imagens e leva alguns minutos
+sudo cp casa/ninho-casa@.service /etc/systemd/system/
+sudo systemctl enable --now "ninho-casa@$USER"   # daqui em diante, sobe sozinha ao ligar o PC
+```
+
+- `scripts/casa-status` mostra a versão instalada e o que está no ar. Se algo falhou ao ligar, `journalctl -u "ninho-casa@$USER"` diz o quê.
+- O PWA fica em `http://127.0.0.1:15380` e o monólito em `http://127.0.0.1:15300/saude`, só neste PC. O acesso pelo celular chega com o card #122.
+- Mudou o `casa/supabase/config.toml`? O `casa-up` não o aplica numa pilha no ar: em `~/ninho-casa`, rode antes `npx supabase stop --project-id ninho-casa`, sem `--no-backup`, que os dados ficam. O `casa-status` acusa se o login no ar ainda aceitar senha.
+- Os segredos são criados na primeira vez, em `~/.config/ninho-casa`. Não os copie para o repositório nem os apague: sem eles, todos precisam entrar de novo.
+- Deixe a suspensão automática desligada na tomada, nas configurações de energia do Ubuntu.
+- Para conferir que nada responde na rede de casa, com a casa no ar, copie `scripts/casa-portas` para outro computador com Linux no mesmo Wi-Fi e rode `bash casa-portas <IP do PC>`. Num celular, `http://<IP do PC>:15380` não pode abrir.
+- **Nunca** use nela `supabase db reset` nem `supabase stop --no-backup`: os dois apagam os dados.
+
 ### Ver os tokens e o custo do Claude Code
 
 Com o Grafana local no ar (`scripts/dev-up --obs`), abra o Claude Code na pasta do repositório assim, com o número da issue do card:

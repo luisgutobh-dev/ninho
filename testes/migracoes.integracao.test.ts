@@ -2,7 +2,9 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { PrismaPg } from '@prisma/adapter-pg';
 import { afterEach, describe, expect, inject, it } from 'vitest';
+import { PrismaClient } from '../src/plataforma/postgres/gerado/client.js';
 
 const raiz = resolve(import.meta.dirname, '..');
 const pastas: string[] = [];
@@ -38,4 +40,18 @@ describe('esquema do Prisma e migrações (ADR 0010)', () => {
     expect(status).toBe(2);
     expect(saida).toContain('CREATE TABLE "identidade"."SemMigracao"');
   });
+});
+
+it('a função que o Auth da casa consulta recusa toda senha, e só o Auth pode chamá-la', async () => {
+  const banco = new PrismaClient({ adapter: new PrismaPg({ connectionString: inject('urlDoBanco') }) });
+  try {
+    const [linha] = await banco.$queryRaw<unknown[]>`
+      select identidade.recusar_senha('{"valid": true}') ->> 'decision' as decisao,
+        has_schema_privilege('supabase_auth_admin', 'identidade', 'usage') as auth_ve,
+        has_function_privilege('supabase_auth_admin', 'identidade.recusar_senha(jsonb)', 'execute') as auth_chama,
+        has_function_privilege('anon', 'identidade.recusar_senha(jsonb)', 'execute') as anonimo_chama`;
+    expect(linha).toEqual({ decisao: 'reject', auth_ve: true, auth_chama: true, anonimo_chama: false });
+  } finally {
+    await banco.$disconnect();
+  }
 });

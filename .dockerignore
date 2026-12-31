@@ -1,0 +1,16 @@
+# Só entra o que o build usa. Segredo e lista de dados sensíveis ficam de fora por padrão.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.build.json
+!nest-cli.json
+!prisma.config.ts
+!prisma
+!src
+!pwa
+!casa/Caddyfile
+src/plataforma/postgres/gerado
+**/node_modules
+**/dist
+**/.env*
