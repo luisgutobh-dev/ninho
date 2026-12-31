@@ -10,3 +10,15 @@ services:
       - "127.0.0.1:3001:3000" # Grafana
       - "127.0.0.1:4317:4317" # OTLP por gRPC
       - "127.0.0.1:4318:4318" # OTLP por HTTP
+    environment:
+      OTELCOL_EXTRA_ARGS: --config=file:/otel-lgtm/ninho/otelcol.yaml
+      # O Claude Code manda só o que gastou desde o último envio (delta). Guardar assim permite somar
+      # uma sessão retomada, sem perder nem contar em dobro.
+      PROMETHEUS_EXTRA_ARGS: --enable-feature=otlp-native-delta-ingestion --storage.tsdb.retention.time=90d
+    volumes:
+      - obs:/data # os números sobrevivem a um docker compose down
+      - ./observabilidade:/otel-lgtm/ninho:ro
+      - ./observabilidade/paineis.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/ninho.yaml:ro
+
+volumes:
+  obs:

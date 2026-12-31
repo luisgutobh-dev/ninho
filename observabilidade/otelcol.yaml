@@ -1,0 +1,17 @@
+# Soma-se à configuração do coletor da imagem. O Claude Code sempre manda o e-mail e a conta
+# de quem o usa junto com cada número: aqui eles são apagados antes de serem guardados.
+processors:
+  attributes/sem-conta:
+    actions: &conta
+      - { key: user.email, action: delete }
+      - { key: user.id, action: delete }
+      - { key: user.account_uuid, action: delete }
+      - { key: user.account_id, action: delete }
+      - { key: organization.id, action: delete }
+  resource/sem-conta:
+    attributes: *conta
+
+service:
+  pipelines:
+    metrics:
+      processors: [attributes/sem-conta, resource/sem-conta, batch]
