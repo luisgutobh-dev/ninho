@@ -33,7 +33,7 @@ Jornada da pessoa, do endereço do Ninho até cuidar da família. A fundação s
 | | | | Trocar papel (RF-I-03); apagar a pedido (RNF-P-15) | Nome e cor (RF-I-06) |
 | **— corte C (5 semanas): o MVP inteiro do PRD —** | | | | |
 
-O corte A não atravessa a jornada inteira, como a regra do story map pede: a fundação toma 12 dos 16 cards. Ele entrega a parte que prova a arquitetura e a esteira, para uma pessoa só, o administrador.
+O corte A não atravessa a jornada inteira, como a regra do story map pede: a fundação toma 13 dos 17 cards. Ele entrega a parte que prova a arquitetura e a esteira, para uma pessoa só, o administrador.
 
 ## 4. Solução
 
@@ -102,13 +102,14 @@ A fundação vem antes. O walking skeleton (5) precisa do 1, do 2 e do ambiente 
   1. [#118](https://github.com/luisgutobh-dev/ninho/issues/118) `supabase/config.toml`, `compose.yaml`, `.env.example`, `scripts/dev-up` e o README de como subir, com a conferência de migrações do ADR 0010 no CI.
   2. [#119](https://github.com/luisgutobh-dev/ninho/issues/119) OpenTelemetry, logs em JSON mascarados e feature flags por variável de ambiente.
   3. [#120](https://github.com/luisgutobh-dev/ninho/issues/120) Telemetria de tokens do Claude Code.
-- **4. A casa no ar (3 cards)**
+- **4. A casa no ar (4 cards)**
   1. [#121](https://github.com/luisgutobh-dev/ninho/issues/121) Pilha `ninho-casa`, imagem do monólito, Caddy e `scripts/casa-up`.
   2. [#122](https://github.com/luisgutobh-dev/ninho/issues/122) `tailscale serve` com a regra de acesso, SMTP do Gmail, modelo do e-mail em português e URLs de retorno. Do Supabase, publica só `/auth/v1`; e a política de segurança de conteúdo do PWA ganha os endereços da API e do Auth.
-  3. [#124](https://github.com/luisgutobh-dev/ninho/issues/124) (card 4.4) Deploy buscado pelo PC a cada merge. Migração na casa é só `supabase migration up` (ADR 0006), com uma cópia local do banco logo antes (ADR 0014).
+  3. [#124](https://github.com/luisgutobh-dev/ninho/issues/124) (card 4.4) Deploy buscado pelo PC a cada merge. Migração na casa é só `supabase migration up` (ADR 0006), com uma cópia local do banco logo antes (ADR 0014). O `casa-up` passa a recusar o que não está na `main`, e a mudança do `casa/supabase/config.toml` chega à casa sem apagar nada.
+  4. [#161](https://github.com/luisgutobh-dev/ninho/issues/161) (card 4.5) Papel próprio do monólito no Postgres da casa e a senha padrão da CLI reavaliada, antes das primeiras contas reais (#128).
 - **5. Walking skeleton (4 cards)**
   1. [#125](https://github.com/luisgutobh-dev/ninho/issues/125) **Autorização por rota**, que é item da fundação, sobre a primeira rota (`GET /v1/eu`): o guarda global que nega por padrão e o teste que enumera as rotas e quebra o build se faltar uma na matriz. A matriz já cobre os três papéis, o removido e o pedido sem sessão, com membros fictícios nos testes. O card cria `docs/seguranca/modelo-de-ameacas.md` a partir da seção 10 do design doc e faz a configuração de produção recusar adaptador em memória (ADR 0007).
-  2. [#126](https://github.com/luisgutobh-dev/ninho/issues/126) Entrar pelo link ou código, com o contrato OpenAPI entre o PWA e a API e o teste de que as tabelas do Ninho não aparecem na API de dados do Supabase (ADR 0008).
+  2. [#126](https://github.com/luisgutobh-dev/ninho/issues/126) Entrar pelo link ou código, com o contrato OpenAPI entre o PWA e a API e o teste de que as tabelas do Ninho não aparecem na API de dados do Supabase (ADR 0008). Um teste num Auth de verdade prova que senha não entra.
   3. [#127](https://github.com/luisgutobh-dev/ninho/issues/127) Criar a família e ver a tela Hoje vazia.
   4. [#128](https://github.com/luisgutobh-dev/ninho/issues/128) Rodar na casa, com o teste E2E, a varredura de acessibilidade e o teste de instalar e entrar nos celulares dos outros dois membros.
 
@@ -155,7 +156,7 @@ Ritmo hipotético de 6 cards por semana (seção 2).
 | B. Os três com conta | A, mais convite, tela Família, remoção e a entrada dos três | 22 | ~3,7 → apetite de **4 semanas** | As 3 contas, e a Memória de gastos liberada |
 | C. MVP inteiro do PRD | B, mais troca de papel, perfil e apagamento | 27 | 4,5 → apetite de **5 semanas** | O módulo completo |
 
-**Escolhida: A** (mantenedor, 28/12/2026). Cabe: 17 cards ÷ 6 por semana = ~2,8 semanas. A escolha foi feita com uma estimativa de 15 cards; ao listar os cards um a um, a conta subiu para 17, e a folga caiu para cerca de 1 card. Em 29/12/2026 o backup saiu do ciclo: ficam 16 cards, ~2,7 semanas, com folga de cerca de 2.
+**Escolhida: A** (mantenedor, 28/12/2026). Cabe: 17 cards ÷ 6 por semana = ~2,8 semanas. A escolha foi feita com uma estimativa de 15 cards; ao listar os cards um a um, a conta subiu para 17, e a folga caiu para cerca de 1 card. Em 29/12/2026 o backup saiu do ciclo: ficam 16 cards, ~2,7 semanas, com folga de cerca de 2. Em 31/12/2026 a revisão de segurança do 4.1 trouxe o card 4.5: 17 cards, com folga de cerca de 1.
 
 **Se faltar tempo**, a proposta é cortar nesta ordem: telemetria de tokens e revisor automático de PR (a revisão de segurança continua sendo feita à mão). Os dois são itens da fundação, então o corte é decidido pelo mantenedor e vira adaptação em [`processos.md`](../processos.md#adaptações). Não se corta a autorização por rota nem o CI.
 
