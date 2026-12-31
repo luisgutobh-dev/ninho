@@ -67,11 +67,12 @@ A ordem e as condições de entrada estão no [roadmap do PRD](prd.md#roadmap).
   - começar só com menos de 50% da janela e menos de 70% da semana usados no `/usage`;
   - créditos de uso desligados na conta;
   - os 3 primeiros cards rodaram com o mantenedor acompanhando (3 de 3, em 29/12/2026), mas numa conversa na nuvem, sem medir turnos, tokens nem custo. Por isso os números acima ainda não foram calibrados, e **o agente continua sem rodar sozinho** até um card ter o consumo medido e anotado aqui.
+- **Passo 11, tokens por card:** cada card roda numa sessão própria do Claude Code, aberta na branch do card, com a telemetria ligada e o número da issue na etiqueta `card` ([README](../README.md#ver-os-tokens-e-o-custo-do-claude-code)). A etiqueta vale até a sessão fechar: para mudar de card, abra outra.
 - **Passo 12:** as release notes são para a família, e a liberação é pessoa a pessoa.
 - **Passo 13:** os SLOs são os dos RNF-P-01 a 03.
 - **Passo 14:** uso, funil e retenção por módulo no PostHog.
 
-## Onde estamos (29/12/2026)
+## Onde estamos (31/12/2026)
 
 O primeiro módulo a passar pela fase B é a Identidade e família, e é no pitch do primeiro ciclo dele (passo 9) que entra o escopo de fundação. A Memória de gastos, que já andou até o passo 8, espera a Identidade e família estar no ar para entrar nos cards.
 
@@ -85,8 +86,8 @@ O primeiro módulo a passar pela fase B é a Identidade e família, e é no pitc
 | 7 | Feito (24/12): [design doc](design/identidade-e-familia-design-doc.md) aceito, com o nível 3 em hexagonal e as decisões D3 a D6 do mantenedor (issue #69) |
 | 8 | Feito (24/12): [ADR 0008](adr/0008-login-com-supabase-auth-atras-da-acl.md) aceito, provedor do link mágico (issue #70); [ADR 0013](adr/0013-dependente-entra-no-tailscale-da-casa.md), dependente no Tailscale do perfil casa. [ADR 0014](adr/0014-perfil-casa-roda-em-ubuntu.md), PC de casa em Ubuntu (inicialização e deploy), aceito em 28/12, e [ADR 0015](adr/0015-backup-da-casa-espera-a-memoria-de-gastos.md), backup da casa adiado, em 29/12 |
 | 9 | Feito (28/12): pitch do [ciclo 1](ciclos/identidade-e-familia-ciclo-1.md) aprovado, com o escopo de fundação; apetite de 3 semanas, fundação e login (issue #105) |
-| 10 | Em andamento (29/12): os 16 cards ([#112](https://github.com/luisgutobh-dev/ninho/issues/112) a [#128](https://github.com/luisgutobh-dev/ninho/issues/128)) estão no [milestone do ciclo 1](https://github.com/luisgutobh-dev/ninho/milestone/1). O mantenedor revisou os seis dos escopos 1 e 2; faltam os outros 10. O backup (#123) saiu do ciclo (ADR 0015). O teste rápido S1 está [respondido](https://github.com/luisgutobh-dev/ninho/issues/111#issuecomment-8200706525): link e código funcionam no Android do mantenedor |
-| 11 | Em andamento (29/12): os três cards do escopo 1, que tornam o repositório capaz de se verificar sozinho, estão mesclados. O escopo 2 (CI e segurança automática) está em construção; os outros esperam a revisão do mantenedor |
+| 10 | Em andamento (31/12): os 16 cards ([#112](https://github.com/luisgutobh-dev/ninho/issues/112) a [#128](https://github.com/luisgutobh-dev/ninho/issues/128)) estão no [milestone do ciclo 1](https://github.com/luisgutobh-dev/ninho/milestone/1). O mantenedor revisou os nove dos escopos 1 a 3; faltam os outros 7. O backup (#123) saiu do ciclo (ADR 0015). O teste rápido S1 está [respondido](https://github.com/luisgutobh-dev/ninho/issues/111#issuecomment-8200706525): link e código funcionam no Android do mantenedor |
+| 11 | Em andamento (31/12): os nove cards dos escopos 1 a 3 (verificação, CI e segurança automática, ambiente local e observabilidade) estão mesclados. O próximo é o 4.1 ([#121](https://github.com/luisgutobh-dev/ninho/issues/121)), que abre o escopo 4 e, como os outros 6, espera a revisão do mantenedor |
 | 12 a 14 | Não começados |
 
 **Memória de gastos (03/12/2026)**
